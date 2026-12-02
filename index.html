@@ -1,181 +1,789 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Episode-Onset Examples</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Drosophila Chasing Behavior Knowledge System</title>
 <style>
-/* Layout: two matched columns, positives left and negatives right, so rows read as side-by-side comparisons */
-:root {
-  --bg: #f7f8f7; --panel: #ffffff; --ink: #121614; --ink-2: #4c5450; --ink-3: #7c8580; --rule: #dfe3e0;
-  --pos: #2a78d6; --neg: #eb6834;
-  --display: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
-  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #141716; --panel: #1b1f1d; --ink: #eef0ee; --ink-2: #b7bfba; --ink-3: #87908b; --rule: #2e3431;
-  --pos: #3987e5; --neg: #d95926; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #141716; --panel: #1b1f1d; --ink: #eef0ee; --ink-2: #b7bfba; --ink-3: #87908b; --rule: #2e3431;
-  --pos: #3987e5; --neg: #d95926; color-scheme: dark }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
-main { max-width: 1600px; margin: 0 auto; display: grid; gap: 22px; }
-header { display: grid; gap: 8px; }
-h1, h2 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; }
-h1 { font-size: 28px; }
-h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
-h2 i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-p { margin: 0; max-width: 84ch; color: var(--ink-2); }
-.eyebrow, .mono { font-family: var(--mono); }
-.eyebrow { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
-.facts { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
-.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
-.col { display: grid; gap: 14px; min-width: 0; }
-figure { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
-figure img { display: block; width: 100%; height: auto; background: #fff; }
-figcaption { display: grid; gap: 2px; padding: 8px 12px 10px; font-size: 12.5px; color: var(--ink-2); }
-figcaption .mono { font-size: 11.5px; color: var(--ink-3); }
-@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok: #047857; --ok-bg: #ecfdf5;
+    --warn: #b45309; --warn-bg: #fffbeb;
+    --bad: #be123c; --bad-bg: #fff1f2;
+    --chip: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: #0f172a; color: #f8fafc; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; }
+  header small { color: #94a3b8; font-weight: 400; margin-left: 8px; }
+  header a.hdr-link { color: #93c5fd; text-decoration: none; font-size: 0.86rem; border: 1px solid #334155; padding: 6px 11px; border-radius: 6px; }
+  header a.hdr-link:hover { background: #1e293b; color: #fff; }
+  nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; position: sticky; top: 0; z-index: 20; }
+  nav button { border: none; background: transparent; padding: 12px 14px; font-size: 0.9rem; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
+  nav button:hover { color: var(--ink); }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  main { max-width: 1360px; margin: 20px auto; padding: 0 20px 48px; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid { display: grid; gap: 14px; }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 18px; }
+  .two-col { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .kpi { padding: 14px 16px; }
+  .kpi .val { font-size: 1.7rem; font-weight: 700; color: var(--ink); }
+  .kpi .lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+  input[type=text], select { font: inherit; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
+  input[type=text] { min-width: 220px; }
+  button.btn { font: inherit; font-size: 0.86rem; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--ink); cursor: pointer; font-weight: 500; }
+  button.btn:hover { background: var(--chip); }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.btn.primary:hover { background: #1d4ed8; }
+  button.btn.ok { background: var(--ok-bg); color: var(--ok); border-color: #a7f3d0; }
+  button.btn.bad { background: var(--bad-bg); color: var(--bad); border-color: #fecdd3; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; position: sticky; top: 44px; }
+  tr:hover td { background: #f8fafc; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--chip); color: var(--muted); margin: 1px 2px; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .badge.blue { background: var(--accent-soft); color: var(--accent); }
+  .quote { background: #f8fafc; border-left: 3px solid var(--accent); padding: 8px 12px; margin: 6px 0; font-size: 0.85rem; border-radius: 0 6px 6px 0; }
+  .quote .meta { font-size: 0.76rem; color: var(--muted); margin-top: 4px; display: flex; gap: 10px; align-items: center; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 0.85rem; }
+  .bar-row .name { width: 195px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-row .track { flex: 1; height: 10px; background: var(--chip); border-radius: 999px; overflow: hidden; }
+  .bar-row .fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .bar-row .cnt { width: 34px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .link-btn { background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; text-align: left; }
+  .muted { color: var(--muted); font-size: 0.86rem; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+  .pill { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; cursor: pointer; color: var(--ink); }
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; border-radius: 12px; max-width: 980px; width: 100%; max-height: 88vh; overflow: auto; padding: 20px 24px; box-shadow: 0 20px 45px rgba(0,0,0,.25); }
+  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+  h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  h3 { margin: 12px 0 8px; font-size: 0.96rem; }
+  footer { max-width: 1360px; margin: 0 auto 32px; padding: 0 20px; color: var(--muted); font-size: 0.8rem; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <span class="eyebrow">es-efed4657076c · easy-same-sex · start_to_chase v4 (episode onsets)</span>
-    <h1>Episode-Onset Examples</h1>
-    <p>Twenty positives and twenty negatives drawn at random (seed 0) from the rebuilt set. Each positive onset has been moved back to the start of its chase episode: short JAABA chase flickers within 1 s before a bout now belong to the bout, so the second before every onset has no raw chase. Negatives have no raw chase anywhere in the ±1 s window.</p>
-    <p>Each clip runs from 1 s before to 1 s after the onset at about half speed. Green is the actor, orange the partner, grey the other flies. The three bars along the bottom are the actor's JAABA chase, courtship (<span class="mono">courtship_v2pt3_apt</span>) and wing-extension (<span class="mono">wingextension_apt</span>) labels, all scored densely on the same archive.</p>
-    <div class="facts"><span>positives: 18/20 with actor courtship, 13/20 with wing extension</span><span>negatives: 2/20 with actor courtship, 2/20 with wing extension</span></div>
-  </header>
-  <div class="cols">
-    <section class="col"><h2><i style="background:var(--pos)"></i>Positives · chase onsets</h2>
-      <figure><img src="gifs/positive_v002_actor40_f18708.gif" alt="positive example, video 2 actor 40" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female unknown</span>
-        <span class="mono">video 2 · actor 40 · onset 18708 · within ±1 s: chase 0.89 s, courtship 0.31 s, wing ext. 0.61 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v002_actor32_f37068.gif" alt="positive example, video 2 actor 32" loading="lazy" width="760" height="500">
-        <figcaption><span>male unknown → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 2 · actor 32 · onset 37068 · within ±1 s: chase 0.99 s, courtship 0.63 s, wing ext. 0.20 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v009_actor100_f30421.gif" alt="positive example, video 9 actor 100" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner male R71G01</span>
-        <span class="mono">video 9 · actor 100 · onset 30421 · within ±1 s: chase 1.01 s, courtship 0.99 s, wing ext. 0.04 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v010_actor120_f29738.gif" alt="positive example, video 10 actor 120" loading="lazy" width="760" height="500">
-        <figcaption><span>male R65F12 → partner female R65F12</span>
-        <span class="mono">video 10 · actor 120 · onset 29738 · within ±1 s: chase 0.99 s, courtship 0.77 s, wing ext. 0.29 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v013_actor152_f39778.gif" alt="positive example, video 13 actor 152" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female R71G01</span>
-        <span class="mono">video 13 · actor 152 · onset 39778 · within ±1 s: chase 0.99 s, courtship 0.71 s, wing ext. 0.08 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v021_actor226_f14922.gif" alt="positive example, video 21 actor 226" loading="lazy" width="760" height="500">
-        <figcaption><span>female pC1d → partner female pC1d</span>
-        <span class="mono">video 21 · actor 226 · onset 14922 · within ±1 s: chase 0.99 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v023_actor244_f40332.gif" alt="positive example, video 23 actor 244" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner male R71G01</span>
-        <span class="mono">video 23 · actor 244 · onset 40332 · within ±1 s: chase 1.01 s, courtship 1.47 s, wing ext. 0.28 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v049_actor488_f5876.gif" alt="positive example, video 49 actor 488" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female R71G01</span>
-        <span class="mono">video 49 · actor 488 · onset 5876 · within ±1 s: chase 0.90 s, courtship 0.14 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v049_actor488_f59271.gif" alt="positive example, video 49 actor 488" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner male R71G01</span>
-        <span class="mono">video 49 · actor 488 · onset 59271 · within ±1 s: chase 0.78 s, courtship 0.41 s, wing ext. 0.23 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v049_actor487_f59885.gif" alt="positive example, video 49 actor 487" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female R71G01</span>
-        <span class="mono">video 49 · actor 487 · onset 59885 · within ±1 s: chase 0.93 s, courtship 0.43 s, wing ext. 0.44 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v050_actor494_f1343.gif" alt="positive example, video 50 actor 494" loading="lazy" width="760" height="500">
-        <figcaption><span>male R65F12 → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 50 · actor 494 · onset 1343 · within ±1 s: chase 0.95 s, courtship 1.09 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v052_actor521_f7140.gif" alt="positive example, video 52 actor 521" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female R71G01</span>
-        <span class="mono">video 52 · actor 521 · onset 7140 · within ±1 s: chase 0.99 s, courtship 0.63 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v053_actor536_f12224.gif" alt="positive example, video 53 actor 536" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female unknown</span>
-        <span class="mono">video 53 · actor 536 · onset 12224 · within ±1 s: chase 0.99 s, courtship 0.08 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v056_actor569_f5592.gif" alt="positive example, video 56 actor 569" loading="lazy" width="760" height="500">
-        <figcaption><span>male R20A02 → partner male R20A02</span>
-        <span class="mono">video 56 · actor 569 · onset 5592 · within ±1 s: chase 0.98 s, courtship 0.47 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v056_actor564_f23595.gif" alt="positive example, video 56 actor 564" loading="lazy" width="760" height="500">
-        <figcaption><span>male R20A02 → partner male R20A02</span>
-        <span class="mono">video 56 · actor 564 · onset 23595 · within ±1 s: chase 0.99 s, courtship 1.11 s, wing ext. 0.08 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v062_actor634_f3747.gif" alt="positive example, video 62 actor 634" loading="lazy" width="760" height="500">
-        <figcaption><span>male R20A02 → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 62 · actor 634 · onset 3747 · within ±1 s: chase 0.25 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v063_actor643_f18172.gif" alt="positive example, video 63 actor 643" loading="lazy" width="760" height="500">
-        <figcaption><span>male R20A02 → partner female R20A02</span>
-        <span class="mono">video 63 · actor 643 · onset 18172 · within ±1 s: chase 0.84 s, courtship 0.47 s, wing ext. 0.02 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v063_actor650_f22061.gif" alt="positive example, video 63 actor 650" loading="lazy" width="760" height="500">
-        <figcaption><span>male R20A02 → partner female R20A02</span>
-        <span class="mono">video 63 · actor 650 · onset 22061 · within ±1 s: chase 0.96 s, courtship 0.49 s, wing ext. 0.12 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v065_actor661_f574.gif" alt="positive example, video 65 actor 661" loading="lazy" width="760" height="500">
-        <figcaption><span>male pBDPGAL4U_control → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 65 · actor 661 · onset 574 · within ±1 s: chase 0.36 s, courtship 0.81 s, wing ext. 0.41 s</span></figcaption></figure>
-      <figure><img src="gifs/positive_v065_actor660_f17825.gif" alt="positive example, video 65 actor 660" loading="lazy" width="760" height="500">
-        <figcaption><span>male pBDPGAL4U_control → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 65 · actor 660 · onset 17825 · within ±1 s: chase 0.24 s, courtship 0.53 s, wing ext. 0.97 s</span></figcaption></figure>
-    </section>
-    <section class="col"><h2><i style="background:var(--neg)"></i>Negatives · pseudo-onsets</h2>
-      <figure><img src="gifs/negative_v002_actor21_f1186.gif" alt="negative example, video 2 actor 21" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 2 · actor 21 · onset 1186 · within ±1 s: chase 0.00 s, courtship 0.57 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v005_actor63_f41704.gif" alt="negative example, video 5 actor 63" loading="lazy" width="760" height="500">
-        <figcaption><span>male R91B01 → partner male R91B01</span>
-        <span class="mono">video 5 · actor 63 · onset 41704 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v006_actor69_f37592.gif" alt="negative example, video 6 actor 69" loading="lazy" width="760" height="500">
-        <figcaption><span>male R91B01 → partner female R91B01</span>
-        <span class="mono">video 6 · actor 69 · onset 37592 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v008_actor96_f9180.gif" alt="negative example, video 8 actor 96" loading="lazy" width="760" height="500">
-        <figcaption><span>male pBDPGAL4U_control → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 8 · actor 96 · onset 9180 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v008_actor92_f12157.gif" alt="negative example, video 8 actor 92" loading="lazy" width="760" height="500">
-        <figcaption><span>male pBDPGAL4U_control → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 8 · actor 92 · onset 12157 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v008_actor92_f26715.gif" alt="negative example, video 8 actor 92" loading="lazy" width="760" height="500">
-        <figcaption><span>male pBDPGAL4U_control → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 8 · actor 92 · onset 26715 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v014_actor160_f16501.gif" alt="negative example, video 14 actor 160" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner male R71G01</span>
-        <span class="mono">video 14 · actor 160 · onset 16501 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v019_actor212_f5987.gif" alt="negative example, video 19 actor 212" loading="lazy" width="760" height="500">
-        <figcaption><span>male pBDPGAL4U_control → partner male pBDPGAL4U_control</span>
-        <span class="mono">video 19 · actor 212 · onset 5987 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v023_actor242_f3628.gif" alt="negative example, video 23 actor 242" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner male R71G01</span>
-        <span class="mono">video 23 · actor 242 · onset 3628 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v023_actor249_f12838.gif" alt="negative example, video 23 actor 249" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner male R71G01</span>
-        <span class="mono">video 23 · actor 249 · onset 12838 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v043_actor428_f1956.gif" alt="negative example, video 43 actor 428" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner male R71G01</span>
-        <span class="mono">video 43 · actor 428 · onset 1956 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v043_actor427_f34413.gif" alt="negative example, video 43 actor 427" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female R71G01</span>
-        <span class="mono">video 43 · actor 427 · onset 34413 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v043_actor427_f35015.gif" alt="negative example, video 43 actor 427" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner male R71G01</span>
-        <span class="mono">video 43 · actor 427 · onset 35015 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v053_actor542_f29706.gif" alt="negative example, video 53 actor 542" loading="lazy" width="760" height="500">
-        <figcaption><span>male R71G01 → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 53 · actor 542 · onset 29706 · within ±1 s: chase 0.00 s, courtship 0.13 s, wing ext. 0.59 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v054_actor545_f8359.gif" alt="negative example, video 54 actor 545" loading="lazy" width="760" height="500">
-        <figcaption><span>male R20A02 → partner female R20A02</span>
-        <span class="mono">video 54 · actor 545 · onset 8359 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v054_actor547_f8894.gif" alt="negative example, video 54 actor 547" loading="lazy" width="760" height="500">
-        <figcaption><span>male R20A02 → partner male R20A02</span>
-        <span class="mono">video 54 · actor 547 · onset 8894 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v057_actor587_f30373.gif" alt="negative example, video 57 actor 587" loading="lazy" width="760" height="500">
-        <figcaption><span>male R65F12 → partner male R65F12</span>
-        <span class="mono">video 57 · actor 587 · onset 30373 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v060_actor621_f5869.gif" alt="negative example, video 60 actor 621" loading="lazy" width="760" height="500">
-        <figcaption><span>female pC1d → partner female pC1d</span>
-        <span class="mono">video 60 · actor 621 · onset 5869 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v062_actor635_f30615.gif" alt="negative example, video 62 actor 635" loading="lazy" width="760" height="500">
-        <figcaption><span>male R20A02 → partner female pBDPGAL4U_control</span>
-        <span class="mono">video 62 · actor 635 · onset 30615 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.00 s</span></figcaption></figure>
-      <figure><img src="gifs/negative_v065_actor666_f1922.gif" alt="negative example, video 65 actor 666" loading="lazy" width="760" height="500">
-        <figcaption><span>male pBDPGAL4U_control → partner male pBDPGAL4U_control</span>
-        <span class="mono">video 65 · actor 666 · onset 1922 · within ±1 s: chase 0.00 s, courtship 0.00 s, wing ext. 0.05 s</span></figcaption></figure>
-    </section>
+<header>
+  <h1>Drosophila Chasing Behavior Knowledge System <small>Evidence-centered KB &amp; APF model bridge</small></h1>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <input id="globalSearch" type="text" placeholder="Search KB &amp; ask question (Enter)..." style="min-width:250px;" />
+    <a class="hdr-link" href="examples/">Episode-Onset GIF Gallery →</a>
   </div>
+</header>
+
+<nav id="nav">
+  <button class="active" data-tab="overview">Overview</button>
+  <button data-tab="literature">Literature</button>
+  <button data-tab="definitions">Definitions</button>
+  <button data-tab="experiments">Experiments &amp; Compare</button>
+  <button data-tab="mechanisms">Mechanisms &amp; Contexts</button>
+  <button data-tab="predictions">APF Predictions</button>
+  <button data-tab="assistant">Research Assistant</button>
+  <button data-tab="review">Evidence Review</button>
+</nav>
+
+<main>
+  <div id="loadingBanner" class="card muted">Loading knowledge base bundle (<code>data/kb.json</code>)...</div>
+
+  <section id="tab-overview" class="tab active">
+    <div id="overviewKpis" class="grid kpi-grid"></div>
+    <div class="grid two-col">
+      <div class="card"><h2>Experiments by Social Context</h2><div id="ctxBars"></div></div>
+      <div class="card"><h2>Publications by Chasing Relevance</h2><div id="relBars"></div></div>
+      <div class="card"><h2>Top Biological Mechanisms</h2><div id="topEntities"></div></div>
+      <div class="card"><h2>APF Predictions &amp; Research Gaps</h2><div id="predReviewBox"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-literature" class="tab">
+    <div class="toolbar">
+      <input id="litQ" type="text" placeholder="Filter title, author, DOI, rationale..." oninput="renderLiterature()" />
+      <select id="litCtx" onchange="renderLiterature()"><option value="">All contexts</option></select>
+      <select id="litType" onchange="renderLiterature()">
+        <option value="">All types</option>
+        <option value="primary_research">primary_research</option>
+        <option value="methods">methods</option>
+        <option value="review">review</option>
+      </select>
+      <select id="litRel" onchange="renderLiterature()">
+        <option value="">All relevance</option>
+        <option value="studied">studied</option>
+        <option value="measured">measured</option>
+        <option value="composite_only">composite_only</option>
+        <option value="mentioned">mentioned</option>
+        <option value="not_relevant">not_relevant</option>
+      </select>
+    </div>
+    <div class="card" style="overflow-x:auto;"><div id="litTable"></div></div>
+  </section>
+
+  <section id="tab-definitions" class="tab">
+    <div class="toolbar">
+      <input id="defQ" type="text" placeholder="Search term, tool, threshold..." oninput="renderDefinitions()" />
+      <select id="defCls" onchange="renderDefinitions()"><option value="">All classifications</option></select>
+      <select id="defCtx" onchange="renderDefinitions()"><option value="">All contexts</option></select>
+      <select id="defDet" onchange="renderDefinitions()">
+        <option value="">All detection</option>
+        <option value="automated">automated</option>
+        <option value="semi_automated">semi_automated</option>
+        <option value="manual">manual</option>
+        <option value="unknown">unknown</option>
+      </select>
+    </div>
+    <div class="card" style="overflow-x:auto;"><div id="defTable"></div></div>
+  </section>
+
+  <section id="tab-experiments" class="tab">
+    <div class="toolbar">
+      <input id="expQ" type="text" placeholder="Search question, intervention, entity..." oninput="renderExperiments()" />
+      <select id="expCtx" onchange="renderExperiments()"><option value="">All contexts</option></select>
+      <select id="expIv" onchange="renderExperiments()">
+        <option value="">All intervention kinds</option>
+        <option value="none">none</option>
+        <option value="optogenetic_activation">optogenetic_activation</option>
+        <option value="thermogenetic_activation">thermogenetic_activation</option>
+        <option value="silencing">silencing</option>
+        <option value="mutation">mutation</option>
+        <option value="rnai">rnai</option>
+        <option value="sensory_manipulation">sensory_manipulation</option>
+        <option value="environmental">environmental</option>
+        <option value="social_experience">social_experience</option>
+        <option value="ablation">ablation</option>
+      </select>
+      <button class="btn ok" onclick="compareSelected()">Compare Selected (<span id="cmpCount">0</span>)</button>
+      <button class="btn" onclick="clearCompare()">Clear</button>
+    </div>
+    <div id="compareArea"></div>
+    <div class="card" style="overflow-x:auto;margin-top:12px;"><div id="expTable"></div></div>
+  </section>
+
+  <section id="tab-mechanisms" class="tab">
+    <div class="toolbar">
+      <input id="entQ" type="text" placeholder="Search gene, neuron, pheromone, FBgn/FBbt..." oninput="renderMechanisms()" />
+      <select id="entKind" onchange="renderMechanisms()">
+        <option value="">All kinds</option>
+        <option value="neuron">neuron</option>
+        <option value="gene">gene</option>
+        <option value="receptor">receptor</option>
+        <option value="pheromone">pheromone</option>
+        <option value="neuromodulator">neuromodulator</option>
+        <option value="sensory_pathway">sensory_pathway</option>
+        <option value="genotype">genotype</option>
+        <option value="other">other</option>
+      </select>
+    </div>
+    <div class="card" style="margin-bottom:14px;overflow-x:auto;"><h2>Courtship vs. Aggression vs. Female Chasing</h2><div id="ctxCompareBox"></div></div>
+    <div class="card" style="margin-bottom:14px;"><h2>Divergent / Context-Dependent Effects</h2><div id="contraBox"></div></div>
+    <div class="card" style="overflow-x:auto;"><h2>Biological Entities &amp; Evidence Links</h2><div id="entTable"></div></div>
+  </section>
+
+  <section id="tab-predictions" class="tab">
+    <div class="toolbar">
+      <select id="predReach" onchange="renderPredictions()">
+        <option value="">All reachability</option>
+        <option value="yes">reachable: yes</option>
+        <option value="partial">reachable: partial</option>
+        <option value="no">reachable: no</option>
+      </select>
+      <select id="predStatus" onchange="renderPredictions()">
+        <option value="">All status</option>
+        <option value="run">run</option>
+        <option value="coded">coded</option>
+        <option value="open">open</option>
+      </select>
+      <select id="predAgree" onchange="renderPredictions()">
+        <option value="">All agreement</option>
+        <option value="agrees">agrees</option>
+        <option value="partial">partial</option>
+        <option value="disagrees">disagrees</option>
+        <option value="untested">untested</option>
+      </select>
+    </div>
+    <div id="predList" class="grid"></div>
+  </section>
+
+  <section id="tab-assistant" class="tab">
+    <div class="card" style="margin-bottom:14px;">
+      <h2>Evidence-Grounded Research Assistant</h2>
+      <p class="muted" style="margin-top:0;">Client-side evidence retrieval separating primary reported results from authors' interpretations and open gaps, with verbatim quotes.</p>
+      <div class="toolbar">
+        <input id="askInput" type="text" style="flex:1;" placeholder="Ask a scientific question about Drosophila chasing..." />
+        <button class="btn primary" onclick="runAsk()">Ask</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="pill" onclick="askPreset(this.textContent)">What is known about chasing behavior in Drosophila, how is it experimentally defined, and which biological mechanisms influence it?</button>
+        <button class="pill" onclick="askPreset(this.textContent)">How does chasing in courtship differ from chasing in aggression and female chasing?</button>
+        <button class="pill" onclick="askPreset(this.textContent)">How do LC10a, P1, pC1d, and aIPg neurons influence chasing?</button>
+        <button class="pill" onclick="askPreset(this.textContent)">Which experiments show contradictory or context-dependent effects?</button>
+        <button class="pill" onclick="askPreset(this.textContent)">Where does the APF model agree or disagree with real flies, and what research gaps remain?</button>
+      </div>
+    </div>
+    <div id="askOutput"></div>
+  </section>
+
+  <section id="tab-review" class="tab">
+    <div class="card" style="margin-bottom:14px;">
+      <p class="muted" style="margin-top:0;">Static mode saves your review marks locally in this browser (<code>localStorage</code>). Click <b>Download review_patch.json</b> to export your decisions for committing back to canonical YAML.</p>
+      <div class="toolbar" style="margin-bottom:0;">
+        <label class="muted">Reviewer:</label>
+        <input id="revUser" type="text" value="researcher" style="min-width:150px;" />
+        <select id="revKind" onchange="renderReviewQueue()">
+          <option value="claim">Claims</option>
+          <option value="definition">Definitions</option>
+          <option value="experiment">Experiments</option>
+          <option value="prediction">APF Predictions</option>
+        </select>
+        <select id="revState" onchange="renderReviewQueue()">
+          <option value="machine">Unreviewed (machine)</option>
+          <option value="">All states</option>
+          <option value="approved">approved</option>
+          <option value="rejected">rejected</option>
+        </select>
+        <button class="btn primary" onclick="downloadReviews()">Download review_patch.json (<span id="revSavedCount">0</span>)</button>
+      </div>
+    </div>
+    <div id="reviewList" class="grid"></div>
+  </section>
 </main>
+
+<footer id="footerNote"></footer>
+
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div id="modalTitle"></div>
+      <button class="btn" onclick="closeModal()">Close</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STOP = new Set(['a','an','and','are','as','at','be','between','by','can','do','does','for','from','how','in','is','it','of','on','or','that','the','this','to','under','was','what','when','where','which','who','why','with']);
+const REV_STORAGE_KEY = 'chasing_kb_reviews_v1';
+
+let KB = null;
+let EV_MAP = {};
+let RES_EV_MAP = {};
+let EXP_MAP = {};
+const selectedExps = new Set();
+let localReviews = {};
+try { localReviews = JSON.parse(localStorage.getItem(REV_STORAGE_KEY) || '{}'); } catch (_) {}
+
+function getReview(kind, id, fallback) {
+  return localReviews[kind + ':' + id] || { review: fallback || 'machine', reviewer: null, reviewed_on: null, review_note: null };
+}
+
+function showTab(name) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  if (!KB) return;
+  if (name === 'literature') renderLiterature();
+  if (name === 'definitions') renderDefinitions();
+  if (name === 'experiments') renderExperiments();
+  if (name === 'mechanisms') { renderMechanisms(); renderContextComparison(); renderContradictions(); }
+  if (name === 'predictions') renderPredictions();
+  if (name === 'review') renderReviewQueue();
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.getElementById('globalSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    document.getElementById('askInput').value = e.target.value.trim();
+    showTab('assistant');
+    runAsk();
+  }
+});
+document.getElementById('askInput').addEventListener('keydown', e => { if (e.key === 'Enter') runAsk(); });
+
+function renderBars(el, obj) {
+  const entries = Object.entries(obj || {}).sort((a,b) => b[1] - a[1]);
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  el.innerHTML = entries.map(([k,v]) => `
+    <div class="bar-row">
+      <div class="name mono">${esc(k)}</div>
+      <div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div>
+      <div class="cnt">${v}</div>
+    </div>`).join('') || '<span class="muted">None</span>';
+}
+
+function agreeBadge(a) {
+  const cls = a === 'agrees' ? 'ok' : a === 'disagrees' ? 'bad' : a === 'partial' ? 'warn' : '';
+  return `<span class="badge ${cls}">${esc(a)}</span>`;
+}
+function revBadge(r) {
+  const cls = (r === 'approved' || r === 'corrected') ? 'ok' : r === 'rejected' ? 'bad' : 'warn';
+  return `<span class="badge ${cls}">${esc(r)}</span>`;
+}
+function extLink(e) {
+  const links = [];
+  if (e.flybase) links.push(`<a target="_blank" rel="noopener" href="https://flybase.org/reports/${esc(e.flybase)}">${esc(e.flybase)}</a>`);
+  if (e.vfb) links.push(`<a target="_blank" rel="noopener" href="https://v2.virtualflybrain.org/org.geppetto.frontend/geppetto?id=${esc(e.vfb.replace(':','_'))}">${esc(e.vfb)}</a>`);
+  return links.join(' · ') || '<span class="muted">unresolved</span>';
+}
+
+function renderOverview() {
+  const d = KB.overview;
+  const ctxs = d.ontology.filter(t => t.level === 'context');
+  const clss = d.ontology.filter(t => t.level === 'classification');
+  for (const selId of ['litCtx', 'defCtx', 'expCtx']) {
+    const sel = document.getElementById(selId);
+    if (sel.options.length <= 1) ctxs.forEach(c => sel.add(new Option(c.id, c.id)));
+  }
+  const dcls = document.getElementById('defCls');
+  if (dcls.options.length <= 1) clss.forEach(c => dcls.add(new Option(c.id, c.id)));
+
+  const c = d.counts;
+  const kpis = [
+    [c.publications, `Papers (${c.primary_research} primary · ${c.methods} methods · ${c.reviews} reviews)`],
+    [c.definitions, 'Operational Definitions'],
+    [c.experiments, `Experiments (${c.results} results)`],
+    [c.claims, `Claims (${c.reported_result_claims} reported · ${c.interpretation_claims} interp)`],
+    [c.evidence_quotes, 'Verbatim Evidence Quotes'],
+    [`${c.entities_resolved}/${c.entities}`, 'Resolved Entities (FBgn/FBbt)'],
+    [c.predictions, 'APF Model Predictions'],
+  ];
+  document.getElementById('overviewKpis').innerHTML = kpis.map(([v,l]) =>
+    `<div class="card kpi"><div class="val">${esc(v)}</div><div class="lbl">${esc(l)}</div></div>`
+  ).join('');
+  renderBars(document.getElementById('ctxBars'), d.experiments_by_context);
+  renderBars(document.getElementById('relBars'), d.by_relevance);
+  document.getElementById('topEntities').innerHTML = `<table><thead><tr><th>Entity</th><th>Kind</th><th>External ID</th><th>Mentions</th></tr></thead><tbody>` +
+    d.top_entities.map(e => `<tr><td><b>${esc(e.name)}</b></td><td><span class="badge">${esc(e.kind)}</span></td><td class="mono">${extLink(e)}</td><td>${e.mentions}</td></tr>`).join('') + `</tbody></table>`;
+  document.getElementById('predReviewBox').innerHTML = `
+    <p><b>APF Predictions by status:</b> ${Object.entries(d.predictions_by_status).map(([k,v])=>`<span class="badge blue">${esc(k)}: ${v}</span>`).join(' ')}</p>
+    <p><b>APF Fly-vs-Model agreement:</b> ${Object.entries(d.predictions_by_agreement).map(([k,v])=>`${agreeBadge(k+': '+v)}`).join(' ')}</p>
+    <h3>Key Open Gaps (Generated Opportunities)</h3>` +
+    KB.gaps.gaps.slice(0, 4).map(g => `<div style="margin:6px 0;"><span class="badge warn">${esc(g.category)}</span> <b>${esc(g.title)}</b><div class="muted">${esc(g.detail)}</div></div>`).join('');
+}
+
+function renderLiterature() {
+  const q = document.getElementById('litQ').value.trim().toLowerCase();
+  const ctx = document.getElementById('litCtx').value;
+  const tp = document.getElementById('litType').value;
+  const rel = document.getElementById('litRel').value;
+  const items = KB.publications.filter(p => {
+    if (ctx && !p.contexts.includes(ctx)) return false;
+    if (tp && p.publication_type !== tp) return false;
+    if (rel && p.chasing_relevance !== rel) return false;
+    if (q) {
+      const blob = [p.id, p.title, p.authors.join(' '), p.venue, p.year, p.doi, p.screening_rationale].join(' ').toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('litTable').innerHTML = `<table><thead><tr><th>Paper (${items.length})</th><th>Year</th><th>Type / Relevance</th><th>Contexts</th><th>Extracted</th></tr></thead><tbody>` +
+    items.map(p => `<tr>
+      <td><button class="link-btn" onclick="openPaper('${esc(p.id)}')"><b>${esc(p.title)}</b></button><div class="muted mono">${esc(p.id)} · ${esc(p.venue||'')} ${p.doi ? `· <a target="_blank" rel="noopener" href="https://doi.org/${esc(p.doi)}">DOI</a>` : ''} ${p.pmcid ? `· <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/${esc(p.pmcid)}/">${esc(p.pmcid)}</a>` : ''}</div></td>
+      <td>${esc(p.year||'')}</td>
+      <td><span class="badge">${esc(p.publication_type)}</span><br><span class="badge ${p.chasing_relevance==='studied'?'ok':p.chasing_relevance==='composite_only'?'warn':''}">${esc(p.chasing_relevance)}</span></td>
+      <td>${p.contexts.map(x=>`<span class="badge blue">${esc(x)}</span>`).join('')}</td>
+      <td class="mono">${p.n_definitions} def · ${p.n_experiments} exp · ${p.n_claims} clm · ${p.n_evidence} ev</td>
+    </tr>`).join('') + `</tbody></table>`;
+}
+
+function quoteHtml(eid) {
+  const e = EV_MAP[eid];
+  if (!e) return '';
+  return `<div class="quote">"${esc(e.quote)}"<div class="meta"><span class="mono">${esc(e.id)}</span><span>${esc(e.section||('page '+e.page))}</span><span class="mono">${esc(e.passage_id||'')}</span></div></div>`;
+}
+
+function openPaper(pubId) {
+  const p = KB.publications.find(x => x.id === pubId);
+  if (!p) return;
+  const defs = KB.definitions.filter(x => x.publication === pubId);
+  const exps = KB.experiments.filter(x => x.publication === pubId);
+  const claims = KB.claims.filter(x => x.publication === pubId);
+  document.getElementById('modalTitle').innerHTML = `<h2>${esc(p.title)}</h2><div class="muted">${esc((p.authors||[]).slice(0,6).join(', '))} (${esc(p.year)}) · <i>${esc(p.venue||'')}</i> · <span class="mono">${esc(p.id)}</span> ${p.doi?`· <a target="_blank" rel="noopener" href="https://doi.org/${esc(p.doi)}">DOI</a>`:''}</div>`;
+  let html = `<h3>Definitions (${defs.length})</h3>` + (defs.map(df => `
+    <div class="card" style="margin-bottom:8px;">
+      <b>${esc(df.original_term)}</b> <span class="badge blue">${esc(df.classification)}</span> <span class="badge">${esc(df.context)}</span> <span class="badge">${esc(df.detection)}${df.tool?' · '+esc(df.tool):''}</span>
+      <p style="margin:6px 0;">${esc(df.operational_definition||'Not reported')}</p>
+      ${(df.evidence||[]).slice(0,2).map(quoteHtml).join('')}
+    </div>`).join('') || '<p class="muted">None</p>');
+
+  html += `<h3>Experiments (${exps.length})</h3>` + (exps.map(ex => `
+    <div class="card" style="margin-bottom:8px;">
+      <div class="mono muted">${esc(ex.id)} · ${esc(ex.context)} · ${esc(ex.intervention.kind)}</div>
+      <b>${esc(ex.question||ex.id)}</b>
+      <p style="margin:4px 0;"><b>Intervention:</b> ${esc(ex.intervention.description||'—')} | <b>Control:</b> ${esc(ex.control||'—')}</p>
+      ${ex.results.map(r => `<div style="margin:6px 0;padding-left:10px;border-left:2px solid var(--border);">
+        <span class="badge ${r.direction==='increase'?'ok':r.direction==='decrease'?'bad':'warn'}">${esc(r.direction)}</span>
+        <b>${esc(r.group)}</b> vs ${esc(r.comparison||'—')}: ${esc(r.magnitude||'')} <span class="muted">${esc(r.statistics||'')} ${r.sample_size?'(n='+esc(r.sample_size)+')':''}</span>
+        ${r.confounds.length ? `<div class="muted">Confounds: ${esc(r.confounds.join('; '))}</div>` : ''}
+        ${(r.evidence||[]).slice(0,1).map(quoteHtml).join('')}
+      </div>`).join('')}
+    </div>`).join('') || '<p class="muted">None (review or mentioned-only paper)</p>');
+
+  html += `<h3>Claims (${claims.length})</h3>` + (claims.map(c => `
+    <div class="card" style="margin-bottom:8px;">
+      <span class="badge ${c.origin==='reported_result'?'ok':'warn'}">${esc(c.origin)}</span>
+      <span class="badge blue">${esc(c.causal_status)}</span> ${revBadge(getReview('claim', c.id, c.review).review)}
+      <p style="margin:6px 0;">${esc(c.statement)}</p>
+      ${c.conditions.length ? `<div class="muted">Conditions: ${esc(c.conditions.join(' · '))}</div>` : ''}
+    </div>`).join('') || '<p class="muted">None</p>');
+
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+function renderDefinitions() {
+  const q = document.getElementById('defQ').value.trim().toLowerCase();
+  const cls = document.getElementById('defCls').value;
+  const ctx = document.getElementById('defCtx').value;
+  const det = document.getElementById('defDet').value;
+  const items = KB.definitions.filter(df => {
+    if (cls && df.classification !== cls) return false;
+    if (ctx && df.context !== ctx) return false;
+    if (det && df.detection !== det) return false;
+    if (q) {
+      const blob = [df.publication, df.original_term, df.classification, df.context, df.tool, df.operational_definition, df.spatial_summary, df.temporal_summary, df.kinematic_summary].join(' ').toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('defTable').innerHTML = `<table><thead><tr><th>Paper (${items.length})</th><th>Term &amp; Level-2</th><th>Context / Detection</th><th>Operational Definition</th><th>Spatial / Temporal / Kinematic</th><th>Comparability</th></tr></thead><tbody>` +
+    items.map(df => `<tr>
+      <td><button class="link-btn mono" onclick="openPaper('${esc(df.publication)}')">${esc(df.publication)}</button><div class="muted">${esc(df.year||'')}</div></td>
+      <td><b>${esc(df.original_term)}</b><br><span class="badge blue">${esc(df.classification)}</span></td>
+      <td><span class="badge">${esc(df.context)}</span><br><span class="badge">${esc(df.detection)}${df.tool?' · '+esc(df.tool):''}</span></td>
+      <td>${esc(df.operational_definition||'Not reported')}</td>
+      <td class="muted">${[df.spatial_summary&&'<b>Spatial:</b> '+esc(df.spatial_summary), df.temporal_summary&&'<b>Temporal:</b> '+esc(df.temporal_summary), df.kinematic_summary&&'<b>Kinematic:</b> '+esc(df.kinematic_summary)].filter(Boolean).join('<br>') || '—'}</td>
+      <td>${df.is_composite ? '<span class="badge warn">composite</span>' : '<span class="badge ok">separate</span>'}${df.comparability_notes.map(n=>`<div class="muted">${esc(n)}</div>`).join('')}</td>
+    </tr>`).join('') + `</tbody></table>`;
+}
+
+function renderExperiments() {
+  const q = document.getElementById('expQ').value.trim().toLowerCase();
+  const ctx = document.getElementById('expCtx').value;
+  const iv = document.getElementById('expIv').value;
+  const items = KB.experiments.filter(ex => {
+    if (ctx && ex.context !== ctx) return false;
+    if (iv && ex.intervention.kind !== iv) return false;
+    if (q) {
+      const blob = [ex.id, ex.publication, ex.question, ex.context, ex.intervention.kind, ex.intervention.description, (ex.intervention.entities||[]).join(' ')].join(' ').toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('expTable').innerHTML = `<table><thead><tr><th>Cmp</th><th>Experiment (${items.length})</th><th>Context</th><th>Intervention</th><th>Entities</th><th>Directions</th></tr></thead><tbody>` +
+    items.map(ex => {
+      const dirs = [...new Set(ex.results.map(r => r.direction))];
+      return `<tr>
+        <td><input type="checkbox" ${selectedExps.has(ex.id)?'checked':''} onchange="toggleExp('${esc(ex.id)}', this.checked)" /></td>
+        <td><button class="link-btn mono" onclick="openPaper('${esc(ex.publication)}')">${esc(ex.id)}</button><div style="margin-top:2px;">${esc(ex.question||'')}</div></td>
+        <td><span class="badge blue">${esc(ex.context)}</span></td>
+        <td><span class="badge">${esc(ex.intervention.kind)}</span><div class="muted">${esc(ex.intervention.description||'')}</div></td>
+        <td class="mono">${(ex.intervention.entities||[]).map(e=>`<span class="badge">${esc(e)}</span>`).join('')}</td>
+        <td>${dirs.map(dir=>`<span class="badge ${dir==='increase'?'ok':dir==='decrease'?'bad':'warn'}">${esc(dir)}</span>`).join('')}</td>
+      </tr>`;
+    }).join('') + `</tbody></table>`;
+}
+
+function toggleExp(id, on) {
+  if (on) selectedExps.add(id); else selectedExps.delete(id);
+  document.getElementById('cmpCount').textContent = selectedExps.size;
+}
+function clearCompare() {
+  selectedExps.clear();
+  document.getElementById('cmpCount').textContent = '0';
+  document.getElementById('compareArea').innerHTML = '';
+  renderExperiments();
+}
+function compareSelected() {
+  if (selectedExps.size < 2) { alert('Select at least 2 experiments to compare side by side.'); return; }
+  const exps = [...selectedExps].map(id => EXP_MAP[id]).filter(Boolean);
+  document.getElementById('compareArea').innerHTML = `<div class="card"><h2>Side-by-Side Comparison (${exps.length})</h2><div class="compare-grid">` +
+    exps.map(ex => `<div class="card" style="background:#f8fafc;">
+      <div class="mono muted">${esc(ex.id)} (${esc(ex.year)})</div>
+      <h3>${esc(ex.question||ex.id)}</h3>
+      <p><b>Context:</b> <span class="badge blue">${esc(ex.context)}</span> · <b>Intervention:</b> ${esc(ex.intervention.kind)} — ${esc(ex.intervention.description||'—')}</p>
+      <p><b>Control:</b> ${esc(ex.control||'Not reported')}</p>
+      <p><b>Definitions:</b> ${ex.definitions.map(df=>`${esc(df.original_term)} (${esc(df.classification)}, ${esc(df.tool||df.detection)})`).join('; ') || '—'}</p>
+      ${ex.results.map(r => `<div class="quote"><span class="badge ${r.direction==='increase'?'ok':r.direction==='decrease'?'bad':'warn'}">${esc(r.direction)}</span> <b>${esc(r.group)}</b>: ${esc(r.magnitude||'')} <span class="muted">${esc(r.statistics||'')}</span></div>`).join('')}
+    </div>`).join('') + `</div></div>`;
+}
+
+function renderMechanisms() {
+  const q = document.getElementById('entQ').value.trim().toLowerCase();
+  const kind = document.getElementById('entKind').value;
+  const items = KB.entities.filter(e => {
+    if (kind && e.kind !== kind) return false;
+    if (q) {
+      const blob = [e.id, e.name, e.kind, (e.synonyms||[]).join(' '), e.flybase, e.vfb, e.note].join(' ').toLowerCase();
+      if (!blob.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById('entTable').innerHTML = `<table><thead><tr><th>Entity (${items.length})</th><th>Kind</th><th>FlyBase / VFB</th><th>Papers</th><th>Exp / Claims</th><th>Effect Directions</th></tr></thead><tbody>` +
+    items.map(e => `<tr>
+      <td><b>${esc(e.name)}</b> <span class="mono muted">${esc(e.id)}</span>${e.note?`<div class="muted">${esc(e.note)}</div>`:''}</td>
+      <td><span class="badge">${esc(e.kind)}</span></td>
+      <td class="mono">${extLink(e)}</td>
+      <td class="mono">${e.publications.map(p=>`<button class="link-btn" onclick="openPaper('${esc(p)}')">${esc(p)}</button>`).join(', ')}</td>
+      <td class="mono">${e.n_experiments} exp · ${e.n_claims} clm</td>
+      <td>${Object.entries(e.effect_directions).map(([k,v])=>`<span class="badge ${k==='increase'?'ok':k==='decrease'?'bad':'warn'}">${esc(k)}: ${v}</span>`).join('')}</td>
+    </tr>`).join('') + `</tbody></table>`;
+}
+
+function renderContextComparison() {
+  const d = KB.compare_contexts;
+  document.getElementById('ctxCompareBox').innerHTML = `<table><thead><tr><th>Context</th><th>Papers / Defs / Exps</th><th>Top Classifications</th><th>Top Mechanisms</th><th>Demonstrated vs. Interpretative</th></tr></thead><tbody>` +
+    d.contexts.map(k => {
+      const c = d.comparison[k];
+      return `<tr>
+        <td><b>${esc(c.label)}</b><div class="mono muted">${esc(k)}</div></td>
+        <td class="mono">${c.n_publications}p · ${c.n_definitions}d · ${c.n_experiments}e</td>
+        <td>${Object.entries(c.classifications).slice(0,4).map(([x,n])=>`<span class="badge blue">${esc(x)}: ${n}</span>`).join('')}</td>
+        <td>${c.top_entities.slice(0,5).map(e=>`<span class="badge">${esc(e.name)}</span>`).join('')}</td>
+        <td class="mono">${c.n_reported_claims} reported · ${c.n_interpretation_claims} interp</td>
+      </tr>`;
+    }).join('') + `</tbody></table>`;
+}
+
+function renderContradictions() {
+  document.getElementById('contraBox').innerHTML = KB.contradictions.slice(0, 12).map(c => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+      <b>${esc(c.entity_name)}</b> <span class="badge">${esc(c.entity_kind)}</span>
+      ${c.same_intervention_kind_divergence.length ? `<span class="badge warn">same-intervention divergence: ${esc(c.same_intervention_kind_divergence.join(', '))}</span>` : `<span class="badge">cross-intervention</span>`}
+      ${c.directions_observed.map(dir=>`<span class="badge ${dir==='increase'?'ok':dir==='decrease'?'bad':'warn'}">${esc(dir)}</span>`).join('')}
+      <div class="muted">${esc(c.note)} Contexts: ${esc(c.contexts.join(', '))} · Papers: ${esc(c.publications.join(', '))}</div>
+    </div>`).join('') || '<span class="muted">None detected.</span>';
+}
+
+function renderPredictions() {
+  const reach = document.getElementById('predReach').value;
+  const st = document.getElementById('predStatus').value;
+  const ag = document.getElementById('predAgree').value;
+  const items = KB.predictions.filter(p => (!reach || p.reachable===reach) && (!st || p.status===st) && (!ag || p.agreement===ag));
+  document.getElementById('predList').innerHTML = items.map(p => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <b class="mono">${esc(p.id)}</b>
+        <div>
+          <span class="badge ${p.reachable==='yes'?'ok':p.reachable==='no'?'bad':'warn'}">reachable: ${esc(p.reachable)}</span>
+          <span class="badge blue">status: ${esc(p.status)}</span>
+          ${agreeBadge(p.agreement)}
+        </div>
+      </div>
+      <p style="margin:8px 0 4px;"><b>Fly finding:</b> ${esc(p.fly_finding)}</p>
+      <p class="muted" style="margin:4px 0;"><b>Reachability:</b> ${esc(p.reachable_reason)}</p>
+      <p style="margin:4px 0;"><b>Input edit:</b> ${esc(p.input_edit)}</p>
+      ${p.model_result ? `<div class="quote"><b>Model result:</b> ${esc(p.model_result)}</div>` : ''}
+      <div class="muted mono" style="margin-top:6px;">
+        ${p.experiment_module ? `Module: ${esc(p.experiment_module)} · ` : ''}
+        Claims: ${p.claims.map(c=>`<button class="link-btn" onclick="openPaper('${esc(c.split(':')[0])}')">${esc(c)}</button>`).join(', ')}
+      </div>
+    </div>`).join('');
+}
+
+function tokenize(str) {
+  return [...new Set((str.toLowerCase().match(/[a-z0-9_]+/g) || []).filter(t => t.length > 1 && !STOP.has(t)))];
+}
+function scoreText(tokens, text) {
+  const hay = (text || '').toLowerCase();
+  let s = 0;
+  for (const t of tokens) { if (hay.includes(t)) s += (t.length >= 4 ? 2 : 1); }
+  return s;
+}
+
+function askPreset(q) { document.getElementById('askInput').value = q; runAsk(); }
+
+function runAsk() {
+  const q = document.getElementById('askInput').value.trim();
+  if (!q || !KB) return;
+  const ql = q.toLowerCase();
+  const tokens = tokenize(q);
+  const intents = [];
+  if (/(defin|measur|threshold|classifier|jaaba|cadabra|dance|ctrax)/.test(ql)) intents.push('definitions');
+  if (/(differ|compare|courtship|aggress|female)/.test(ql)) intents.push('contexts');
+  if (/(gene|neuron|circuit|mechanism|pheromon|lc10|p1|pc1|aipg|fru|dsx|aotu)/.test(ql)) intents.push('mechanisms');
+  if (/(contradict|conflict|disagree|different effect|inconsistent)/.test(ql)) intents.push('contradictions');
+  if (/(gap|unresolv|unknown|missing|future|open question)/.test(ql)) intents.push('gaps');
+  if (/(model|apf|flyllm|prediction|open24|single_event|steering|bearing)/.test(ql)) intents.push('predictions');
+  if (!intents.length) intents.push('general');
+
+  const matchedEntities = KB.entities.filter(e => {
+    const names = [e.name, ...(e.synonyms||[])].filter(x => x && x.length >= 2);
+    return names.some(n => new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(q));
+  });
+
+  const scoredClaims = KB.claims.map(c => ({
+    c,
+    s: scoreText(tokens, [c.statement, c.context, c.causal_status, (c.entities||[]).join(' '), (c.conditions||[]).join(' ')].join(' '))
+  })).filter(x => x.s > 0).sort((a,b) => b.s - a.s).slice(0, 12).map(x => x.c);
+
+  const scoredDefs = KB.definitions.map(d => ({
+    d,
+    s: scoreText(tokens, [d.original_term, d.classification, d.context, d.tool, d.operational_definition, d.spatial_summary, d.temporal_summary].join(' '))
+  })).filter(x => x.s > 0).sort((a,b) => b.s - a.s).slice(0, 8).map(x => x.d);
+
+  const scoredPreds = KB.predictions.map(p => ({
+    p,
+    s: scoreText(tokens, [p.id, p.fly_finding, p.reachable_reason, p.input_edit, p.model_result].join(' '))
+  })).filter(x => x.s > 0).sort((a,b) => b.s - a.s).slice(0, 5).map(x => x.p);
+
+  const citedPubs = [...new Set([...scoredClaims.map(c => c.publication), ...scoredDefs.map(d => d.publication)])].sort();
+  const reported = scoredClaims.filter(c => c.origin === 'reported_result');
+  const interps = scoredClaims.filter(c => c.origin !== 'reported_result');
+
+  let html = `<div class="card" style="margin-bottom:12px;"><div class="muted">
+    Intents: ${intents.map(i=>`<span class="badge blue">${esc(i)}</span>`).join('')}
+    ${matchedEntities.length ? ' · Matched entities: ' + matchedEntities.map(e=>`<span class="badge ok">${esc(e.name)}</span>`).join('') : ''}
+    · Cited papers (${citedPubs.length}): ${citedPubs.map(p=>`<button class="link-btn mono" onclick="openPaper('${esc(p)}')">${esc(p)}</button>`).join(', ')}
+  </div></div>`;
+
+  if (reported.length) {
+    html += `<div class="card" style="margin-bottom:12px;"><h3>Primary Experimental Findings (Reported Results)</h3>` +
+      reported.map(c => {
+        const qids = [...new Set((c.supported_by||[]).flatMap(rid => RES_EV_MAP[rid] || []))].slice(0, 2);
+        return `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
+          <span class="badge ok">reported_result</span> <span class="badge blue">${esc(c.context)}</span>
+          <button class="link-btn mono" onclick="openPaper('${esc(c.publication)}')">${esc(c.id)}</button>
+          <p style="margin:4px 0;">${esc(c.statement)}</p>
+          ${qids.map(quoteHtml).join('')}
+        </div>`;
+      }).join('') + `</div>`;
+  }
+  if (interps.length) {
+    html += `<div class="card" style="margin-bottom:12px;"><h3>Authors' Interpretations &amp; Review Syntheses</h3>` +
+      interps.map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
+        <span class="badge warn">${esc(c.origin)}</span> <span class="badge blue">${esc(c.context)}</span>
+        <button class="link-btn mono" onclick="openPaper('${esc(c.publication)}')">${esc(c.id)}</button>
+        <p style="margin:4px 0;">${esc(c.statement)}</p>
+      </div>`).join('') + `</div>`;
+  }
+  if (scoredDefs.length && (intents.includes('definitions') || intents.includes('general') || intents.includes('contexts'))) {
+    html += `<div class="card" style="margin-bottom:12px;"><h3>Relevant Operational Definitions</h3>` +
+      scoredDefs.map(df => `<div style="padding:6px 0;border-bottom:1px solid var(--border);">
+        <b>${esc(df.original_term)}</b> <span class="badge blue">${esc(df.classification)}</span> (<button class="link-btn mono" onclick="openPaper('${esc(df.publication)}')">${esc(df.publication)}</button>): ${esc(df.operational_definition||'Not reported')}
+      </div>`).join('') + `</div>`;
+  }
+  if (intents.includes('contradictions')) {
+    html += `<div class="card" style="margin-bottom:12px;"><h3>Divergent / Context-Dependent Effects</h3>` +
+      KB.contradictions.slice(0, 6).map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>${esc(c.entity_name)}</b> (${esc(c.directions_observed.join(', '))}): ${esc(c.note)}</div>`).join('') + `</div>`;
+  }
+  if (scoredPreds.length && (intents.includes('predictions') || intents.includes('general'))) {
+    html += `<div class="card" style="margin-bottom:12px;"><h3>Related APF Model-Testable Predictions</h3>` +
+      scoredPreds.map(p => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b class="mono">${esc(p.id)}</b> ${agreeBadge(p.agreement)} — ${esc(p.fly_finding)}</div>`).join('') + `</div>`;
+  }
+  if (intents.includes('gaps') || intents.includes('general')) {
+    html += `<div class="card" style="margin-bottom:12px;"><h3>Open Research Gaps (Generated Opportunities)</h3>` +
+      KB.gaps.gaps.map(g => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><span class="badge warn">${esc(g.status)}</span> <b>${esc(g.title)}</b> — ${esc(g.detail)}</div>`).join('') + `</div>`;
+  }
+  document.getElementById('askOutput').innerHTML = html;
+}
+
+function renderReviewQueue() {
+  const kind = document.getElementById('revKind').value;
+  const st = document.getElementById('revState').value;
+  document.getElementById('revSavedCount').textContent = Object.keys(localReviews).length;
+  let rows = [];
+  if (kind === 'claim') {
+    rows = KB.claims.map(c => ({
+      kind, id: c.id, publication: c.publication, context: c.context, summary: c.statement,
+      baseReview: c.review, qids: [...new Set((c.supported_by||[]).flatMap(rid => RES_EV_MAP[rid] || []))].slice(0, 3)
+    }));
+  } else if (kind === 'definition') {
+    rows = KB.definitions.map(d => ({
+      kind, id: d.id, publication: d.publication, context: d.context,
+      summary: `${d.original_term} (${d.classification}): ${d.operational_definition || '—'}`,
+      baseReview: d.review, qids: (d.evidence || []).slice(0, 3)
+    }));
+  } else if (kind === 'experiment') {
+    rows = KB.experiments.map(ex => ({
+      kind, id: ex.id, publication: ex.publication, context: ex.context,
+      summary: `${ex.question || ex.id} [${ex.intervention.kind}: ${ex.intervention.description || '—'}]`,
+      baseReview: ex.review, qids: [...new Set(ex.results.flatMap(r => r.evidence || []))].slice(0, 3)
+    }));
+  } else {
+    rows = KB.predictions.map(p => ({
+      kind, id: p.id, publication: null, context: p.status,
+      summary: `${p.fly_finding} (${p.status} / ${p.agreement})`,
+      baseReview: p.review, qids: (p.expected_evidence || []).slice(0, 3)
+    }));
+  }
+  const filtered = rows.filter(it => {
+    const r = getReview(kind, it.id, it.baseReview).review;
+    return !st || r === st;
+  }).slice(0, 40);
+
+  document.getElementById('reviewList').innerHTML = filtered.map(it => {
+    const rv = getReview(kind, it.id, it.baseReview);
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div><b class="mono">${esc(it.id)}</b> ${it.publication ? `· <button class="link-btn mono" onclick="openPaper('${esc(it.publication)}')">${esc(it.publication)}</button>` : ''} ${it.context?`<span class="badge blue">${esc(it.context)}</span>`:''}</div>
+        <div>${revBadge(rv.review)} ${rv.reviewer ? `<span class="muted">by ${esc(rv.reviewer)} (${esc(rv.reviewed_on||'')})</span>` : ''}</div>
+      </div>
+      <p style="margin:8px 0;">${esc(it.summary)}</p>
+      ${it.qids.map(quoteHtml).join('')}
+      <div class="toolbar" style="margin:10px 0 0;">
+        <input id="note-${esc(it.id)}" type="text" placeholder="Optional review note..." value="${esc(rv.review_note||'')}" style="flex:1;" />
+        <button class="btn ok" onclick="markReview('${esc(kind)}','${esc(it.id)}','approved')">Approve</button>
+        <button class="btn bad" onclick="markReview('${esc(kind)}','${esc(it.id)}','rejected')">Reject</button>
+        <button class="btn" onclick="markReview('${esc(kind)}','${esc(it.id)}','machine')">Reset</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="card muted">No records match this filter.</div>';
+}
+
+function markReview(kind, id, decision) {
+  const key = kind + ':' + id;
+  if (decision === 'machine') {
+    delete localReviews[key];
+  } else {
+    localReviews[key] = {
+      kind, record_id: id, decision, review: decision,
+      reviewer: document.getElementById('revUser').value.trim() || 'researcher',
+      reviewed_on: new Date().toISOString().slice(0, 10),
+      review_note: document.getElementById('note-' + id)?.value.trim() || null,
+    };
+  }
+  localStorage.setItem(REV_STORAGE_KEY, JSON.stringify(localReviews));
+  renderReviewQueue();
+}
+
+function downloadReviews() {
+  const blob = new Blob([JSON.stringify(Object.values(localReviews), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'review_patch.json';
+  a.click();
+}
+
+async function init() {
+  try {
+    const r = await fetch('./data/kb.json');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    KB = await r.json();
+    EV_MAP = Object.fromEntries(KB.evidence.map(e => [e.id, e]));
+    EXP_MAP = Object.fromEntries(KB.experiments.map(ex => [ex.id, ex]));
+    for (const ex of KB.experiments) {
+      for (const res of ex.results) RES_EV_MAP[res.id] = res.evidence || [];
+    }
+    document.getElementById('loadingBanner').style.display = 'none';
+    document.getElementById('footerNote').textContent = `Static bundle generated ${KB.generated_at} · 33 publications · 1,091 verified verbatim quotes · zero licensed PDFs or raw full-text passages included.`;
+    renderOverview();
+  } catch (err) {
+    document.getElementById('loadingBanner').innerHTML = `<b>Failed to load data/kb.json:</b> ${esc(err.message)}. Serve via HTTP (e.g. GitHub Pages or <code>python -m http.server</code>).`;
+  }
+}
+init();
+</script>
 </body>
 </html>
