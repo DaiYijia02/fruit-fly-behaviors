@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Evaluation &amp; Interpretation Skill Guide — Behavioral Forecasting Models</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --accent: #2563eb; --accent-soft: #eff6ff;
+    --gen: #1d4ed8; --gen-soft: #eff6ff; --gen-border: #bfdbfe;
+    --fly: #047857; --fly-soft: #ecfdf5; --fly-border: #a7f3d0;
+    --ok: #047857; --ok-bg: #ecfdf5;
+    --warn: #b45309; --warn-bg: #fffbeb;
+    --chip: #f1f5f9;
+    --code-bg: #0f172a; --code-ink: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.56; -webkit-font-smoothing: antialiased; }
+  header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 15px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #334155; }
+  header h1 { margin: 0; font-size: 1.08rem; font-weight: 650; letter-spacing: -0.005em; }
+  header small { color: #94a3b8; font-weight: 400; margin-left: 8px; display: inline-block; }
+  .hdr-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  header a.hdr-link, header button.hdr-btn { color: #bfdbfe; text-decoration: none; font-size: 0.84rem; font-weight: 500; border: 1px solid #334155; background: rgba(255,255,255,.04); padding: 6px 12px; border-radius: 7px; white-space: nowrap; cursor: pointer; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
+  header a.hdr-link:hover, header button.hdr-btn:hover { background: #1e293b; color: #fff; border-color: #60a5fa; }
+  header a.hdr-link.primary, header button.hdr-btn.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  header a.hdr-link.primary:hover, header button.hdr-btn.primary:hover { background: #1d4ed8; }
+
+  nav.stage-nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; position: sticky; top: 0; z-index: 30; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+  nav.stage-nav button { border: none; background: transparent; padding: 12px 13px; font-size: 0.86rem; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; transition: color .15s, border-color .15s; }
+  nav.stage-nav button:hover { color: var(--ink); }
+  nav.stage-nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+  main { max-width: 1420px; margin: 22px auto; padding: 0 20px 64px; }
+  .section-block { margin-bottom: 26px; scroll-margin-top: 62px; }
+  .section-block.hidden { display: none; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(15,23,42,.03); }
+  .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; border: none; margin-bottom: 18px; }
+  .hero h2 { margin: 0 0 8px; font-size: 1.38rem; color: #fff; }
+  .hero p { margin: 6px 0; color: #cbd5e1; max-width: 98ch; font-size: 0.94rem; }
+  .hero strong { color: #ffffff; }
+  .scope-note { margin-top: 12px; padding: 10px 14px; border-left: 3px solid #60a5fa; background: rgba(255,255,255,.06); border-radius: 0 7px 7px 0; font-size: 0.88rem; color: #e2e8f0; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .kpi .val { font-size: 1.45rem; font-weight: 700; color: var(--ink); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .two-col, .three-col { grid-template-columns: 1fr; } }
+
+  .pane { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; min-width: 0; }
+  .pane.gen-pane { border-top: 4px solid var(--gen); }
+  .pane.fly-pane { border-top: 4px solid var(--fly); }
+
+  .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+  .pane-head h3 { margin: 0; font-size: 0.98rem; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot.gen { background: var(--gen); }
+  .dot.fly { background: var(--fly); }
+
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--chip); color: var(--muted); }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.gen { background: var(--gen-soft); color: var(--gen); }
+  .badge.fly { background: var(--fly-soft); color: var(--fly); }
+
+  h2.stage-title { margin: 0 0 6px; font-size: 1.18rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  p.stage-lead { margin: 0 0 14px; color: var(--muted); font-size: 0.91rem; max-width: 105ch; }
+
+  ol, ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 6px 0; font-size: 0.9rem; }
+  li ul, li ol { margin: 4px 0 6px; }
+  p { margin: 8px 0; font-size: 0.91rem; }
+
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.83em; background: #f1f5f9; color: #0f172a; padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); color: var(--code-ink); padding: 13px 15px; border-radius: 8px; overflow-x: auto; font-size: 0.81rem; line-height: 1.5; margin: 10px 0; }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+
+  .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+
+  .exit-box { margin-top: 12px; padding: 10px 13px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; font-size: 0.86rem; }
+  .exit-box strong { color: var(--ink); }
+
+  .invariant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 10px; }
+  .inv { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .inv .num { font-size: 0.73rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+  .inv .title { font-weight: 650; margin: 2px 0 4px; font-size: 0.91rem; }
+  .inv p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+  .flow-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; overflow-x: auto; }
+  .flow-wrap svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+  .raw-pre { max-height: 72vh; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.82rem; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 0.86rem; box-shadow: 0 6px 20px rgba(15,23,42,.25); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 99; }
+  .toast.show { opacity: 1; }
+  footer { max-width: 1420px; margin: 0 auto 36px; padding: 0 20px; color: var(--muted); font-size: 0.82rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Behavioral Model Evaluation &amp; Interpretation Guide <small>Agent Skill &amp; Operational Playbook</small></h1>
+  <div class="hdr-actions">
+    <a class="hdr-link" href="../">← Chasing KB</a>
+    <a class="hdr-link" href="../examples/">GIF Gallery</a>
+    <a class="hdr-link" href="../rat-sandboxes/">Rat Sandboxes</a>
+    <button class="hdr-btn" id="copyMdBtn" type="button">Copy Raw .md</button>
+    <a class="hdr-link primary" href="EVALUATION_AND_INTERPRETATION.md" download="EVALUATION_AND_INTERPRETATION.md">Download .md ↓</a>
+  </div>
+</header>
+
+<nav class="stage-nav" id="stageNav">
+  <button class="active" data-section="all">All Sections</button>
+  <button data-section="overview">Overview</button>
+  <button data-section="principles">0. Principles &amp; Contracts</button>
+  <button data-section="stage-0">Stage 0</button>
+  <button data-section="stage-1">Stage 1</button>
+  <button data-section="stage-2">Stage 2</button>
+  <button data-section="stage-3">Stage 3</button>
+  <button data-section="stage-4">Stage 4</button>
+  <button data-section="stage-5">Stage 5</button>
+  <button data-section="stage-6">Stage 6</button>
+  <button data-section="adapting">New Model / Behavior</button>
+  <button data-section="execution">Execution &amp; LSF</button>
+  <button data-section="raw">Raw Markdown</button>
+</nav>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <section class="section-block" id="sec-overview" data-section="overview">
+    <div class="card hero">
+      <h2>Evaluating and Interpreting Trained Behavioral Forecasting Models</h2>
+      <p>An operational skill guide for coding agents tasked with evaluating and interpreting a <strong>trained</strong> agent-centric behavioral forecasting model (such as <strong>FlyLLM</strong>, <code>synthrat</code>, or future APF models) through <strong>human-defined behavioral concepts</strong>.</p>
+      <p>Every stage separates the <strong>general methodology</strong> (model- and species-agnostic) from the concrete <strong>FlyLLM / AnimalPoseForecasting repository instance</strong> (packages, contracts, commands, and current status).</p>
+      <div class="scope-note">
+        <strong>Scope:</strong> Fixed-checkpoint evaluation, causal sensory intervention, internal representation probing/patching, and targeted model adaptation (fine-tuning / RL) anchored to behavioral concepts. Training models from scratch and broad unconditional open-loop realism benchmarks are out of scope.
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Pipeline Stages</div><div class="val">Stages 0 – 6</div><div class="sub">Literature → Concepts → Baselines → Rollouts → Interventions → Probing/Patching → Adaptation</div></div>
+      <div class="kpi"><div class="lbl">Shared Contracts</div><div class="val">2 Immutable</div><div class="sub"><code>EventSet</code> (<code>es-*</code>) &amp; <code>Predictions</code></div></div>
+      <div class="kpi"><div class="lbl">Scientific Guardrails</div><div class="val">7 Invariants</div><div class="sub">Persistent IDs, unscored≠negative, video splits, paired seeds</div></div>
+      <div class="kpi"><div class="lbl">Raw Agent Skill URL</div><div class="val" style="font-size:0.95rem;margin-top:8px;"><a href="EVALUATION_AND_INTERPRETATION.md" style="color:var(--accent);text-decoration:none;">EVALUATION_AND_INTERPRETATION.md ↗</a></div><div class="sub">Directly fetchable by coding agents &amp; CLI tools</div></div>
+    </div>
+
+    <div class="flow-wrap" aria-label="Pipeline Flowchart">
+      <svg viewBox="0 0 980 285" width="980" height="285" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+          </marker>
+        </defs>
+        <!-- Edges -->
+        <line x1="158" y1="62" x2="210" y2="62" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+        <line x1="376" y1="62" x2="430" y2="62" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+        <path d="M 293 96 L 293 134 L 515 134 L 515 154" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+        <line x1="515" y1="96" x2="515" y2="154" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+        <path d="M 605 186 L 650 186 L 650 62 L 690 62" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+        <line x1="605" y1="186" x2="690" y2="186" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+        <path d="M 605 186 L 650 186 L 650 248 L 690 248" fill="none" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+        <line x1="825" y1="92" x2="825" y2="154" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <path d="M 955 62 L 968 62 L 968 248 L 955 248" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+        <!-- Stage 0 -->
+        <rect x="12" y="28" width="146" height="68" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="85" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">STAGE 0</text>
+        <text x="85" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Model Audit &amp;</text>
+        <text x="85" y="83" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Hypotheses</text>
+
+        <!-- Stage 1 -->
+        <rect x="212" y="28" width="164" height="68" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="294" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">STAGE 1</text>
+        <text x="294" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Concept Definition</text>
+        <text x="294" y="83" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">&amp; Frozen EventSet</text>
+
+        <!-- Stage 2 -->
+        <rect x="432" y="28" width="172" height="68" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="518" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">STAGE 2</text>
+        <text x="518" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Feature Baselines</text>
+        <text x="518" y="83" text-anchor="middle" font-size="11" fill="#475569">Confounds &amp; Ceilings</text>
+
+        <!-- Stage 3 -->
+        <rect x="432" y="156" width="172" height="68" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+        <text x="518" y="179" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">STAGE 3</text>
+        <text x="518" y="196" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Rollout Evaluation</text>
+        <text x="518" y="211" text-anchor="middle" font-size="11" fill="#475569">&amp; Baseline Compare</text>
+
+        <!-- Stage 4 -->
+        <rect x="692" y="28" width="262" height="64" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+        <text x="823" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">STAGE 4 — CAUSAL SENSORY</text>
+        <text x="823" y="68" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Counterfactual Scene Interventions</text>
+
+        <!-- Stage 5 -->
+        <rect x="692" y="156" width="262" height="64" rx="9" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+        <text x="823" y="178" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">STAGE 5 — MECHANISTIC (SCAFFOLDED)</text>
+        <text x="823" y="196" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">Internal Probing &amp; Activation Patching</text>
+
+        <!-- Stage 6 -->
+        <rect x="692" y="228" width="262" height="48" rx="9" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+        <text x="823" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">STAGE 6 — MODEL ADAPTATION</text>
+        <text x="823" y="265" text-anchor="middle" font-size="11.2" font-weight="600" fill="#0f172a">BC → SFT → Conditional → DPO → PPO</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Stage</th><th>Core Question</th><th>Primary Output</th><th>FlyLLM Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>0. Model &amp; Hypotheses</strong></td><td>What can the model sense/output, and what does domain biology predict?</td><td>Model I/O spec, channel-reachability map, testable predictions</td><td><span class="badge ok">Ready</span> <code>core/model.py</code>, <code>literature_search/</code></td></tr>
+          <tr><td><strong>1. Concept &amp; EventSet</strong></td><td>What exact behavioral transition are we studying, and what are the controls?</td><td><code>DECISIONS.md</code>, versioned detector outputs, frozen <code>EventSet</code> (<code>es-*</code>)</td><td><span class="badge ok">Ready</span> <code>concepts/</code>, <code>jaaba_detect/</code></td></tr>
+          <tr><td><strong>2. Feature Baselines</strong></td><td>How predictable is the concept from pre-onset features/metadata, and what confounds exist?</td><td>Video-grouped CV metrics across feature blocks &amp; easy/hard pools</td><td><span class="badge ok">Ready</span> <code>behavior_experiments/baselines/</code></td></tr>
+          <tr><td><strong>3. Rollout Evaluation</strong></td><td>Does the model generate the concept in closed-loop rollouts, and which contexts drive it?</td><td>Sharded rollouts, decoupled scores, unified <code>Predictions</code> comparison, sensory-outcome audit</td><td><span class="badge ok">Ready</span> <code>evaluation.{rollout,score_rollouts,compare,sensory_outcomes}</code></td></tr>
+          <tr><td><strong>4. Sensory Interventions</strong></td><td>Which specific sensory cues causally drive, gate, or suppress the behavior?</td><td>Paired-seed counterfactual effects + classifier-independent kinematics</td><td><span class="badge ok">Ready</span> <code>interventions/scene/single_event/</code>, <code>ellipse_perturbation</code></td></tr>
+          <tr><td><strong>5. Probing &amp; Patching</strong></td><td>Where and when inside the network is the behavioral decision represented and computed?</td><td>Layer×time probe curves + causal patching behavioral-flip curves</td><td><span class="badge warn">Scaffolded</span> <code>core/hooks.py</code>, <code>core/model.py</code>; prototypes in <code>notebooks/</code></td></tr>
+          <tr><td><strong>6. Fine-Tuning &amp; RL</strong></td><td>Can targeted supervision, preferences, or rewards elicit/steer the behavior (directly or via a partner)?</td><td>Adapted checkpoints + locked-test paired evaluation vs. prior</td><td><span class="badge ok">Ready</span> <code>interventions/model/*</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 0: PRINCIPLES & CONTRACTS -->
+  <section class="section-block" id="sec-principles" data-section="principles">
+    <h2 class="stage-title">0. Operating Principles &amp; Core Contracts</h2>
+    <p class="stage-lead">Follow <code>AGENTS.md</code> at all times: read before editing, design for reuse, check the <a href="https://hpc.int.janelia.org/docs/ai-agent-hints" target="_blank" rel="noopener">Janelia cluster guide</a> before submitting jobs, and parallelise on the fastest free hardware.</p>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 6px;font-size:0.98rem;">Scientific Invariants (Never Violate)</h3>
+      <div class="invariant-grid">
+        <div class="inv"><div class="num">Invariant 1</div><div class="title">Persistent identities, never array slots</div><p>Key every event by <code>(video, focal_id, onset_frame)</code>. Agent slots permute across loads and crops.</p></div>
+        <div class="inv"><div class="num">Invariant 2</div><div class="title">Unscored / missing is never negative</div><p>Diverged rollouts, NaN tracks, neutral outcomes, and unscored frames are counted separately (<code>n_unscored</code> / <code>invalid</code> / <code>neutral</code>), never folded into negatives.</p></div>
+        <div class="inv"><div class="num">Invariant 3</div><div class="title">Video-grouped splits only</div><p>Never split frames or bouts from the same recording across train, tune, and test. Lock held-out test splits before tuning.</p></div>
+        <div class="inv"><div class="num">Invariant 4</div><div class="title">No silent relabeling</div><p>Changing a threshold, negative pool, or scorer requires a new versioned output directory—never overwrite or relabel historical runs.</p></div>
+        <div class="inv"><div class="num">Invariant 5</div><div class="title">Per-model preprocessing on shared events</div><p>When comparing checkpoints (different discretizations, encoders, or architectures), evaluate them on the exact same physical <code>EventSet</code>, each using its own fitted preprocessing.</p></div>
+        <div class="inv"><div class="num">Invariant 6</div><div class="title">Paired seeds &amp; video-level uncertainty</div><p>Share sampling seeds per event across counterfactuals. Bootstrap whole <strong>source videos</strong> (or events across videos), never treating stochastic rollout seeds as independent replicates.</p></div>
+        <div class="inv"><div class="num">Invariant 7</div><div class="title">Smoke-test before scaling</div><p>Run a small local or single-GPU smoke check (shapes, NaN rates, null-intervention identity, scoring) before submitting full cluster arrays.</p></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="pane gen-pane">
+        <div class="pane-head"><h3><span class="dot gen"></span>Contract 1: <code>EventSet</code></h3><span class="badge gen">concepts/eventset.py</span></div>
+        <p>Content-hashed (<code>es-&lt;hash&gt;</code>) frozen table of <code>+1</code> / <code>-1</code> events written under <code>artifacts/&lt;concept&gt;/&lt;eventset_id&gt;/events/</code>.</p>
+        <ul>
+          <li><strong>Required columns:</strong> <code>event_id</code>, <code>label</code>, <code>video</code>, <code>focal_id</code>, <code>onset_frame</code>.</li>
+          <li><strong>Optional standard columns:</strong> <code>split</code>, <code>fold</code>, <code>event_kind</code>, <code>partner_id</code>, <code>match_group</code>, <code>negative_pool</code>.</li>
+          <li>Runs from different EventSets cannot be mixed by downstream comparison tools.</li>
+        </ul>
+      </div>
+      <div class="pane fly-pane">
+        <div class="pane-head"><h3><span class="dot fly"></span>Contract 2: <code>Predictions</code></h3><span class="badge fly">behavior_experiments/core/predictions.py</span></div>
+        <p>Single table format for baselines (<code>sample=-1</code>), stochastic model rollouts (one row per seed), and interventions.</p>
+        <ul>
+          <li><strong>Columns:</strong> <code>event_id</code>, <code>sample</code>, <code>label</code>, <code>split</code>, <code>fold</code>, <code>outcome</code>, <code>score</code>, <code>pred</code>.</li>
+          <li><strong>Outcomes:</strong> <code>positive</code>, <code>negative</code>, <code>neutral</code>, <code>invalid</code>.</li>
+          <li>One summarizer computes directly comparable confusion matrices, ROC, and PR across all methods on one <code>EventSet</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 0 -->
+  <section class="section-block" id="sec-stage-0" data-section="stage-0">
+    <h2 class="stage-title">Stage 0: Model Audit &amp; Hypothesis Grounding <span class="badge ok">Ready</span></h2>
+    <p class="stage-lead">Before defining events or running rollouts, establish what the trained model can and cannot represent, and map domain-biology predictions onto the model's sensory channels.</p>
+    <div class="two-col">
+      <div class="pane gen-pane">
+        <div class="pane-head"><h3><span class="dot gen"></span>General Methodology</h3><span class="badge gen">Model-agnostic</span></div>
+        <ol>
+          <li><strong>Audit the checkpoint interface.</strong>
+            <ul>
+              <li>Inspect input blocks and dimensions (egocentric pose, velocity, wall/arena cues, social vision, touch), context length (<code>context_frames</code>), frame rate (<code>fps</code>), and output representation (continuous vs. discretized movement tokens, decoding/integration chain).</li>
+              <li>Identify the internal module hierarchy (embeddings, residual-stream layers, attention, MLP/FFN, decoder head) for later Stage 5 hooks.</li>
+            </ul>
+          </li>
+          <li><strong>Audit domain knowledge and channel reachability.</strong>
+            <ul>
+              <li>Collect domain-literature findings about the target behavior: what sensory cues initiate, modulate, sustain, or suppress it in real animals.</li>
+              <li>Classify each biological prediction by <strong>model reachability</strong>:
+                <ul>
+                  <li><code>yes</code>: directly representable in the model's sensory channels.</li>
+                  <li><code>partial</code>: partially representable (e.g., 1-D horizontal angular size without vertical height, or mechanical touch without chemosensation).</li>
+                  <li><code>no</code>: requires a missing modality (e.g., pheromones, luminance/color, sound)—record these explicitly as <strong>channel-gap diagnostics</strong>, because they predict where a behavioral model <em>should</em> diverge from real animals.</li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+      <div class="pane fly-pane">
+        <div class="pane-head"><h3><span class="dot fly"></span>FlyLLM / Repo Instance</h3><span class="badge fly">AnimalPoseForecasting</span></div>
+        <ul>
+          <li><strong>Model &amp; component inspection:</strong> <code>behavior_experiments/core/model.py</code> (<code>load_model</code>, <code>input_column_map</code>, <code>ComponentCatalog</code>) and <code>flyllm/features.py</code> / <code>flyllm/config.py</code>. Standard FlyLLM inputs include egocentric pose, velocity, wall touch, 1-D angular <code>otherflies_vision</code> (typically 72 horizontal bins, no elevation/color/luminance), and <code>otherflies_touch</code>.</li>
+          <li><strong>Literature knowledge base:</strong> <code>literature_search/</code> stores curated YAML records (<code>records/ontology/</code>, <code>publications/</code>, <code>extractions/</code>, <code>predictions.yaml</code>) and renders <code>PREDICTIONS.md</code> (18 chasing predictions: 8 <code>yes</code>, 7 <code>partial</code>, 3 <code>no</code>).</li>
+        </ul>
+        <pre><code>python -m literature_search.validate --strict
+python -m literature_search.predictions check-single-event
+python -m literature_search.query landscape</code></pre>
+        <div class="exit-box"><strong>Exit criteria:</strong> Written summary of the model's sensory channels, context window, FPS, internal component names, and prioritized list of reachable vs. unreachable predictions.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 1 -->
+  <section class="section-block" id="sec-stage-1" data-section="stage-1">
+    <h2 class="stage-title">Stage 1: Behavioral Concept Definition &amp; EventSet Publication <span class="badge ok">Ready</span></h2>
+    <p class="stage-lead">Turn a qualitative behavior into a precise, visually audited operational definition of positive transitions and tiered negative controls, frozen as an immutable <code>EventSet</code>.</p>
+    <div class="two-col">
+      <div class="pane gen-pane">
+        <div class="pane-head"><h3><span class="dot gen"></span>General Methodology</h3><span class="badge gen">Model-agnostic</span></div>
+        <ol>
+          <li><strong>Choose a behavior detector.</strong> Simple kinematic rule (e.g., smoothed speed thresholds) or a validated behavioral classifier (e.g., JAABA). Be explicit about what the detector does <em>not</em> identify (e.g., actor-only vs. partner-specific).</li>
+          <li><strong>Sweep hyperparameters and visually inspect real trajectories.</strong> Sweep minimum run length, bout merge gap, minimum bout duration, and pre-onset context cleanliness. <strong>Inspect animations of borderline events</strong>—do not rely on summary counts alone. Visual inspection catches false onset shifts, flicker artifacts, and wrong-partner assignments.</li>
+          <li><strong>Design tiered negative pools.</strong>
+            <ul>
+              <li><strong>Easy / general negatives:</strong> Valid no-behavior windows sampled from relevant contexts (e.g., another animal nearby) without tight trajectory matching.</li>
+              <li><strong>Hard / matched negatives:</strong> Matched on pre-onset kinematic/sensory distributions (e.g., positive 1st–99th percentile range gate + nearest pre-onset trajectory descriptors) and stratified by actor constraints (<code>any</code>, <code>same_sex</code>, <code>same_type</code>, <code>same_actor</code>).</li>
+              <li>Fit all matching ranges and scalers strictly on <strong>training videos</strong> inside each fold. Record negative reuse counts separately from unique negative counts.</li>
+              <li>Prevent timing/anchoring shortcuts (anchor both classes identically relative to bout boundaries; keep future margins outside the rollout horizon).</li>
+            </ul>
+          </li>
+          <li><strong>Document every choice and freeze an <code>EventSet</code>.</strong> Fill <code>DECISIONS.md</code> linking every threshold and exclusion rule to evidence, then publish immutable <code>es-&lt;hash&gt;</code> tables.</li>
+        </ol>
+      </div>
+      <div class="pane fly-pane">
+        <div class="pane-head"><h3><span class="dot fly"></span>FlyLLM / Repo Instance</h3><span class="badge fly">concepts/ &amp; jaaba_detect/</span></div>
+        <ul>
+          <li><strong>Contracts &amp; templates:</strong> <code>concepts/eventset.py</code>, <code>concepts/_template/README.md</code>.</li>
+          <li><strong>JAABA detector (Python, MATLAB-validated):</strong> <code>jaaba_detect/</code> (<code>mabe_adapter.jaaba_detect_from_X</code>, <code>jaaba_detect_from_track</code>).</li>
+          <li><strong>Reference concept recipes:</strong>
+            <ul>
+              <li><code>concepts/start_to_walk/</code> (<strong>v2</strong>): smoothed thorax speed (<code>sigma=2</code>, stopped ≤5 mm/s, walking ≥15 mm/s), 1.0 s stopped history, 0.5 s future, stop-end negative anchoring with 1.0 s margin, per-class thinning.</li>
+              <li><code>concepts/start_to_chase/</code> (<strong>v6</strong>): JAABA chase detector, 50-frame run filter, 1.0 s merge, partner-consistent 0.5 s onset walk-back, <code>pursued_partner</code> (frontal cone + front-leg touch), <code>clean_pre_onset</code> flag, engagement-separated negative pools (<code>not_engaged</code> vs. <code>courting</code>), 12 published EventSets (<code>easy-*</code>, <code>hard-visual-*</code>, <code>courting-*</code>).</li>
+            </ul>
+          </li>
+        </ul>
+        <pre><code>python -m concepts.eventset &lt;events.csv&gt; --concept &lt;concept_name&gt; \
+    --column label=concept_value --definition &lt;definition.json&gt;</code></pre>
+        <div class="exit-box"><strong>Exit criteria:</strong> Completed <code>DECISIONS.md</code>, diagnostic feature/coverage plots, and frozen <code>es-*</code> EventSet IDs with verified video-grouped folds.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2 -->
+  <section class="section-block" id="sec-stage-2" data-section="stage-2">
+    <h2 class="stage-title">Stage 2: Feature Baselines (Predictability &amp; Confound Audit) <span class="badge ok">Ready</span></h2>
+    <p class="stage-lead">Fit simple, fast, interpretable classifiers on pre-onset features before evaluating the neural forecasting model to establish predictability ceilings, audit negative hardness, and catch confounds early.</p>
+    <div class="two-col">
+      <div class="pane gen-pane">
+        <div class="pane-head"><h3><span class="dot gen"></span>General Methodology</h3><span class="badge gen">Model-agnostic</span></div>
+        <ol>
+          <li><strong>Establish a predictability ceiling and timescale.</strong> Fit logistic regression, decision trees, and random forests across swept pre-onset window lengths (e.g., last 5, 25, 75, 150 frames ending at <code>-1</code>) to see whether the transition is predictable far ahead or only immediately before onset.</li>
+          <li><strong>Audit negative-pool hardness.</strong> Compare easy vs. hard negative pools, and run <strong>cross-evaluation</strong> (train on easy, evaluate on hard, and vice versa) to expose coarse shortcuts.</li>
+          <li><strong>Detect confounds early.</strong> Ablate feature blocks systematically:
+            <ul>
+              <li>Actor kinematics only (<code>M</code>)</li>
+              <li>Sensory / partner visual features (<code>V</code>, <code>P</code>)</li>
+              <li>Static metadata only (sex, genotype, vision status: <code>A</code>, <code>T</code>)</li>
+              <li>Combined (<code>M+V+A+T</code>)</li>
+              <li>If static metadata alone predicts the label strongly (e.g., body size acting as a sex proxy), flag it in <code>DECISIONS.md</code> and stratify downstream analyses.</li>
+            </ul>
+          </li>
+          <li><strong>Note retrospective caveats explicitly.</strong> If partner identity uses post-onset assignment (even when features stop at <code>-1</code>), label it as a retrospective known-partner baseline, not causal forecasting.</li>
+        </ol>
+      </div>
+      <div class="pane fly-pane">
+        <div class="pane-head"><h3><span class="dot fly"></span>FlyLLM / Repo Instance</h3><span class="badge fly">behavior_experiments/baselines/</span></div>
+        <ul>
+          <li><strong><code>baselines.pools</code></strong> (<code>baselines/shared/pools.py</code> + <code>cross_eval.py</code>): fold-native logistic/tree/RF sweeps across saved negative pools, feature blocks (<code>M</code>, <code>V</code>, <code>P</code>, <code>A</code>, <code>T</code>), and context windows (<code>5/25/75/150</code>).</li>
+          <li><strong><code>baselines.temporal</code> &amp; <code>baselines.trees</code>:</strong> modular <code>BehaviorBaseline</code> contract (<code>baselines/behaviors/__init__.py</code>) for plugging in new behavioral concepts.</li>
+        </ul>
+        <pre><code>python -m behavior_experiments validate --config &lt;baseline.yaml&gt;
+python -m behavior_experiments submit --config &lt;baseline.yaml&gt; --scheduler lsf --dry-run
+python -m behavior_experiments aggregate --config &lt;baseline.yaml&gt;</code></pre>
+        <div class="exit-box"><strong>Exit criteria:</strong> Out-of-fold video-grouped balanced accuracy / AUC / AP across feature blocks, windows, and negative pools; explicit confound audit; exported baseline predictions ready for <code>evaluation.compare</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3 -->
+  <section class="section-block" id="sec-stage-3" data-section="stage-3">
+    <h2 class="stage-title">Stage 3: Closed-Loop Rollout Evaluation &amp; Baseline Comparison <span class="badge ok">Ready</span></h2>
+    <p class="stage-lead">Test whether the trained forecasting model actually generates the behavioral concept in closed-loop rollouts, compare it directly against Stage 2 baselines on one <code>EventSet</code>, and identify sensory correlates of generated outcomes.</p>
+    <div class="two-col">
+      <div class="pane gen-pane">
+        <div class="pane-head"><h3><span class="dot gen"></span>General Methodology</h3><span class="badge gen">Model-agnostic</span></div>
+        <ol>
+          <li><strong>Prepare per-model cohorts.</strong> Reconstruct each checkpoint's own fitted preprocessing on the shared physical <code>EventSet</code>. Record model-specific exclusions and align on the common retained <code>event_id</code> set when comparing checkpoints.</li>
+          <li><strong>Generate multi-seed closed-loop rollouts (GPU, sharded).</strong> Roll out multiple stochastic seeds per event (e.g., 16 seeds) over the concept horizon plus any extra right-support frames needed by the behavior classifier. Store only generated focal frames (<code>storage: generated</code>) to minimize disk I/O; record precision (<code>fp32</code> vs. <code>bf16</code>) and divergence/arena-exit flags explicitly.</li>
+          <li><strong>Score trajectories separately (CPU, sharded).</strong> Reconstruct full scenes (generated focal + recorded neighbors) and run the exact Stage 1 detector. Run a <strong>factual-crop audit</strong> and separate <code>already_chasing</code> (left-censored), <code>neutral</code>, and <code>invalid</code>/<code>unscored</code> rollouts.</li>
+          <li><strong>Compare models and baselines on one <code>EventSet</code>.</strong> Convert both Stage 2 baselines and Stage 3 rollouts into <code>Predictions</code> and summarize with one confusion matrix (sample-level and event-level).</li>
+          <li><strong>Run observational sensory-outcome attribution (bridge to Stage 4).</strong> Fit video-grouped predictors from <strong>pre-onset sensory context → model's generated outcome probability</strong> (not factual label!) with sensory-family dropouts to prioritize causal hypotheses.</li>
+        </ol>
+      </div>
+      <div class="pane fly-pane">
+        <div class="pane-head"><h3><span class="dot fly"></span>FlyLLM / Repo Instance</h3><span class="badge fly">evaluation.* &amp; preparation.*</span></div>
+        <ul>
+          <li><strong>Preparation:</strong> <code>preparation.prepare_cohort</code> / <code>preparation.subset_cohort</code>.</li>
+          <li><strong>Rollout &amp; scoring:</strong>
+            <ul>
+              <li><code>evaluation.rollout</code> — supports <code>settings.storage: generated</code>, optional body-ellipse visual baseline (<code>other_flies.representation: ellipse</code> via <code>flyllm/ellipses.py</code>), and optional activation capture.</li>
+              <li><code>evaluation.score_rollouts</code> — decoupled CPU scoring without loading model weights.</li>
+            </ul>
+          </li>
+          <li><strong>Unified comparison:</strong> <code>evaluation.compare</code> (converts baseline and rollout runs to <code>Predictions</code> on one <code>EventSet</code>).</li>
+          <li><strong>Observational sensory attribution:</strong> <code>preparation.sensory_features</code> + <code>evaluation.sensory_outcomes</code>.</li>
+        </ul>
+        <div class="exit-box"><strong>Exit criteria:</strong> Aggregated <code>scoring/summary.json</code>, <code>per_rollout.csv</code>, <code>per_context.csv</code>, unified <code>comparison.csv</code> against Stage 2 baselines, and (optional) sensory-outcome dropout report.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4 -->
+  <section class="section-block" id="sec-stage-4" data-section="stage-4">
+    <h2 class="stage-title">Stage 4: Causal Sensory / Scene Interventions <span class="badge ok">Ready</span></h2>
+    <p class="stage-lead">Test each reachable Stage 0 prediction via paired-seed counterfactual sensory/scene edits with clean-arena checks and classifier-independent kinematic readouts.</p>
+    <div class="two-col">
+      <div class="pane gen-pane">
+        <div class="pane-head"><h3><span class="dot gen"></span>General Methodology</h3><span class="badge gen">Model-agnostic</span></div>
+        <ol>
+          <li><strong>Sample a clean, stratified event set.</strong> Draw from the Stage 1 <code>EventSet</code> (stratified by sex/interaction type, filtered for clean pre-onset context and open-arena margin). Never peek at intervention outcomes when selecting events.</li>
+          <li><strong>Verify null-intervention parity and input hygiene.</strong> Delta-splice context edits onto cached inputs so unmodified channels stay bit-identical and the null edit reproduces baseline exactly. Enforce <strong>clean-arena and body-clearance guards</strong>; keep focal pose/velocity unmodified during context unless intentionally intervening on proprioception.</li>
+          <li><strong>Design structured intervention batteries with matched controls:</strong>
+            <ul>
+              <li><em>Channel ablations:</em> remove vision vs. touch (all others vs. partner only vs. bystanders only) and dissociate initiation probability, onset latency, and bout duration.</li>
+              <li><em>Kinematic &amp; motion-pattern edits:</em> freeze, speed-warp, delay, or replace partner path with speed-matched synthetic motion (progressive vs. regressive, approach vs. retreat, constant-bearing sweep).</li>
+              <li><em>Geometry &amp; size tuning:</em> scale target size (including sex-size controls), vary bearing and distance, run factorial grids (size × speed, distance × bearing) and constrained pre-onset geometry sweeps (angular width × expansion rate holding midpoint &amp; proximity fixed, with mean- and terminal-size controls).</li>
+              <li><em>Synthetic &amp; reduced stimuli:</em> area-matched visual disks (+ exact-silhouette control), looming threats (+ blank/stationary controls), brief tactile injection/removal (e.g., foreleg tap).</li>
+              <li><em>Social context &amp; multi-model comparison:</em> freeze/warp bystanders, insert competing rivals, run core battery across checkpoints/sexes.</li>
+            </ul>
+          </li>
+          <li><strong>Always pair classifier scores with classifier-independent kinematic readouts</strong> (actor speed, lateral speed, steering angular velocity toward partner, forward acceleration, off-axis bearing, circling rate, wing angle, freeze fraction, <code>DA/DP</code> ratio).</li>
+          <li><strong>Aggregate and close the loop with Stage 0.</strong> Compute paired differences vs. matched reference (<code>baseline</code> or <code>alone_real</code>), bootstrap 95% CIs across events/videos, and update fly-vs-model agreement (<code>agrees</code> / <code>partial</code> / <code>disagrees</code>).</li>
+        </ol>
+      </div>
+      <div class="pane fly-pane">
+        <div class="pane-head"><h3><span class="dot fly"></span>FlyLLM / Repo Instance</h3><span class="badge fly">interventions/scene/single_event/</span></div>
+        <ul>
+          <li><strong>Primary intervention suite:</strong> <code>behavior_experiments/interventions/scene/single_event/</code> — composable <code>ConditionSpec</code> library testing <code>pred_01</code>–<code>pred_15</code> from <code>literature_search/PREDICTIONS.md</code> across all 7 <code>v6_positives</code> checkpoints.</li>
+          <li><strong>Specialized complementary workflows:</strong>
+            <ul>
+              <li><code>interventions.scene.ellipse_perturbation</code> — exact constrained pre-onset angular-width × expansion-rate solver holding midpoint &amp; proximity constant, with terminal-size controls.</li>
+              <li><code>interventions.scene.visual_stimuli</code> — specifically when <code>mode: activation</code> or <code>both</code> is needed for time-resolved internal activations to isolated synthetic probes.</li>
+            </ul>
+          </li>
+          <li><em>Consolidation note:</em> <code>single_event</code> is currently standalone (not yet in <code>registry.py</code> or wired to <code>EventSet</code>/<code>Predictions</code>); add new sensory edits there and discuss with the user before reorganizing it into the registry.</li>
+        </ul>
+        <pre><code># 1. Sample stratified open-arena events and slice per-model cohorts
+python -m behavior_experiments.interventions.scene.single_event.sample_events \
+    --set v6_strat36 --model all-fly --strata balanced --clean-pre-onset --slice-models all
+# 2. Smoke-test one event locally
+python -m behavior_experiments.interventions.scene.single_event.probe \
+    --set v6_strat36 --model all-fly --index 0 --preds pred_01 pred_04
+# 3. Submit parallel GPU array and aggregate across models
+SET=v6_strat36 MODELS="all-fly male-courtship ..." PREDS="all" \
+    bash behavior_experiments/interventions/scene/single_event/submit_set_lsf.sh
+python -m behavior_experiments.interventions.scene.single_event.aggregate \
+    --set v6_strat36 --all-models --extended</code></pre>
+        <div class="exit-box"><strong>Exit criteria:</strong> Paired <code>effects.csv</code>, <code>pred_summary.csv</code>, <code>model_comparison.csv</code>, diagnostic plots/GIFs, and updated fly-vs-model agreement table.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 5 -->
+  <section class="section-block" id="sec-stage-5" data-section="stage-5">
+    <h2 class="stage-title">Stage 5: Internal Representation Probing &amp; Activation Patching <span class="badge warn">Scaffolded / Roadmap</span></h2>
+    <p class="stage-lead">Inspect where and when inside the network the behavioral decision is represented and causally computed—combining video-grouped linear/PCA probing with closed-loop activation patching.</p>
+    <div class="two-col">
+      <div class="pane gen-pane">
+        <div class="pane-head"><h3><span class="dot gen"></span>General Methodology</h3><span class="badge gen">Model-agnostic</span></div>
+        <ol>
+          <li><strong>Construct rollout-verified contrast cohorts.</strong> Do not probe only on factual labels (<code>+1</code> vs. <code>-1</code>), which conflate animal behavior with model decisions. Build explicit cohorts from Stages 3–4:
+            <ul>
+              <li><strong>TP vs. TN:</strong> cleanly separates model-predicted behavior vs. non-behavior.</li>
+              <li><strong>TP vs. FP:</strong> model predicts behavior in both, but factual label differs—separates factual context from upcoming model action.</li>
+              <li><strong>Counterfactual pairs (Stage 4):</strong> same event under an intervention that flips behavior vs. baseline—isolates the causal sensory-to-action pathway while holding actor and scene fixed.</li>
+            </ul>
+          </li>
+          <li><strong>Capture activations cleanly in one forward pass per sample.</strong> Disable framework attention fast paths so internal hooks are never silently bypassed. Capture residual-stream layers (plus optional attention/FFN/embeddings) across pre-onset context and rollout steps; save compact caches with validity masks and <code>event_id</code> provenance.</li>
+          <li><strong>Staged linear / PCA probing (correlational localization).</strong> Use Stage 1's exact video-grouped folds. Fit PCA and scalers strictly on the <strong>training fold only</strong> (fit top-<em>k</em> once per layer, then slice smaller counts without refitting). Train L2 linear probes across <strong>(layer × pre-onset time offset)</strong>, compare against Stage 2 input baselines, and test transfer.</li>
+          <li><strong>Causal activation patching &amp; subspace steering (causal verification).</strong> Linearly decodable ≠ causally used:
+            <ul>
+              <li><em>Full residual-stream swap (coarse):</em> swap donor ↔ receiver residual vectors one layer at a time during paired-seed closed-loop rollouts and test flips in <strong>both directions</strong> (<code>neg → pos</code> and <code>pos → neg</code>).</li>
+              <li><em>Targeted subspace / probe-direction patching (fine):</em> project along the probe direction or top subspace to test necessity (ablate) and sufficiency (add/swap).</li>
+              <li>Always check off-target side effects: divergence rate, arena exits, kinematics/speed artifacts, and persistence across horizon.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+      <div class="pane fly-pane">
+        <div class="pane-head"><h3><span class="dot fly"></span>FlyLLM / Repo Instance</h3><span class="badge warn">Primitives ready; workflows TBD</span></div>
+        <ul>
+          <li><strong>Maintained building blocks (reuse these—do not reinvent hooks):</strong>
+            <ul>
+              <li><code>behavior_experiments/core/model.py</code>: <code>ComponentCatalog</code> aliases (<code>embedding</code>, <code>embedding.&lt;channel&gt;</code>, <code>position</code>, <code>layer.&lt;i&gt;</code>, <code>layer.&lt;i&gt;.attention</code>, <code>layer.&lt;i&gt;.ffn.output</code>, <code>decoder</code>, plus raw <code>named_modules()</code> paths). <em>Check <code>base_transformer()</code> for non-standard architectures like flattened decoders.</em></li>
+              <li><code>behavior_experiments/core/hooks.py</code>: <code>attention_slowpath()</code> (<strong>required</strong> around PyTorch <code>TransformerEncoderLayer</code> forwards), <code>ActivationRecorder</code>, and <code>OutputIntervention</code>.</li>
+              <li><code>behavior_experiments/core/rollout.py</code> (optional per-step activation capture) and <code>core/classification.py</code>.</li>
+              <li>Rollout-verified selection pattern: <code>concepts/start_to_walk/select_rollout_correct_events.py</code> (TP/TN and TP/FP).</li>
+            </ul>
+          </li>
+          <li><strong>Reference prototypes (design patterns only; do not run with hardcoded legacy paths):</strong>
+            <ul>
+              <li><code>notebooks/pca_pipeline/</code>: staged 4-step capture → train-only PCA → sharded probe sweep.</li>
+              <li><code>notebooks/residual_patching/full_residual_patching.py</code>: bidirectional TP ↔ TN decision-frame patching with full autoregressive rollout readout and deterministic RNG seeding.</li>
+            </ul>
+          </li>
+          <li><strong>When implementing Stage 5:</strong> build reusable workflows under <code>behavior_experiments/</code> wired to <code>EventSet</code>, video-grouped folds, <code>ComponentCatalog</code>, and <code>core/hooks.py</code> (discuss layout with the user per <code>AGENTS.md</code>).</li>
+        </ul>
+        <div class="exit-box"><strong>Exit criteria:</strong> Layer × time held-out probe heatmaps (TP vs. TN and TP vs. FP or counterfactual), bidirectional causal patching flip curves with paired-seed controls, and divergence/kinematic sanity checks.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 6 -->
+  <section class="section-block" id="sec-stage-6" data-section="stage-6">
+    <h2 class="stage-title">Stage 6: Model Adaptation (Fine-Tuning &amp; RL) <span class="badge ok">Ready</span></h2>
+    <p class="stage-lead">Adapt a pretrained checkpoint via BC, SFT, conditional fine-tuning, matched DPO, or interactive PPO to test behavioral controllability/inducibility or build specialized policies.</p>
+    <div class="two-col">
+      <div class="pane gen-pane">
+        <div class="pane-head"><h3><span class="dot gen"></span>General Methodology</h3><span class="badge gen">Model-agnostic</span></div>
+        <ol>
+          <li><strong>Explicitly declare task role and timing.</strong> Distinguish <strong>direct control</strong> (adapted actor is scored, e.g., <code>direct_chase</code>) from <strong>partner-mediated induction</strong> (adapted partner interacts with a <em>frozen</em> focal model, and the frozen focal model is scored, e.g., <code>induce_walk</code>, <code>induce_chase</code>). Fix timing explicitly (<code>onset</code> vs. <code>pre_onset</code>) and keep <strong>optimization reward separate from the reported Stage 1 concept metric</strong>.</li>
+          <li><strong>Climb the adaptation ladder from simplest to most expressive:</strong>
+            <ul>
+              <li><strong>BC:</strong> imitation warm-start / sanity baseline.</li>
+              <li><strong>SFT:</strong> train directly on positive native transitions.</li>
+              <li><strong>Conditional adaptation:</strong> condition the pretrained model on desired goal/outcome labels.</li>
+              <li><strong>Matched-context DPO:</strong> contrast positive trajectories against Stage 1 matched-negative trajectories from similar contexts—boosts concept fidelity while controlling drift from the prior.</li>
+              <li><strong>Interactive PPO:</strong> closed-loop RL when interactive feedback with a frozen partner or non-differentiable behavioral rewards is needed.</li>
+            </ul>
+          </li>
+          <li><strong>Maintain strict evaluation hygiene.</strong> Lock held-out test videos before tuning; select checkpoints on a separate tuning video split. Preserve each interacting checkpoint's own preprocessing/discretization independently. Always evaluate side-by-side against the <strong>pretrained prior</strong> and report all failure modes (arena exits / divergence, wrong-target behavior, unassigned behavior, KL drift).</li>
+        </ol>
+      </div>
+      <div class="pane fly-pane">
+        <div class="pane-head"><h3><span class="dot fly"></span>FlyLLM / Repo Instance</h3><span class="badge fly">interventions.model.*</span></div>
+        <ul>
+          <li><strong>Two-model offline SFT &amp; matched DPO (newest, cleanest pipeline):</strong> <code>interventions.model.chase_pair</code> (<code>settings.stage: sft | dpo</code>), preparation <code>preparation.chase_pair_{events,model,common,smoke,select}</code>, decoupled evaluation <code>evaluation.chase_pair_{generate,score}</code>.</li>
+          <li><strong>Single-lineage chase adaptation:</strong> <code>interventions.model.chase_{bc,sft,conditional,dpo,ppo}</code> + evaluators <code>evaluation.chase_{native,policy}</code>.</li>
+          <li><strong>Walking induction:</strong> <code>interventions.model.walk_{bc,ppo}</code> + evaluator <code>evaluation.walk_policy</code>.</li>
+          <li><strong>Supporting caches:</strong> <code>preparation.{chase_cache,chase_targets,conditional_labels,matched_cache,walk_bc_cache}</code>.</li>
+          <li><strong>Execution:</strong> shared CLI (<code>python -m behavior_experiments run --config &lt;cfg.yaml&gt;</code>); native adapters run in isolated interpreters. PPO requires <code>pip install -e .[rl]</code> (Stable Baselines3 + Gymnasium).</li>
+        </ul>
+        <div class="exit-box"><strong>Exit criteria:</strong> Locked-test paired comparison (<code>prior</code> vs. <code>SFT</code> / <code>DPO</code> / <code>PPO</code>) with video-bootstrap CIs, stacked outcome breakdown (intended-target, wrong-target, none, invalid), and representative rollout GIFs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADAPTING -->
+  <section class="section-block" id="sec-adapting" data-section="adapting">
+    <h2 class="stage-title">Adapting to a New Model or Behavior</h2>
+    <p class="stage-lead">Checklist for plugging a new checkpoint, new behavioral concept, or new species/APF model into the exact same Stages 0–6 contracts.</p>
+    <div class="three-col">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:0.96rem;">1. New Model, Existing Concept</h3>
+        <p class="muted" style="color:var(--muted);font-size:0.84rem;margin-top:0;">e.g., new FlyLLM checkpoint on <code>start_to_chase</code></p>
+        <ul>
+          <li><strong>Stage 0:</strong> Verify <code>load_model</code>, <code>input_column_map</code>, and <code>ComponentCatalog</code> work on the checkpoint's architecture.</li>
+          <li><strong>Stage 3:</strong> Run <code>preparation.prepare_cohort</code> with the new checkpoint's preprocessing on the existing <code>EventSet</code>, then <code>rollout</code> → <code>score_rollouts</code> → <code>compare</code>.</li>
+          <li><strong>Stage 4:</strong> Register in <code>single_event/models.py</code>, slice cohorts, run core battery, aggregate with <code>--all-models</code>.</li>
+          <li><strong>Stages 5–6:</strong> Reuse the same <code>EventSet</code> and rollout-verified contrasts.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:0.96rem;">2. New Concept, Same Model</h3>
+        <p class="muted" style="color:var(--muted);font-size:0.84rem;margin-top:0;">e.g., grooming, lunging, wing extension</p>
+        <ul>
+          <li><strong>Stage 0:</strong> Add literature definitions &amp; channel-reachability predictions (pattern: <code>literature_search/</code>).</li>
+          <li><strong>Stage 1:</strong> Create <code>concepts/&lt;new_concept&gt;/</code> (<code>config.json</code>, pure <code>definition.py</code>, <code>pipeline.py</code>, <code>DECISIONS.md</code>), inspect animations, publish <code>EventSet</code>.</li>
+          <li><strong>Stage 2:</strong> Register a <code>BehaviorBaseline</code> adapter in <code>baselines/behaviors/__init__.py</code> and run easy/hard pool sweeps.</li>
+          <li><strong>Stage 3:</strong> Add concept resolver &amp; scorer in <code>evaluation/scoring/profiles.py</code>, then reuse <code>rollout</code>, <code>score_rollouts</code>, and <code>compare</code>.</li>
+          <li><strong>Stages 4–6:</strong> Add concept-specific edits &amp; kinematics; run probing/patching and optional adaptation.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:0.96rem;">3. New Species / Non-FlyLLM APF</h3>
+        <p class="muted" style="color:var(--muted);font-size:0.84rem;margin-top:0;">e.g., <code>synthrat</code>, mouse, RatInABox</p>
+        <ul>
+          <li>Supply the species' keypoint/sensory projector (equivalent to <code>flyllm/features.py</code> + <code>APFSensoryProjector</code>) and behavior detector (kinematic rule or classifier).</li>
+          <li>Keep all Stages 0–6 contracts identical: <code>EventSet</code>, <code>Predictions</code>, video-grouped CV, paired-seed rollouts, classifier-independent kinematics, <code>attention_slowpath()</code> hooks, and locked-test adaptation.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXECUTION & CLUSTER -->
+  <section class="section-block" id="sec-execution" data-section="execution">
+    <h2 class="stage-title">Execution, Provenance &amp; Cluster Playbook</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:0.96rem;">Standard CLI &amp; Output Layout</h3>
+        <p>Install editable once from repo root (<code>pip install -e .</code>; add <code>.[rl]</code> for PPO). Use the FlyLLM environment (<code>litkb</code> for <code>literature_search</code>).</p>
+        <pre><code>python -m behavior_experiments list
+python -m behavior_experiments validate --config &lt;cfg.yaml&gt;
+python -m behavior_experiments run --config &lt;cfg.yaml&gt; [--shard-index N]
+python -m behavior_experiments aggregate --config &lt;cfg.yaml&gt;
+python -m behavior_experiments submit --config &lt;cfg.yaml&gt; --scheduler lsf [--dry-run]</code></pre>
+        <p><strong>Output layout:</strong> <code>artifacts/&lt;category&gt;/&lt;concept&gt;/&lt;model&gt;/&lt;run&gt;/</code> (shared prep in <code>artifacts/preparation/</code>). Every run writes <code>provenance.json</code>, <code>resolved_config.json</code>, and <code>execution.json</code>; never write into <code>artifacts/historical/</code>.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:0.96rem;">Cluster Discipline (LSF)</h3>
+        <ul>
+          <li>Always check <a href="https://hpc.int.janelia.org/docs/ai-agent-hints" target="_blank" rel="noopener"><code>https://hpc.int.janelia.org/docs/ai-agent-hints</code></a> before submitting.</li>
+          <li>Run a smoke test first; gate full arrays on smoke success (<code>bsub -w 'done(JOB_ID)'</code>) and gate aggregation on array completion.</li>
+          <li>Set <code>OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLCONFIGDIR=/tmp/apf-matplotlib</code> (or <code>/scratch/$USER/...</code>) in CPU workers.</li>
+          <li>Decouple GPU rollout generation from CPU scoring (<code>score_rollouts</code>) so GPUs never sit idle waiting on CPU JAABA feature extraction.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- RAW MARKDOWN -->
+  <section class="section-block hidden" id="sec-raw" data-section="raw">
+    <h2 class="stage-title">Raw Markdown Skill File <span class="badge">EVALUATION_AND_INTERPRETATION.md</span></h2>
+    <p class="stage-lead">Exact source of <code>docs/EVALUATION_AND_INTERPRETATION.md</code> from <code>AnimalPoseForecasting</code>. Agents can fetch it directly at <code>./EVALUATION_AND_INTERPRETATION.md</code>.</p>
+    <div class="card">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px;">
+        <button class="hdr-btn" style="color:var(--ink);border-color:var(--border);background:#f8fafc;padding:6px 12px;border-radius:7px;cursor:pointer;font-size:0.84rem;" id="copyMdBtn2" type="button">Copy to Clipboard</button>
+        <a style="color:#fff;background:#2563eb;text-decoration:none;padding:6px 12px;border-radius:7px;font-size:0.84rem;font-weight:500;" href="EVALUATION_AND_INTERPRETATION.md" download="EVALUATION_AND_INTERPRETATION.md">Download .md ↓</a>
+      </div>
+      <pre class="raw-pre"><code id="rawMdCode"># Evaluating and Interpreting Trained Behavioral Forecasting Models
+
+An operational guide for coding agents tasked with evaluating and interpreting a **trained** agent-centric behavioral forecasting model (such as FlyLLM, `synthrat`, or future APF models) through **human-defined behavioral concepts**.
+
+Each stage gives the **general methodology** (model- and species-agnostic) followed by the **FlyLLM / repository instance** (exact packages, contracts, commands, and current implementation status).
+
+&gt; **Scope:** Fixed-checkpoint evaluation, causal sensory intervention, internal representation probing/patching, and targeted model adaptation (fine-tuning / RL) anchored to behavioral concepts. Training models from scratch and broad unconditional open-loop realism benchmarks are out of scope.
+
+---
+
+## 0. Operating Principles &amp; Core Contracts
+
+Follow [`AGENTS.md`](../AGENTS.md) at all times: read before editing, design for reuse, check the [Janelia cluster guide](https://hpc.int.janelia.org/docs/ai-agent-hints) before submitting jobs, and parallelise on the fastest free hardware.
+
+### Scientific invariants (never violate)
+
+1. **Persistent identities, never array slots.** Key every event by `(video, focal_id, onset_frame)`. Agent slots permute across loads and crops.
+2. **Unscored / missing is never negative.** Diverged rollouts, NaN tracks, neutral outcomes, and unscored frames are counted separately (`n_unscored` / `invalid` / `neutral`), never folded into negatives.
+3. **Video-grouped splits only.** Never split frames or bouts from the same recording across train, tune, and test. Lock held-out test splits before tuning.
+4. **No silent relabeling.** Changing a threshold, negative pool, or scorer requires a new versioned output directory—never overwrite or relabel historical runs.
+5. **Per-model preprocessing on shared physical events.** When comparing checkpoints (different discretizations, encoders, or architectures), evaluate them on the exact same physical `EventSet`, each using its own fitted preprocessing.
+6. **Paired seeds &amp; video-level uncertainty.** Across counterfactual interventions, share sampling seeds per event. Compute confidence intervals by bootstrapping whole **source videos** (or events across videos), never treating stochastic rollout seeds as independent replicates.
+7. **Smoke-test before scaling.** Run a small local or single-GPU smoke check (verifying shapes, NaN rates, null-intervention identity, and scoring) before submitting full cluster arrays.
+
+### Shared data contracts
+
+Every stage communicates through two immutable contracts:
+
+- **`EventSet`** ([`concepts/eventset.py`](../concepts/eventset.py)): Content-hashed (`es-&lt;hash&gt;`) frozen table of `+1` / `-1` events (`event_id`, `label`, `video`, `focal_id`, `onset_frame`, plus optional `split`, `fold`, `partner_id`, `match_group`, `negative_pool`) written under `artifacts/&lt;concept&gt;/&lt;eventset_id&gt;/events/`. Runs from different EventSets cannot be mixed.
+- **`Predictions`** ([`behavior_experiments/core/predictions.py`](../behavior_experiments/core/predictions.py)): Single table format (`event_id`, `sample`, `label`, `split`, `fold`, `outcome`, `score`, `pred`) for baselines (`sample=-1`), stochastic model rollouts (one row per seed), and interventions. One summarizer computes directly comparable confusion matrices, ROC, and PR across all methods.
+
+---
+
+## Pipeline Overview
+
+```mermaid
+flowchart TD
+    S0[&quot;Stage 0: Model Audit &amp; Hypothesis Grounding&quot;] --&gt; S1[&quot;Stage 1: Concept Definition &amp; EventSet&quot;]
+    S1 --&gt; S2[&quot;Stage 2: Feature Baselines (Confound &amp; Ceiling Check)&quot;]
+    S1 --&gt; S3[&quot;Stage 3: Rollout Evaluation &amp; Comparison&quot;]
+    S2 --&gt; S3
+    S3 --&gt; S4[&quot;Stage 4: Causal Sensory / Scene Interventions&quot;]
+    S3 --&gt; S5[&quot;Stage 5: Internal Activation Probing &amp; Patching&quot;]
+    S4 --&gt; S5
+    S3 --&gt; S6[&quot;Stage 6: Model Adaptation (Fine-Tuning / RL)&quot;]
+    S4 --&gt; S6
+```
+
+| Stage | Core Question | Primary Output | FlyLLM Status |
+|---|---|---|---|
+| **0. Model &amp; Hypotheses** | What can the model sense/output, and what does domain biology predict? | Model I/O spec, channel-reachability map, testable predictions | Ready (`core/model.py`, `literature_search/`) |
+| **1. Concept &amp; EventSet** | What exact behavioral transition are we studying, and what are the controls? | `DECISIONS.md`, versioned detector outputs, frozen `EventSet` (`es-*`) | Ready (`concepts/`, `jaaba_detect/`) |
+| **2. Feature Baselines** | How predictable is the concept from pre-onset features/metadata, and what confounds exist? | Video-grouped CV metrics across feature blocks &amp; easy/hard pools | Ready (`behavior_experiments/baselines/`) |
+| **3. Rollout Evaluation** | Does the model generate the concept in closed-loop rollouts, and which contexts drive it? | Sharded rollouts, decoupled scores, unified `Predictions` comparison, sensory-outcome audit | Ready (`evaluation.rollout`, `score_rollouts`, `compare`, `sensory_outcomes`) |
+| **4. Sensory Interventions** | Which specific sensory cues causally drive, gate, or suppress the behavior? | Paired-seed counterfactual effects + classifier-independent kinematics | Ready (`interventions/scene/single_event/`, `ellipse_perturbation`) |
+| **5. Probing &amp; Patching** | Where and when inside the network is the behavioral decision represented and computed? | Layer×time probe curves + causal patching behavioral-flip curves | Scaffolded (`core/hooks.py`, `core/model.py`; prototypes in `notebooks/`) |
+| **6. Fine-Tuning &amp; RL** | Can targeted supervision, preferences, or rewards elicit/steer the behavior (directly or via a partner)? | Adapted checkpoints + locked-test paired evaluation vs. prior | Ready (`interventions/model/*`) |
+
+---
+
+## Stage 0: Model Audit &amp; Hypothesis Grounding
+
+### General methodology
+
+Before defining events or running rollouts, establish what the trained model can and cannot represent:
+
+1. **Audit the checkpoint interface.**
+   - Inspect input blocks and dimensions (egocentric pose, velocity, wall/arena cues, social vision, touch, etc.), context length (`context_frames`), frame rate (`fps`), and output representation (continuous vs. discretized movement tokens, decoding/integration chain).
+   - Identify the internal module hierarchy (embeddings, residual-stream layers, attention, MLP/FFN, decoder head) for later Stage 5 hooks.
+2. **Audit domain knowledge and channel reachability.**
+   - Collect domain-literature findings about the target behavior: what sensory cues initiate, modulate, sustain, or suppress it in real animals.
+   - Classify each biological prediction by **model reachability**:
+     - `yes`: directly representable in the model&#x27;s sensory channels.
+     - `partial`: partially representable (e.g., 1-D horizontal angular size without vertical height, or mechanical touch without chemosensation).
+     - `no`: requires a missing modality (e.g., pheromones, luminance/color, sound)—record these explicitly as **channel-gap diagnostics**, because they predict where a behavioral model *should* diverge from real animals.
+
+### FlyLLM / repo instance
+
+- **Model &amp; component inspection:** [`behavior_experiments/core/model.py`](../behavior_experiments/core/model.py) (`load_model`, `input_column_map`, `ComponentCatalog`) and [`flyllm/features.py`](../flyllm/features.py) / [`flyllm/config.py`](../flyllm/config.py). Standard FlyLLM inputs include egocentric pose, velocity, wall touch, 1-D angular `otherflies_vision` (typically 72 horizontal bins, no elevation/color/luminance), and `otherflies_touch`.
+- **Literature knowledge base:** [`literature_search/`](../literature_search/README.md) stores curated YAML records (`records/ontology/`, `records/publications/`, `records/extractions/`, `records/predictions.yaml`) and renders [`literature_search/PREDICTIONS.md`](../literature_search/PREDICTIONS.md) (18 chasing predictions: 8 `yes`, 7 `partial`, 3 `no`).
+  ```bash
+  python -m literature_search.validate --strict
+  python -m literature_search.predictions check-single-event
+  python -m literature_search.query landscape
+  ```
+- **Exit criteria:** Written summary of the model&#x27;s sensory channels, context window, FPS, internal component names, and prioritized list of reachable vs. unreachable predictions.
+
+---
+
+## Stage 1: Behavioral Concept Definition &amp; EventSet Publication
+
+### General methodology
+
+A concept is a precise, reproducible operational definition of a behavioral event (typically a **transition/onset**, e.g. starting to walk or starting to chase) paired with carefully designed **control (negative) events**.
+
+1. **Choose a behavior detector.**
+   - Simple kinematic rule (e.g., smoothed speed thresholds) or a validated behavioral classifier (e.g., JAABA).
+   - Be explicit about what the detector does *not* identify (e.g., actor-only vs. partner-specific).
+2. **Sweep hyperparameters and visually inspect real trajectories.**
+   - Sweep minimum run length, bout merge gap, minimum bout duration, and pre-onset context cleanliness.
+   - **Inspect animations of borderline events**—do not rely on summary counts alone. Visual inspection is how false onset shifts, flicker artifacts, and wrong-partner assignments are caught.
+3. **Design tiered negative pools.**
+   - Avoid a single naive negative set. Build at least two difficulty tiers:
+     - **Easy / general negatives:** Valid no-behavior windows sampled from relevant contexts (e.g., another animal nearby) without tight trajectory matching.
+     - **Hard / matched negatives:** Matched on pre-onset kinematic/sensory distributions (e.g., positive 1st–99th percentile range gate + nearest pre-onset trajectory descriptors) and stratified by actor constraints (`any`, `same_sex`, `same_type`, `same_actor`).
+   - Fit all matching ranges and scalers strictly on **training videos** inside each fold. Record negative reuse counts separately from unique negative counts.
+   - Prevent timing/anchoring shortcuts (e.g., anchor both classes identically relative to bout boundaries; keep future margins outside the rollout horizon).
+4. **Document every choice and freeze an `EventSet`.**
+   - Fill a decision record (`DECISIONS.md`) linking every threshold and exclusion rule to evidence.
+   - Publish immutable `EventSet` tables (`es-&lt;hash&gt;`) via `concepts.eventset`.
+
+### FlyLLM / repo instance
+
+- **Contracts &amp; templates:** [`concepts/eventset.py`](../concepts/eventset.py), [`concepts/_template/README.md`](../concepts/_template/README.md).
+- **JAABA detector (Python, MATLAB-validated):** [`jaaba_detect/`](../jaaba_detect/README.md) (`mabe_adapter.jaaba_detect_from_X`, `mabe_adapter.jaaba_detect_from_track`).
+- **Implemented concepts (reference recipes):**
+  - [`concepts/start_to_walk/`](../concepts/start_to_walk/README.md) (**v2**): smoothed thorax speed (`sigma=2`, stopped `≤5 mm/s`, walking `≥15 mm/s`), 1.0 s stopped history, 0.5 s future, stop-end negative anchoring with 1.0 s margin, per-class thinning.
+  - [`concepts/start_to_chase/`](../concepts/start_to_chase/README.md) (**v6**): JAABA chase detector, 50-frame run filter, 1.0 s merge, partner-consistent 0.5 s onset walk-back, `pursued_partner` (frontal cone + front-leg touch), `clean_pre_onset` flag, engagement-separated negative pools (`not_engaged` vs. `courting`), 12 published `EventSet`s (`easy-*`, `hard-visual-*`, `courting-*`).
+- **Publishing an EventSet:**
+  ```bash
+  python -m concepts.eventset &lt;events.csv&gt; --concept &lt;concept_name&gt; \
+      --column label=concept_value --definition &lt;definition.json&gt;
+  ```
+- **Exit criteria:** Completed `DECISIONS.md`, diagnostic feature/coverage plots, and frozen `es-*` EventSet IDs with verified video-grouped folds.
+
+---
+
+## Stage 2: Feature Baselines (Predictability &amp; Confound Audit)
+
+### General methodology
+
+Before evaluating or interpreting a neural forecasting model on an `EventSet`, fit simple, fast, interpretable classifiers (logistic regression, decision trees, random forests) on pre-onset features. This serves three purposes:
+
+1. **Establish a predictability ceiling and timescale.** Sweep pre-onset window lengths (e.g., last 5, 25, 75, 150 frames ending at `-1`) to see whether the transition is predictable far in advance or only immediately before onset.
+2. **Audit negative-pool hardness.** Compare easy vs. hard negative pools, and run **cross-evaluation** (train on easy, evaluate on hard, and vice versa) to see whether classifiers rely on coarse shortcuts.
+3. **Detect confounds early.** Ablate feature blocks systematically:
+   - Actor kinematics only (`M`)
+   - Sensory / partner visual features (`V`, `P`)
+   - Static metadata only (e.g., sex, genotype, vision status: `A`, `T`)
+   - Combined (`M+V+A+T`)
+   - If static metadata alone predicts the label strongly (e.g., body size acting as a sex proxy), flag it in `DECISIONS.md` and stratify downstream analyses.
+4. **Always note retrospective caveats.** If partner identity in a baseline uses post-onset assignment (even when features stop at `-1`), label it explicitly as a retrospective known-partner baseline, not causal forecasting.
+
+### FlyLLM / repo instance
+
+- **Core workflows:**
+  - `baselines.pools` ([`behavior_experiments/baselines/shared/pools.py`](../behavior_experiments/baselines/shared/pools.py)) + [`shared/cross_eval.py`](../behavior_experiments/baselines/shared/cross_eval.py): fold-native logistic/tree/RF sweeps across saved negative pools, feature blocks (`M`, `V`, `P`, `A`, `T`), and context windows (`5/25/75/150`).
+  - `baselines.temporal` and `baselines.trees` ([`behavior_experiments/baselines/README.md`](../behavior_experiments/baselines/README.md)): modular `BehaviorBaseline` contract (`behaviors/__init__.py`) for adding new concepts.
+- **Standard CLI:**
+  ```bash
+  python -m behavior_experiments validate --config &lt;baseline.yaml&gt;
+  python -m behavior_experiments submit --config &lt;baseline.yaml&gt; --scheduler lsf --dry-run
+  python -m behavior_experiments aggregate --config &lt;baseline.yaml&gt;
+  ```
+- **Exit criteria:** Out-of-fold video-grouped balanced accuracy / AUC / AP across feature blocks, windows, and negative pools; explicit confound audit; exported baseline predictions ready for `evaluation.compare`.
+
+---
+
+## Stage 3: Closed-Loop Rollout Evaluation &amp; Baseline Comparison
+
+### General methodology
+
+Test whether the trained forecasting model actually generates the behavioral concept when rolled out autoregressively from real pre-onset contexts:
+
+1. **Prepare per-model cohorts.**
+   - Reconstruct each checkpoint&#x27;s own fitted preprocessing on the shared physical `EventSet`.
+   - Record any model-specific exclusions and align on the common retained `event_id` set when comparing checkpoints.
+2. **Generate multi-seed closed-loop rollouts (GPU, sharded).**
+   - Roll out multiple stochastic seeds per event (e.g., 16 seeds) over the concept horizon plus any extra right-support frames needed by the behavior classifier.
+   - Store only generated focal frames (`storage: generated`) to minimize disk I/O; keep recorded neighbors in the shared cohort.
+   - Record precision (`fp32` vs. `bf16`), sampling settings, and divergence/arena-exit flags explicitly.
+3. **Score trajectories separately (CPU, sharded).**
+   - Reconstruct full scenes (generated focal + recorded neighbors) and run the exact same behavioral detector used in Stage 1 (JAABA or kinematic rule).
+   - Run a **factual-crop audit** (compare finite-crop labels against full-video source labels) and separate `already_chasing` (left-censored), `neutral`, and `invalid`/`unscored` rollouts.
+4. **Compare models and baselines on one `EventSet`.**
+   - Convert both Stage 2 baselines and Stage 3 model rollouts into `Predictions` and summarize with one confusion matrix (both sample-level and event-level).
+5. **Run observational sensory-outcome attribution (bridge to Stage 4).**
+   - Fit video-grouped predictors from **pre-onset sensory context → model&#x27;s generated outcome probability** (not factual label!), using sensory-family dropouts.
+   - This identifies which pre-onset sensory channels correlate with the model&#x27;s *own* behavioral decisions, prioritizing hypotheses for causal intervention.
+
+### FlyLLM / repo instance
+
+- **Preparation:** `preparation.prepare_cohort` / `preparation.subset_cohort` ([`behavior_experiments/preparation/prepare_cohort/README.md`](../behavior_experiments/preparation/prepare_cohort/README.md)).
+- **Rollout &amp; scoring:**
+  - `evaluation.rollout` ([`behavior_experiments/evaluation/rollout/README.md`](../behavior_experiments/evaluation/rollout/README.md)) — supports `settings.storage: generated`, optional body-ellipse visual baseline (`other_flies.representation: ellipse` via [`flyllm/ellipses.py`](../flyllm/ellipses.py)), and optional activation capture.
+  - `evaluation.score_rollouts` ([`behavior_experiments/evaluation/score_rollouts/README.md`](../behavior_experiments/evaluation/score_rollouts/README.md)) — decoupled CPU scoring without loading model weights.
+- **Unified comparison:** `evaluation.compare` ([`behavior_experiments/evaluation/compare/README.md`](../behavior_experiments/evaluation/compare/README.md)).
+- **Observational sensory attribution:** `preparation.sensory_features` + `evaluation.sensory_outcomes` ([`behavior_experiments/evaluation/sensory_outcomes/README.md`](../behavior_experiments/evaluation/sensory_outcomes/README.md)).
+- **Exit criteria:** Aggregated `scoring/summary.json`, `per_rollout.csv`, `per_context.csv`, unified `comparison.csv` against Stage 2 baselines, and (optional) sensory-outcome dropout report.
+
+---
+
+## Stage 4: Causal Sensory / Scene Interventions
+
+### General methodology
+
+Observational rollouts cannot distinguish correlated cues from causal drivers. Test each reachable Stage 0 prediction by applying **counterfactual edits to the sensory input or scene** and running paired-seed closed-loop rollouts:
+
+1. **Sample a clean, stratified event set.**
+   - Draw events from the Stage 1 `EventSet` (e.g., stratified by sex/interaction type, filtered for clean pre-onset context and open-arena margin so relocated partners stay inside the arena).
+   - Never select events by peeking at intervention outcomes.
+2. **Verify null-intervention parity and input hygiene.**
+   - Context edits should be **delta-spliced** onto cached inputs so unmodified channels are bit-identical and the null edit reproduces baseline exactly.
+   - Apply **clean-arena and body-clearance guards**: skip and log any placement that pushes an animal outside the arena or causes body overlap.
+   - Keep focal pose/velocity unmodified during context unless intentionally intervening on proprioception.
+3. **Design structured intervention batteries with matched controls.**
+   - **Channel ablations:** Remove vision vs. touch (all others vs. partner only vs. bystanders only) and dissociate initiation probability, onset latency, and bout duration.
+   - **Kinematic &amp; motion-pattern edits:** Freeze, speed-warp, delay, or replace partner trajectory with speed-matched synthetic motion (progressive vs. regressive, approach vs. retreat, constant-bearing sweep).
+   - **Geometry &amp; size tuning:** Scale target size (including sex-size controls), vary bearing and distance, test factorial combinations (size × speed, distance × bearing), and run constrained pre-onset geometry sweeps (e.g., angular width × expansion rate holding midpoint &amp; proximity constant, with both mean-size and terminal-size controls).
+   - **Synthetic &amp; reduced stimuli:** Replace partner with area-matched visual disks (plus exact-silhouette control), overlay looming threats (with blank and stationary controls), or inject/remove brief tactile events (e.g., foreleg tap).
+   - **Social context &amp; multi-model comparison:** Freeze/warp bystanders, insert a competing rival, and run the core battery across multiple checkpoints/populations (e.g., all-fly vs. sex-specific vs. architecture variants).
+4. **Always pair classifier scores with classifier-independent kinematic readouts.**
+   - Behavioral classifiers (like JAABA chase) can fail or change definition when a target is frozen or moved artificially.
+   - Always compute direct physical readouts alongside concept labels: actor speed, lateral speed, steering angular velocity toward partner, forward acceleration, partner off-axis bearing, circling rate, wing angle, freeze fraction, and head-vs-abdomen ratio (`DA/DP`).
+5. **Aggregate and close the loop with Stage 0.**
+   - Compute per-event paired differences vs. each condition&#x27;s matched reference (`baseline` or `alone_real`), bootstrap 95% CIs across events/videos, and update fly-vs-model agreement (`agrees` / `partial` / `disagrees`).
+
+### FlyLLM / repo instance
+
+- **Primary intervention suite:** [`behavior_experiments/interventions/scene/single_event/`](../behavior_experiments/interventions/scene/single_event/README.md) — self-contained composable `ConditionSpec` library testing `pred_01`–`pred_15` from [`literature_search/PREDICTIONS.md`](../literature_search/PREDICTIONS.md) across all 7 `v6_positives` checkpoints (`models.py`, `edits.py`, `sweeps.py`, `metrics.py`, `probe.py`, `sample_events.py`, `aggregate.py`, `submit_set_lsf.sh`).
+  ```bash
+  # 1. Sample stratified open-arena events and slice per-model cohorts
+  python -m behavior_experiments.interventions.scene.single_event.sample_events \
+      --set v6_strat36 --model all-fly --strata balanced --clean-pre-onset --slice-models all
+  # 2. Smoke-test one event locally
+  python -m behavior_experiments.interventions.scene.single_event.probe \
+      --set v6_strat36 --model all-fly --index 0 --preds pred_01 pred_04
+  # 3. Submit parallel GPU array and aggregate across models
+  SET=v6_strat36 MODELS=&quot;all-fly male-courtship ...&quot; PREDS=&quot;all&quot; \
+      bash behavior_experiments/interventions/scene/single_event/submit_set_lsf.sh
+  python -m behavior_experiments.interventions.scene.single_event.aggregate \
+      --set v6_strat36 --all-models --extended
+  ```
+- **Specialized complementary workflows (use only when needed):**
+  - `interventions.scene.ellipse_perturbation` ([`README`](../behavior_experiments/interventions/scene/ellipse_perturbation/README.md)): exact constrained pre-onset angular-width × expansion-rate solver (holding midpoint &amp; proximity fixed, with terminal-size controls).
+  - `interventions.scene.visual_stimuli` ([`README`](../behavior_experiments/interventions/scene/visual_stimuli/README.md)): use specifically when `mode: activation` or `both` is needed to record time-resolved internal activations to isolated synthetic looming/moving probes.
+- **Note for future consolidation:** `single_event` is currently standalone (not yet registered in `registry.py` or wired to `EventSet`/`Predictions`). Add new sensory edits there rather than in legacy `perturbation/` modules; discuss with the user before reorganizing it into the registry.
+- **Exit criteria:** Paired `effects.csv`, `pred_summary.csv`, `model_comparison.csv`, diagnostic plots/GIFs for sanity checking, and updated fly-vs-model agreement table.
+
+---
+
+## Stage 5: Internal Representation Probing &amp; Activation Patching
+
+### General methodology
+
+Once Stages 3–4 establish *what* behavior the model produces and *which sensory cues* drive it, inspect **where and when inside the network** the behavioral state/decision is computed—combining correlational **probing** with causal **activation patching**.
+
+1. **Construct rollout-verified contrast cohorts.**
+   - Do not probe only on factual labels (`+1` vs. `-1`): if the model often misses positives or false-alarms on negatives, factual labels conflate the animal&#x27;s behavior with the model&#x27;s internal decision.
+   - Build explicit cohorts from Stage 3 rollout outcomes:
+     - **TP vs. TN** (model agrees with reality): cleanly separates model-predicted behavior vs. non-behavior.
+     - **TP vs. FP** (model predicts behavior in both, but factual label differs): tests whether the representation encodes factual context vs. the model&#x27;s upcoming action.
+     - **Counterfactual pairs from Stage 4** (same event under an intervention that flips behavior vs. baseline): isolates the exact causal sensory-to-action pathway while holding actor identity and scene fixed!
+2. **Capture activations cleanly in one forward pass per sample.**
+   - Disable framework attention fast paths so internal layer/attention hooks are never silently bypassed.
+   - Capture residual-stream layers (and optionally attention/FFN sub-blocks and embeddings) across the pre-onset context window (and optionally generated rollout steps).
+   - Save compact float32/float16 activation caches with explicit validity masks and `event_id` provenance so downstream probes never re-run forward passes.
+3. **Staged linear / PCA probing (correlational localization).**
+   - Use the **exact video-grouped folds** from Stage 1.
+   - Fit any dimensionality reduction (PCA) and scalers strictly on the **training fold only** (fit top-$k$ once per layer, then slice smaller component counts without refitting).
+   - Train simple L2-regularized linear probes across **(layer × pre-onset time offset)** (and optionally component-count sweeps).
+   - Report video-grouped held-out AUC / balanced accuracy, compare against Stage 2 input-feature baselines (to tell whether deep layers transform cues nonlinearly vs. merely echoing raw inputs), and check probe transfer across contexts/models.
+4. **Causal activation patching &amp; subspace steering (causal verification).**
+   - Linearly decodable ≠ causally used. Verify candidate layers/times/directions with closed-loop **activation patching**:
+     - **Full residual-stream swap (coarse localization):** Pick paired donor/receiver events (e.g., TP donor ↔ TN receiver, or baseline ↔ intervened counterfactual on the same event). At the decision frame (or a time window), swap the residual vector at one layer (or sub-block) at a time during the autoregressive rollout with identical seeds, and measure whether the simulated behavior flips in **both directions** (e.g., `neg → pos` and `pos → neg`).
+     - **Targeted subspace / probe-direction patching or steering (fine localization):** Project along the probe direction (or top PCA/contrastive subspace) to test necessity (ablate/project out the direction) and sufficiency (add/swap only that subspace).
+   - Always check **off-target side effects** during patched rollouts: divergence rate, arena exits, kinematics/speed artifacts, and whether the flip persists cleanly across the rollout horizon.
+
+### FlyLLM / repo instance
+
+- **Current status:** Core hook and component primitives are maintained in `behavior_experiments/core/`, while full registered probe/patch workflows are **planned for future implementation** (older circuit clustering/probing workflows were removed in commit `0d17a25`).
+- **Maintained building blocks (reuse these—do not reinvent hooks):**
+  - [`behavior_experiments/core/model.py`](../behavior_experiments/core/model.py): `ComponentCatalog` provides stable aliases (`embedding`, `embedding.&lt;channel&gt;`, `position`, `layer.&lt;i&gt;`, `layer.&lt;i&gt;.attention`, `layer.&lt;i&gt;.ffn.output`, `decoder`, plus any `named_modules()` path). *Check `base_transformer()` when adding non-standard architectures like flattened-decoder checkpoints.*
+  - [`behavior_experiments/core/hooks.py`](../behavior_experiments/core/hooks.py):
+    - `attention_slowpath()` — **required** context manager around PyTorch `TransformerEncoderLayer` forwards so hooks aren&#x27;t bypassed by fused MHA fast paths.
+    - `ActivationRecorder(modules)` — captures forward outputs (with optional `retain_grad`).
+    - `OutputIntervention(module, transform)` — clean forward-hook primitive for patching/steering tensors at any module boundary.
+  - [`behavior_experiments/core/rollout.py`](../behavior_experiments/core/rollout.py): already supports optional `ActivationRecorder` capture during closed-loop rollouts.
+  - [`behavior_experiments/core/classification.py`](../behavior_experiments/core/classification.py): shared classifier &amp; metric helpers.
+  - Rollout-verified cohort selection pattern: [`concepts/start_to_walk/select_rollout_correct_events.py`](../concepts/start_to_walk/select_rollout_correct_events.py) (TP/TN and TP/FP selection).
+- **Reference prototypes (read for algorithm patterns only; do not run with their hardcoded legacy paths):**
+  - [`notebooks/pca_pipeline/`](../notebooks/pca_pipeline/README.md): staged 4-step pipeline (`01_sample_data` → `02_save_activations` → `03_fit_pca` train-only → `04_train_eval` sharded on LSF).
+  - [`notebooks/residual_patching/full_residual_patching.py`](../notebooks/residual_patching/full_residual_patching.py): bidirectional TP ↔ TN decision-frame residual-stream patching with full autoregressive rollout readout and deterministic RNG seeding.
+- **When implementing Stage 5:** Build reusable workflows under `behavior_experiments/` (e.g., `analysis/probing` and `interventions/activation/patching`, discussing exact layout with the user per `AGENTS.md`) wired to `EventSet`, video-grouped folds, `ComponentCatalog`, and `core/hooks.py`.
+- **Exit criteria:** Layer × time held-out probe heatmaps (TP vs. TN and TP vs. FP or counterfactual), bidirectional causal patching flip curves with paired-seed controls, and divergence/kinematic sanity checks.
+
+---
+
+## Stage 6: Model Adaptation (Fine-Tuning &amp; RL)
+
+### General methodology
+
+Adapt a pretrained checkpoint using supervision, preferences, or reinforcement learning to test **controllability / inducibility** (can the model be steered to reliably produce or elicit a behavioral concept, and how far must weights move?) or to build specialized policies:
+
+1. **Explicitly declare the task role and timing.**
+   - Distinguish **direct control** (adapted actor is scored, e.g., `direct_chase`) from **partner-mediated induction** (adapted partner interacts with a *frozen* focal model, and the frozen focal model is scored, e.g., `induce_walk`, `induce_chase`).
+   - Fix the timing window explicitly (e.g., `onset` vs. `pre_onset`) and keep **optimization reward/loss separate from the reported Stage 1 concept metric**.
+2. **Climb the adaptation ladder from simplest to most expressive:**
+   - **BC (Behavioral Cloning):** Imitation warm-start / sanity baseline.
+   - **SFT (Native-Action Supervised Fine-Tuning):** Train directly on positive native transitions.
+   - **Conditional Adaptation:** Condition the pretrained model on desired goal/outcome labels.
+   - **Matched-Context Preference Optimization (DPO):** Contrast positive trajectories against Stage 1 matched-negative trajectories from similar contexts—sharply increases concept fidelity while controlling drift from the pretrained prior.
+   - **Online Interactive RL (PPO):** Closed-loop optimization when interactive feedback with a frozen partner or non-differentiable behavioral rewards is needed.
+3. **Maintain strict evaluation hygiene.**
+   - Lock held-out test videos before running any hyperparameter sweep; select checkpoints strictly on a separate **tuning** video split.
+   - When evaluating two interacting checkpoints, preserve **each actor&#x27;s own preprocessing and discretization** independently.
+   - Always evaluate the adapted checkpoint side-by-side against its **pretrained prior** using Stage 3&#x27;s scoring rules, and report **all failure modes** alongside target gains (arena exits / divergence, wrong-target behavior, unassigned behavior, KL/distribution drift).
+
+### FlyLLM / repo instance
+
+- **Registered adaptation workflows** ([`behavior_experiments/registry.py`](../behavior_experiments/registry.py)):
+  - **Two-model offline SFT &amp; matched DPO (newest, cleanest pipeline):** `interventions.model.chase_pair` (`settings.stage: sft | dpo`) with preparation entries `preparation.chase_pair_{events,model,common,smoke,select}` and decoupled evaluation `evaluation.chase_pair_{generate,score}` ([`behavior_experiments/README.md`](../behavior_experiments/README.md#two-model-chase-fine-tuning)).
+  - **Single-lineage chase adaptation:** `interventions.model.chase_bc`, `chase_sft`, `chase_conditional`, `chase_dpo`, `chase_ppo` + evaluators `evaluation.chase_native`, `evaluation.chase_policy`.
+  - **Walking induction:** `interventions.model.walk_bc`, `walk_ppo` + evaluator `evaluation.walk_policy`.
+  - **Supporting caches:** `preparation.chase_cache`, `chase_targets`, `conditional_labels`, `matched_cache`, `walk_bc_cache`.
+- **Execution:** Run through the shared CLI (`python -m behavior_experiments run --config &lt;cfg.yaml&gt;`); native adapters run in isolated interpreters via `inputs` and `settings.arguments`. PPO requires `pip install -e .[rl]` (Stable Baselines3 + Gymnasium).
+- **Exit criteria:** Locked-test paired comparison (`prior` vs. `SFT` / `DPO` / `PPO`) with video-bootstrap CIs, stacked outcome breakdown (intended-target, wrong-target, none, invalid), and representative rollout GIFs.
+
+---
+
+## Adapting to a New Model or Behavior
+
+When handed a **new trained model** (e.g., `synthrat`, mouse, or a new FlyLLM architecture) or a **new behavioral concept**, work through this checklist:
+
+1. **New model, existing concept (e.g., a new FlyLLM checkpoint on `start_to_chase`):**
+   - Stage 0: Verify `load_model`, `input_column_map`, and `ComponentCatalog` work on the checkpoint&#x27;s architecture.
+   - Stage 3: Run `preparation.prepare_cohort` with the new checkpoint&#x27;s preprocessing on the existing `EventSet`, then `evaluation.rollout` → `evaluation.score_rollouts` → `evaluation.compare`.
+   - Stage 4: Register the checkpoint in `single_event/models.py` (or equivalent), slice cohorts, run the core prediction battery, and aggregate with `--all-models`.
+   - Stages 5–6: Reuse the same `EventSet` and rollout-verified contrasts.
+2. **New behavioral concept (same species/model):**
+   - Stage 0: Add literature definitions &amp; channel-reachability predictions (pattern: `literature_search/`).
+   - Stage 1: Create `concepts/&lt;new_concept&gt;/` (`config.json`, pure `definition.py`, `pipeline.py`, `DECISIONS.md` from `_template/README.md`), sweep &amp; inspect animations, publish `EventSet` (`es-*`).
+   - Stage 2: Register a `BehaviorBaseline` adapter in `behavior_experiments/baselines/behaviors/__init__.py` and run easy/hard pool sweeps.
+   - Stage 3: Add concept resolver &amp; scorer in `behavior_experiments/evaluation/scoring/profiles.py`, then reuse `evaluation.rollout`, `score_rollouts`, and `compare`.
+   - Stages 4–6: Define concept-specific counterfactual edits &amp; kinematic readouts; run probing/patching and optional adaptation.
+3. **New species / non-FlyLLM APF model (e.g., `synthrat`):**
+   - Supply the species&#x27; keypoint/sensory projector (equivalent to `flyllm/features.py` + `APFSensoryProjector`) and behavior detector (kinematic rule or classifier).
+   - Keep Stages 0–6 contracts identical: `EventSet`, `Predictions`, video-grouped CV, paired-seed rollouts, classifier-independent kinematics, `attention_slowpath()` hooks, and locked-test adaptation.
+
+---
+
+## Execution, Provenance &amp; Cluster Playbook
+
+- **Environment:** Install editable once from repo root (`pip install -e .`; add `.[rl]` for PPO). Use the FlyLLM Python environment (`/groups/branson/home/daiy/.micromamba/envs/flyllm/bin/python`; `litkb` env for `literature_search`).
+- **Standard CLI:**
+  ```bash
+  python -m behavior_experiments list
+  python -m behavior_experiments validate --config &lt;cfg.yaml&gt;
+  python -m behavior_experiments run --config &lt;cfg.yaml&gt; [--shard-index N]
+  python -m behavior_experiments aggregate --config &lt;cfg.yaml&gt;
+  python -m behavior_experiments submit --config &lt;cfg.yaml&gt; --scheduler lsf [--dry-run]
+  ```
+- **Output layout:** `artifacts/&lt;category&gt;/&lt;concept&gt;/&lt;model&gt;/&lt;run&gt;/` (shared prep in `artifacts/preparation/`). Every run records `provenance.json`, `resolved_config.json`, and `execution.json`; never write into `artifacts/historical/`.
+- **Cluster discipline (LSF):**
+  - Always check `https://hpc.int.janelia.org/docs/ai-agent-hints` before submitting.
+  - Run a smoke test first; gate full arrays on smoke success (`bsub -w &#x27;done(JOB_ID)&#x27;`) and gate aggregation on array completion.
+  - Set `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLCONFIGDIR=/tmp/apf-matplotlib` (or `/scratch/$USER/...`) in CPU workers.
+  - Decouple GPU rollout generation from CPU scoring (`score_rollouts`) so GPUs never sit idle waiting on CPU JAABA feature extraction.
+</code></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>Published from <code>AnimalPoseForecasting/docs/EVALUATION_AND_INTERPRETATION.md</code></span>
+  <span><a href="../">Chasing KB</a> · <a href="../examples/">GIF Gallery</a> · <a href="../rat-sandboxes/">Rat Sandboxes</a> · <a href="EVALUATION_AND_INTERPRETATION.md">Raw .md</a></span>
+</footer>
+
+<div class="toast" id="toast">Copied raw Markdown to clipboard</div>
+
+<script>
+const RAW_MD = "# Evaluating and Interpreting Trained Behavioral Forecasting Models\n\nAn operational guide for coding agents tasked with evaluating and interpreting a **trained** agent-centric behavioral forecasting model (such as FlyLLM, `synthrat`, or future APF models) through **human-defined behavioral concepts**.\n\nEach stage gives the **general methodology** (model- and species-agnostic) followed by the **FlyLLM / repository instance** (exact packages, contracts, commands, and current implementation status).\n\n> **Scope:** Fixed-checkpoint evaluation, causal sensory intervention, internal representation probing/patching, and targeted model adaptation (fine-tuning / RL) anchored to behavioral concepts. Training models from scratch and broad unconditional open-loop realism benchmarks are out of scope.\n\n---\n\n## 0. Operating Principles & Core Contracts\n\nFollow [`AGENTS.md`](../AGENTS.md) at all times: read before editing, design for reuse, check the [Janelia cluster guide](https://hpc.int.janelia.org/docs/ai-agent-hints) before submitting jobs, and parallelise on the fastest free hardware.\n\n### Scientific invariants (never violate)\n\n1. **Persistent identities, never array slots.** Key every event by `(video, focal_id, onset_frame)`. Agent slots permute across loads and crops.\n2. **Unscored / missing is never negative.** Diverged rollouts, NaN tracks, neutral outcomes, and unscored frames are counted separately (`n_unscored` / `invalid` / `neutral`), never folded into negatives.\n3. **Video-grouped splits only.** Never split frames or bouts from the same recording across train, tune, and test. Lock held-out test splits before tuning.\n4. **No silent relabeling.** Changing a threshold, negative pool, or scorer requires a new versioned output directory\u2014never overwrite or relabel historical runs.\n5. **Per-model preprocessing on shared physical events.** When comparing checkpoints (different discretizations, encoders, or architectures), evaluate them on the exact same physical `EventSet`, each using its own fitted preprocessing.\n6. **Paired seeds & video-level uncertainty.** Across counterfactual interventions, share sampling seeds per event. Compute confidence intervals by bootstrapping whole **source videos** (or events across videos), never treating stochastic rollout seeds as independent replicates.\n7. **Smoke-test before scaling.** Run a small local or single-GPU smoke check (verifying shapes, NaN rates, null-intervention identity, and scoring) before submitting full cluster arrays.\n\n### Shared data contracts\n\nEvery stage communicates through two immutable contracts:\n\n- **`EventSet`** ([`concepts/eventset.py`](../concepts/eventset.py)): Content-hashed (`es-<hash>`) frozen table of `+1` / `-1` events (`event_id`, `label`, `video`, `focal_id`, `onset_frame`, plus optional `split`, `fold`, `partner_id`, `match_group`, `negative_pool`) written under `artifacts/<concept>/<eventset_id>/events/`. Runs from different EventSets cannot be mixed.\n- **`Predictions`** ([`behavior_experiments/core/predictions.py`](../behavior_experiments/core/predictions.py)): Single table format (`event_id`, `sample`, `label`, `split`, `fold`, `outcome`, `score`, `pred`) for baselines (`sample=-1`), stochastic model rollouts (one row per seed), and interventions. One summarizer computes directly comparable confusion matrices, ROC, and PR across all methods.\n\n---\n\n## Pipeline Overview\n\n```mermaid\nflowchart TD\n    S0[\"Stage 0: Model Audit & Hypothesis Grounding\"] --> S1[\"Stage 1: Concept Definition & EventSet\"]\n    S1 --> S2[\"Stage 2: Feature Baselines (Confound & Ceiling Check)\"]\n    S1 --> S3[\"Stage 3: Rollout Evaluation & Comparison\"]\n    S2 --> S3\n    S3 --> S4[\"Stage 4: Causal Sensory / Scene Interventions\"]\n    S3 --> S5[\"Stage 5: Internal Activation Probing & Patching\"]\n    S4 --> S5\n    S3 --> S6[\"Stage 6: Model Adaptation (Fine-Tuning / RL)\"]\n    S4 --> S6\n```\n\n| Stage | Core Question | Primary Output | FlyLLM Status |\n|---|---|---|---|\n| **0. Model & Hypotheses** | What can the model sense/output, and what does domain biology predict? | Model I/O spec, channel-reachability map, testable predictions | Ready (`core/model.py`, `literature_search/`) |\n| **1. Concept & EventSet** | What exact behavioral transition are we studying, and what are the controls? | `DECISIONS.md`, versioned detector outputs, frozen `EventSet` (`es-*`) | Ready (`concepts/`, `jaaba_detect/`) |\n| **2. Feature Baselines** | How predictable is the concept from pre-onset features/metadata, and what confounds exist? | Video-grouped CV metrics across feature blocks & easy/hard pools | Ready (`behavior_experiments/baselines/`) |\n| **3. Rollout Evaluation** | Does the model generate the concept in closed-loop rollouts, and which contexts drive it? | Sharded rollouts, decoupled scores, unified `Predictions` comparison, sensory-outcome audit | Ready (`evaluation.rollout`, `score_rollouts`, `compare`, `sensory_outcomes`) |\n| **4. Sensory Interventions** | Which specific sensory cues causally drive, gate, or suppress the behavior? | Paired-seed counterfactual effects + classifier-independent kinematics | Ready (`interventions/scene/single_event/`, `ellipse_perturbation`) |\n| **5. Probing & Patching** | Where and when inside the network is the behavioral decision represented and computed? | Layer\u00d7time probe curves + causal patching behavioral-flip curves | Scaffolded (`core/hooks.py`, `core/model.py`; prototypes in `notebooks/`) |\n| **6. Fine-Tuning & RL** | Can targeted supervision, preferences, or rewards elicit/steer the behavior (directly or via a partner)? | Adapted checkpoints + locked-test paired evaluation vs. prior | Ready (`interventions/model/*`) |\n\n---\n\n## Stage 0: Model Audit & Hypothesis Grounding\n\n### General methodology\n\nBefore defining events or running rollouts, establish what the trained model can and cannot represent:\n\n1. **Audit the checkpoint interface.**\n   - Inspect input blocks and dimensions (egocentric pose, velocity, wall/arena cues, social vision, touch, etc.), context length (`context_frames`), frame rate (`fps`), and output representation (continuous vs. discretized movement tokens, decoding/integration chain).\n   - Identify the internal module hierarchy (embeddings, residual-stream layers, attention, MLP/FFN, decoder head) for later Stage 5 hooks.\n2. **Audit domain knowledge and channel reachability.**\n   - Collect domain-literature findings about the target behavior: what sensory cues initiate, modulate, sustain, or suppress it in real animals.\n   - Classify each biological prediction by **model reachability**:\n     - `yes`: directly representable in the model's sensory channels.\n     - `partial`: partially representable (e.g., 1-D horizontal angular size without vertical height, or mechanical touch without chemosensation).\n     - `no`: requires a missing modality (e.g., pheromones, luminance/color, sound)\u2014record these explicitly as **channel-gap diagnostics**, because they predict where a behavioral model *should* diverge from real animals.\n\n### FlyLLM / repo instance\n\n- **Model & component inspection:** [`behavior_experiments/core/model.py`](../behavior_experiments/core/model.py) (`load_model`, `input_column_map`, `ComponentCatalog`) and [`flyllm/features.py`](../flyllm/features.py) / [`flyllm/config.py`](../flyllm/config.py). Standard FlyLLM inputs include egocentric pose, velocity, wall touch, 1-D angular `otherflies_vision` (typically 72 horizontal bins, no elevation/color/luminance), and `otherflies_touch`.\n- **Literature knowledge base:** [`literature_search/`](../literature_search/README.md) stores curated YAML records (`records/ontology/`, `records/publications/`, `records/extractions/`, `records/predictions.yaml`) and renders [`literature_search/PREDICTIONS.md`](../literature_search/PREDICTIONS.md) (18 chasing predictions: 8 `yes`, 7 `partial`, 3 `no`).\n  ```bash\n  python -m literature_search.validate --strict\n  python -m literature_search.predictions check-single-event\n  python -m literature_search.query landscape\n  ```\n- **Exit criteria:** Written summary of the model's sensory channels, context window, FPS, internal component names, and prioritized list of reachable vs. unreachable predictions.\n\n---\n\n## Stage 1: Behavioral Concept Definition & EventSet Publication\n\n### General methodology\n\nA concept is a precise, reproducible operational definition of a behavioral event (typically a **transition/onset**, e.g. starting to walk or starting to chase) paired with carefully designed **control (negative) events**.\n\n1. **Choose a behavior detector.**\n   - Simple kinematic rule (e.g., smoothed speed thresholds) or a validated behavioral classifier (e.g., JAABA).\n   - Be explicit about what the detector does *not* identify (e.g., actor-only vs. partner-specific).\n2. **Sweep hyperparameters and visually inspect real trajectories.**\n   - Sweep minimum run length, bout merge gap, minimum bout duration, and pre-onset context cleanliness.\n   - **Inspect animations of borderline events**\u2014do not rely on summary counts alone. Visual inspection is how false onset shifts, flicker artifacts, and wrong-partner assignments are caught.\n3. **Design tiered negative pools.**\n   - Avoid a single naive negative set. Build at least two difficulty tiers:\n     - **Easy / general negatives:** Valid no-behavior windows sampled from relevant contexts (e.g., another animal nearby) without tight trajectory matching.\n     - **Hard / matched negatives:** Matched on pre-onset kinematic/sensory distributions (e.g., positive 1st\u201399th percentile range gate + nearest pre-onset trajectory descriptors) and stratified by actor constraints (`any`, `same_sex`, `same_type`, `same_actor`).\n   - Fit all matching ranges and scalers strictly on **training videos** inside each fold. Record negative reuse counts separately from unique negative counts.\n   - Prevent timing/anchoring shortcuts (e.g., anchor both classes identically relative to bout boundaries; keep future margins outside the rollout horizon).\n4. **Document every choice and freeze an `EventSet`.**\n   - Fill a decision record (`DECISIONS.md`) linking every threshold and exclusion rule to evidence.\n   - Publish immutable `EventSet` tables (`es-<hash>`) via `concepts.eventset`.\n\n### FlyLLM / repo instance\n\n- **Contracts & templates:** [`concepts/eventset.py`](../concepts/eventset.py), [`concepts/_template/README.md`](../concepts/_template/README.md).\n- **JAABA detector (Python, MATLAB-validated):** [`jaaba_detect/`](../jaaba_detect/README.md) (`mabe_adapter.jaaba_detect_from_X`, `mabe_adapter.jaaba_detect_from_track`).\n- **Implemented concepts (reference recipes):**\n  - [`concepts/start_to_walk/`](../concepts/start_to_walk/README.md) (**v2**): smoothed thorax speed (`sigma=2`, stopped `\u22645 mm/s`, walking `\u226515 mm/s`), 1.0 s stopped history, 0.5 s future, stop-end negative anchoring with 1.0 s margin, per-class thinning.\n  - [`concepts/start_to_chase/`](../concepts/start_to_chase/README.md) (**v6**): JAABA chase detector, 50-frame run filter, 1.0 s merge, partner-consistent 0.5 s onset walk-back, `pursued_partner` (frontal cone + front-leg touch), `clean_pre_onset` flag, engagement-separated negative pools (`not_engaged` vs. `courting`), 12 published `EventSet`s (`easy-*`, `hard-visual-*`, `courting-*`).\n- **Publishing an EventSet:**\n  ```bash\n  python -m concepts.eventset <events.csv> --concept <concept_name> \\\n      --column label=concept_value --definition <definition.json>\n  ```\n- **Exit criteria:** Completed `DECISIONS.md`, diagnostic feature/coverage plots, and frozen `es-*` EventSet IDs with verified video-grouped folds.\n\n---\n\n## Stage 2: Feature Baselines (Predictability & Confound Audit)\n\n### General methodology\n\nBefore evaluating or interpreting a neural forecasting model on an `EventSet`, fit simple, fast, interpretable classifiers (logistic regression, decision trees, random forests) on pre-onset features. This serves three purposes:\n\n1. **Establish a predictability ceiling and timescale.** Sweep pre-onset window lengths (e.g., last 5, 25, 75, 150 frames ending at `-1`) to see whether the transition is predictable far in advance or only immediately before onset.\n2. **Audit negative-pool hardness.** Compare easy vs. hard negative pools, and run **cross-evaluation** (train on easy, evaluate on hard, and vice versa) to see whether classifiers rely on coarse shortcuts.\n3. **Detect confounds early.** Ablate feature blocks systematically:\n   - Actor kinematics only (`M`)\n   - Sensory / partner visual features (`V`, `P`)\n   - Static metadata only (e.g., sex, genotype, vision status: `A`, `T`)\n   - Combined (`M+V+A+T`)\n   - If static metadata alone predicts the label strongly (e.g., body size acting as a sex proxy), flag it in `DECISIONS.md` and stratify downstream analyses.\n4. **Always note retrospective caveats.** If partner identity in a baseline uses post-onset assignment (even when features stop at `-1`), label it explicitly as a retrospective known-partner baseline, not causal forecasting.\n\n### FlyLLM / repo instance\n\n- **Core workflows:**\n  - `baselines.pools` ([`behavior_experiments/baselines/shared/pools.py`](../behavior_experiments/baselines/shared/pools.py)) + [`shared/cross_eval.py`](../behavior_experiments/baselines/shared/cross_eval.py): fold-native logistic/tree/RF sweeps across saved negative pools, feature blocks (`M`, `V`, `P`, `A`, `T`), and context windows (`5/25/75/150`).\n  - `baselines.temporal` and `baselines.trees` ([`behavior_experiments/baselines/README.md`](../behavior_experiments/baselines/README.md)): modular `BehaviorBaseline` contract (`behaviors/__init__.py`) for adding new concepts.\n- **Standard CLI:**\n  ```bash\n  python -m behavior_experiments validate --config <baseline.yaml>\n  python -m behavior_experiments submit --config <baseline.yaml> --scheduler lsf --dry-run\n  python -m behavior_experiments aggregate --config <baseline.yaml>\n  ```\n- **Exit criteria:** Out-of-fold video-grouped balanced accuracy / AUC / AP across feature blocks, windows, and negative pools; explicit confound audit; exported baseline predictions ready for `evaluation.compare`.\n\n---\n\n## Stage 3: Closed-Loop Rollout Evaluation & Baseline Comparison\n\n### General methodology\n\nTest whether the trained forecasting model actually generates the behavioral concept when rolled out autoregressively from real pre-onset contexts:\n\n1. **Prepare per-model cohorts.**\n   - Reconstruct each checkpoint's own fitted preprocessing on the shared physical `EventSet`.\n   - Record any model-specific exclusions and align on the common retained `event_id` set when comparing checkpoints.\n2. **Generate multi-seed closed-loop rollouts (GPU, sharded).**\n   - Roll out multiple stochastic seeds per event (e.g., 16 seeds) over the concept horizon plus any extra right-support frames needed by the behavior classifier.\n   - Store only generated focal frames (`storage: generated`) to minimize disk I/O; keep recorded neighbors in the shared cohort.\n   - Record precision (`fp32` vs. `bf16`), sampling settings, and divergence/arena-exit flags explicitly.\n3. **Score trajectories separately (CPU, sharded).**\n   - Reconstruct full scenes (generated focal + recorded neighbors) and run the exact same behavioral detector used in Stage 1 (JAABA or kinematic rule).\n   - Run a **factual-crop audit** (compare finite-crop labels against full-video source labels) and separate `already_chasing` (left-censored), `neutral`, and `invalid`/`unscored` rollouts.\n4. **Compare models and baselines on one `EventSet`.**\n   - Convert both Stage 2 baselines and Stage 3 model rollouts into `Predictions` and summarize with one confusion matrix (both sample-level and event-level).\n5. **Run observational sensory-outcome attribution (bridge to Stage 4).**\n   - Fit video-grouped predictors from **pre-onset sensory context \u2192 model's generated outcome probability** (not factual label!), using sensory-family dropouts.\n   - This identifies which pre-onset sensory channels correlate with the model's *own* behavioral decisions, prioritizing hypotheses for causal intervention.\n\n### FlyLLM / repo instance\n\n- **Preparation:** `preparation.prepare_cohort` / `preparation.subset_cohort` ([`behavior_experiments/preparation/prepare_cohort/README.md`](../behavior_experiments/preparation/prepare_cohort/README.md)).\n- **Rollout & scoring:**\n  - `evaluation.rollout` ([`behavior_experiments/evaluation/rollout/README.md`](../behavior_experiments/evaluation/rollout/README.md)) \u2014 supports `settings.storage: generated`, optional body-ellipse visual baseline (`other_flies.representation: ellipse` via [`flyllm/ellipses.py`](../flyllm/ellipses.py)), and optional activation capture.\n  - `evaluation.score_rollouts` ([`behavior_experiments/evaluation/score_rollouts/README.md`](../behavior_experiments/evaluation/score_rollouts/README.md)) \u2014 decoupled CPU scoring without loading model weights.\n- **Unified comparison:** `evaluation.compare` ([`behavior_experiments/evaluation/compare/README.md`](../behavior_experiments/evaluation/compare/README.md)).\n- **Observational sensory attribution:** `preparation.sensory_features` + `evaluation.sensory_outcomes` ([`behavior_experiments/evaluation/sensory_outcomes/README.md`](../behavior_experiments/evaluation/sensory_outcomes/README.md)).\n- **Exit criteria:** Aggregated `scoring/summary.json`, `per_rollout.csv`, `per_context.csv`, unified `comparison.csv` against Stage 2 baselines, and (optional) sensory-outcome dropout report.\n\n---\n\n## Stage 4: Causal Sensory / Scene Interventions\n\n### General methodology\n\nObservational rollouts cannot distinguish correlated cues from causal drivers. Test each reachable Stage 0 prediction by applying **counterfactual edits to the sensory input or scene** and running paired-seed closed-loop rollouts:\n\n1. **Sample a clean, stratified event set.**\n   - Draw events from the Stage 1 `EventSet` (e.g., stratified by sex/interaction type, filtered for clean pre-onset context and open-arena margin so relocated partners stay inside the arena).\n   - Never select events by peeking at intervention outcomes.\n2. **Verify null-intervention parity and input hygiene.**\n   - Context edits should be **delta-spliced** onto cached inputs so unmodified channels are bit-identical and the null edit reproduces baseline exactly.\n   - Apply **clean-arena and body-clearance guards**: skip and log any placement that pushes an animal outside the arena or causes body overlap.\n   - Keep focal pose/velocity unmodified during context unless intentionally intervening on proprioception.\n3. **Design structured intervention batteries with matched controls.**\n   - **Channel ablations:** Remove vision vs. touch (all others vs. partner only vs. bystanders only) and dissociate initiation probability, onset latency, and bout duration.\n   - **Kinematic & motion-pattern edits:** Freeze, speed-warp, delay, or replace partner trajectory with speed-matched synthetic motion (progressive vs. regressive, approach vs. retreat, constant-bearing sweep).\n   - **Geometry & size tuning:** Scale target size (including sex-size controls), vary bearing and distance, test factorial combinations (size \u00d7 speed, distance \u00d7 bearing), and run constrained pre-onset geometry sweeps (e.g., angular width \u00d7 expansion rate holding midpoint & proximity constant, with both mean-size and terminal-size controls).\n   - **Synthetic & reduced stimuli:** Replace partner with area-matched visual disks (plus exact-silhouette control), overlay looming threats (with blank and stationary controls), or inject/remove brief tactile events (e.g., foreleg tap).\n   - **Social context & multi-model comparison:** Freeze/warp bystanders, insert a competing rival, and run the core battery across multiple checkpoints/populations (e.g., all-fly vs. sex-specific vs. architecture variants).\n4. **Always pair classifier scores with classifier-independent kinematic readouts.**\n   - Behavioral classifiers (like JAABA chase) can fail or change definition when a target is frozen or moved artificially.\n   - Always compute direct physical readouts alongside concept labels: actor speed, lateral speed, steering angular velocity toward partner, forward acceleration, partner off-axis bearing, circling rate, wing angle, freeze fraction, and head-vs-abdomen ratio (`DA/DP`).\n5. **Aggregate and close the loop with Stage 0.**\n   - Compute per-event paired differences vs. each condition's matched reference (`baseline` or `alone_real`), bootstrap 95% CIs across events/videos, and update fly-vs-model agreement (`agrees` / `partial` / `disagrees`).\n\n### FlyLLM / repo instance\n\n- **Primary intervention suite:** [`behavior_experiments/interventions/scene/single_event/`](../behavior_experiments/interventions/scene/single_event/README.md) \u2014 self-contained composable `ConditionSpec` library testing `pred_01`\u2013`pred_15` from [`literature_search/PREDICTIONS.md`](../literature_search/PREDICTIONS.md) across all 7 `v6_positives` checkpoints (`models.py`, `edits.py`, `sweeps.py`, `metrics.py`, `probe.py`, `sample_events.py`, `aggregate.py`, `submit_set_lsf.sh`).\n  ```bash\n  # 1. Sample stratified open-arena events and slice per-model cohorts\n  python -m behavior_experiments.interventions.scene.single_event.sample_events \\\n      --set v6_strat36 --model all-fly --strata balanced --clean-pre-onset --slice-models all\n  # 2. Smoke-test one event locally\n  python -m behavior_experiments.interventions.scene.single_event.probe \\\n      --set v6_strat36 --model all-fly --index 0 --preds pred_01 pred_04\n  # 3. Submit parallel GPU array and aggregate across models\n  SET=v6_strat36 MODELS=\"all-fly male-courtship ...\" PREDS=\"all\" \\\n      bash behavior_experiments/interventions/scene/single_event/submit_set_lsf.sh\n  python -m behavior_experiments.interventions.scene.single_event.aggregate \\\n      --set v6_strat36 --all-models --extended\n  ```\n- **Specialized complementary workflows (use only when needed):**\n  - `interventions.scene.ellipse_perturbation` ([`README`](../behavior_experiments/interventions/scene/ellipse_perturbation/README.md)): exact constrained pre-onset angular-width \u00d7 expansion-rate solver (holding midpoint & proximity fixed, with terminal-size controls).\n  - `interventions.scene.visual_stimuli` ([`README`](../behavior_experiments/interventions/scene/visual_stimuli/README.md)): use specifically when `mode: activation` or `both` is needed to record time-resolved internal activations to isolated synthetic looming/moving probes.\n- **Note for future consolidation:** `single_event` is currently standalone (not yet registered in `registry.py` or wired to `EventSet`/`Predictions`). Add new sensory edits there rather than in legacy `perturbation/` modules; discuss with the user before reorganizing it into the registry.\n- **Exit criteria:** Paired `effects.csv`, `pred_summary.csv`, `model_comparison.csv`, diagnostic plots/GIFs for sanity checking, and updated fly-vs-model agreement table.\n\n---\n\n## Stage 5: Internal Representation Probing & Activation Patching\n\n### General methodology\n\nOnce Stages 3\u20134 establish *what* behavior the model produces and *which sensory cues* drive it, inspect **where and when inside the network** the behavioral state/decision is computed\u2014combining correlational **probing** with causal **activation patching**.\n\n1. **Construct rollout-verified contrast cohorts.**\n   - Do not probe only on factual labels (`+1` vs. `-1`): if the model often misses positives or false-alarms on negatives, factual labels conflate the animal's behavior with the model's internal decision.\n   - Build explicit cohorts from Stage 3 rollout outcomes:\n     - **TP vs. TN** (model agrees with reality): cleanly separates model-predicted behavior vs. non-behavior.\n     - **TP vs. FP** (model predicts behavior in both, but factual label differs): tests whether the representation encodes factual context vs. the model's upcoming action.\n     - **Counterfactual pairs from Stage 4** (same event under an intervention that flips behavior vs. baseline): isolates the exact causal sensory-to-action pathway while holding actor identity and scene fixed!\n2. **Capture activations cleanly in one forward pass per sample.**\n   - Disable framework attention fast paths so internal layer/attention hooks are never silently bypassed.\n   - Capture residual-stream layers (and optionally attention/FFN sub-blocks and embeddings) across the pre-onset context window (and optionally generated rollout steps).\n   - Save compact float32/float16 activation caches with explicit validity masks and `event_id` provenance so downstream probes never re-run forward passes.\n3. **Staged linear / PCA probing (correlational localization).**\n   - Use the **exact video-grouped folds** from Stage 1.\n   - Fit any dimensionality reduction (PCA) and scalers strictly on the **training fold only** (fit top-$k$ once per layer, then slice smaller component counts without refitting).\n   - Train simple L2-regularized linear probes across **(layer \u00d7 pre-onset time offset)** (and optionally component-count sweeps).\n   - Report video-grouped held-out AUC / balanced accuracy, compare against Stage 2 input-feature baselines (to tell whether deep layers transform cues nonlinearly vs. merely echoing raw inputs), and check probe transfer across contexts/models.\n4. **Causal activation patching & subspace steering (causal verification).**\n   - Linearly decodable \u2260 causally used. Verify candidate layers/times/directions with closed-loop **activation patching**:\n     - **Full residual-stream swap (coarse localization):** Pick paired donor/receiver events (e.g., TP donor \u2194 TN receiver, or baseline \u2194 intervened counterfactual on the same event). At the decision frame (or a time window), swap the residual vector at one layer (or sub-block) at a time during the autoregressive rollout with identical seeds, and measure whether the simulated behavior flips in **both directions** (e.g., `neg \u2192 pos` and `pos \u2192 neg`).\n     - **Targeted subspace / probe-direction patching or steering (fine localization):** Project along the probe direction (or top PCA/contrastive subspace) to test necessity (ablate/project out the direction) and sufficiency (add/swap only that subspace).\n   - Always check **off-target side effects** during patched rollouts: divergence rate, arena exits, kinematics/speed artifacts, and whether the flip persists cleanly across the rollout horizon.\n\n### FlyLLM / repo instance\n\n- **Current status:** Core hook and component primitives are maintained in `behavior_experiments/core/`, while full registered probe/patch workflows are **planned for future implementation** (older circuit clustering/probing workflows were removed in commit `0d17a25`).\n- **Maintained building blocks (reuse these\u2014do not reinvent hooks):**\n  - [`behavior_experiments/core/model.py`](../behavior_experiments/core/model.py): `ComponentCatalog` provides stable aliases (`embedding`, `embedding.<channel>`, `position`, `layer.<i>`, `layer.<i>.attention`, `layer.<i>.ffn.output`, `decoder`, plus any `named_modules()` path). *Check `base_transformer()` when adding non-standard architectures like flattened-decoder checkpoints.*\n  - [`behavior_experiments/core/hooks.py`](../behavior_experiments/core/hooks.py):\n    - `attention_slowpath()` \u2014 **required** context manager around PyTorch `TransformerEncoderLayer` forwards so hooks aren't bypassed by fused MHA fast paths.\n    - `ActivationRecorder(modules)` \u2014 captures forward outputs (with optional `retain_grad`).\n    - `OutputIntervention(module, transform)` \u2014 clean forward-hook primitive for patching/steering tensors at any module boundary.\n  - [`behavior_experiments/core/rollout.py`](../behavior_experiments/core/rollout.py): already supports optional `ActivationRecorder` capture during closed-loop rollouts.\n  - [`behavior_experiments/core/classification.py`](../behavior_experiments/core/classification.py): shared classifier & metric helpers.\n  - Rollout-verified cohort selection pattern: [`concepts/start_to_walk/select_rollout_correct_events.py`](../concepts/start_to_walk/select_rollout_correct_events.py) (TP/TN and TP/FP selection).\n- **Reference prototypes (read for algorithm patterns only; do not run with their hardcoded legacy paths):**\n  - [`notebooks/pca_pipeline/`](../notebooks/pca_pipeline/README.md): staged 4-step pipeline (`01_sample_data` \u2192 `02_save_activations` \u2192 `03_fit_pca` train-only \u2192 `04_train_eval` sharded on LSF).\n  - [`notebooks/residual_patching/full_residual_patching.py`](../notebooks/residual_patching/full_residual_patching.py): bidirectional TP \u2194 TN decision-frame residual-stream patching with full autoregressive rollout readout and deterministic RNG seeding.\n- **When implementing Stage 5:** Build reusable workflows under `behavior_experiments/` (e.g., `analysis/probing` and `interventions/activation/patching`, discussing exact layout with the user per `AGENTS.md`) wired to `EventSet`, video-grouped folds, `ComponentCatalog`, and `core/hooks.py`.\n- **Exit criteria:** Layer \u00d7 time held-out probe heatmaps (TP vs. TN and TP vs. FP or counterfactual), bidirectional causal patching flip curves with paired-seed controls, and divergence/kinematic sanity checks.\n\n---\n\n## Stage 6: Model Adaptation (Fine-Tuning & RL)\n\n### General methodology\n\nAdapt a pretrained checkpoint using supervision, preferences, or reinforcement learning to test **controllability / inducibility** (can the model be steered to reliably produce or elicit a behavioral concept, and how far must weights move?) or to build specialized policies:\n\n1. **Explicitly declare the task role and timing.**\n   - Distinguish **direct control** (adapted actor is scored, e.g., `direct_chase`) from **partner-mediated induction** (adapted partner interacts with a *frozen* focal model, and the frozen focal model is scored, e.g., `induce_walk`, `induce_chase`).\n   - Fix the timing window explicitly (e.g., `onset` vs. `pre_onset`) and keep **optimization reward/loss separate from the reported Stage 1 concept metric**.\n2. **Climb the adaptation ladder from simplest to most expressive:**\n   - **BC (Behavioral Cloning):** Imitation warm-start / sanity baseline.\n   - **SFT (Native-Action Supervised Fine-Tuning):** Train directly on positive native transitions.\n   - **Conditional Adaptation:** Condition the pretrained model on desired goal/outcome labels.\n   - **Matched-Context Preference Optimization (DPO):** Contrast positive trajectories against Stage 1 matched-negative trajectories from similar contexts\u2014sharply increases concept fidelity while controlling drift from the pretrained prior.\n   - **Online Interactive RL (PPO):** Closed-loop optimization when interactive feedback with a frozen partner or non-differentiable behavioral rewards is needed.\n3. **Maintain strict evaluation hygiene.**\n   - Lock held-out test videos before running any hyperparameter sweep; select checkpoints strictly on a separate **tuning** video split.\n   - When evaluating two interacting checkpoints, preserve **each actor's own preprocessing and discretization** independently.\n   - Always evaluate the adapted checkpoint side-by-side against its **pretrained prior** using Stage 3's scoring rules, and report **all failure modes** alongside target gains (arena exits / divergence, wrong-target behavior, unassigned behavior, KL/distribution drift).\n\n### FlyLLM / repo instance\n\n- **Registered adaptation workflows** ([`behavior_experiments/registry.py`](../behavior_experiments/registry.py)):\n  - **Two-model offline SFT & matched DPO (newest, cleanest pipeline):** `interventions.model.chase_pair` (`settings.stage: sft | dpo`) with preparation entries `preparation.chase_pair_{events,model,common,smoke,select}` and decoupled evaluation `evaluation.chase_pair_{generate,score}` ([`behavior_experiments/README.md`](../behavior_experiments/README.md#two-model-chase-fine-tuning)).\n  - **Single-lineage chase adaptation:** `interventions.model.chase_bc`, `chase_sft`, `chase_conditional`, `chase_dpo`, `chase_ppo` + evaluators `evaluation.chase_native`, `evaluation.chase_policy`.\n  - **Walking induction:** `interventions.model.walk_bc`, `walk_ppo` + evaluator `evaluation.walk_policy`.\n  - **Supporting caches:** `preparation.chase_cache`, `chase_targets`, `conditional_labels`, `matched_cache`, `walk_bc_cache`.\n- **Execution:** Run through the shared CLI (`python -m behavior_experiments run --config <cfg.yaml>`); native adapters run in isolated interpreters via `inputs` and `settings.arguments`. PPO requires `pip install -e .[rl]` (Stable Baselines3 + Gymnasium).\n- **Exit criteria:** Locked-test paired comparison (`prior` vs. `SFT` / `DPO` / `PPO`) with video-bootstrap CIs, stacked outcome breakdown (intended-target, wrong-target, none, invalid), and representative rollout GIFs.\n\n---\n\n## Adapting to a New Model or Behavior\n\nWhen handed a **new trained model** (e.g., `synthrat`, mouse, or a new FlyLLM architecture) or a **new behavioral concept**, work through this checklist:\n\n1. **New model, existing concept (e.g., a new FlyLLM checkpoint on `start_to_chase`):**\n   - Stage 0: Verify `load_model`, `input_column_map`, and `ComponentCatalog` work on the checkpoint's architecture.\n   - Stage 3: Run `preparation.prepare_cohort` with the new checkpoint's preprocessing on the existing `EventSet`, then `evaluation.rollout` \u2192 `evaluation.score_rollouts` \u2192 `evaluation.compare`.\n   - Stage 4: Register the checkpoint in `single_event/models.py` (or equivalent), slice cohorts, run the core prediction battery, and aggregate with `--all-models`.\n   - Stages 5\u20136: Reuse the same `EventSet` and rollout-verified contrasts.\n2. **New behavioral concept (same species/model):**\n   - Stage 0: Add literature definitions & channel-reachability predictions (pattern: `literature_search/`).\n   - Stage 1: Create `concepts/<new_concept>/` (`config.json`, pure `definition.py`, `pipeline.py`, `DECISIONS.md` from `_template/README.md`), sweep & inspect animations, publish `EventSet` (`es-*`).\n   - Stage 2: Register a `BehaviorBaseline` adapter in `behavior_experiments/baselines/behaviors/__init__.py` and run easy/hard pool sweeps.\n   - Stage 3: Add concept resolver & scorer in `behavior_experiments/evaluation/scoring/profiles.py`, then reuse `evaluation.rollout`, `score_rollouts`, and `compare`.\n   - Stages 4\u20136: Define concept-specific counterfactual edits & kinematic readouts; run probing/patching and optional adaptation.\n3. **New species / non-FlyLLM APF model (e.g., `synthrat`):**\n   - Supply the species' keypoint/sensory projector (equivalent to `flyllm/features.py` + `APFSensoryProjector`) and behavior detector (kinematic rule or classifier).\n   - Keep Stages 0\u20136 contracts identical: `EventSet`, `Predictions`, video-grouped CV, paired-seed rollouts, classifier-independent kinematics, `attention_slowpath()` hooks, and locked-test adaptation.\n\n---\n\n## Execution, Provenance & Cluster Playbook\n\n- **Environment:** Install editable once from repo root (`pip install -e .`; add `.[rl]` for PPO). Use the FlyLLM Python environment (`/groups/branson/home/daiy/.micromamba/envs/flyllm/bin/python`; `litkb` env for `literature_search`).\n- **Standard CLI:**\n  ```bash\n  python -m behavior_experiments list\n  python -m behavior_experiments validate --config <cfg.yaml>\n  python -m behavior_experiments run --config <cfg.yaml> [--shard-index N]\n  python -m behavior_experiments aggregate --config <cfg.yaml>\n  python -m behavior_experiments submit --config <cfg.yaml> --scheduler lsf [--dry-run]\n  ```\n- **Output layout:** `artifacts/<category>/<concept>/<model>/<run>/` (shared prep in `artifacts/preparation/`). Every run records `provenance.json`, `resolved_config.json`, and `execution.json`; never write into `artifacts/historical/`.\n- **Cluster discipline (LSF):**\n  - Always check `https://hpc.int.janelia.org/docs/ai-agent-hints` before submitting.\n  - Run a smoke test first; gate full arrays on smoke success (`bsub -w 'done(JOB_ID)'`) and gate aggregation on array completion.\n  - Set `OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLCONFIGDIR=/tmp/apf-matplotlib` (or `/scratch/$USER/...`) in CPU workers.\n  - Decouple GPU rollout generation from CPU scoring (`score_rollouts`) so GPUs never sit idle waiting on CPU JAABA feature extraction.\n";
+
+function showSection(key) {
+  document.querySelectorAll('#stageNav button').forEach(b => b.classList.toggle('active', b.dataset.section === key));
+  document.querySelectorAll('.section-block').forEach(sec => {
+    if (key === 'all') {
+      sec.classList.toggle('hidden', sec.dataset.section === 'raw');
+    } else {
+      sec.classList.toggle('hidden', sec.dataset.section !== key);
+    }
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('#stageNav button').forEach(btn => {
+  btn.addEventListener('click', () => showSection(btn.dataset.section));
+});
+
+async function copyMarkdown() {
+  try {
+    await navigator.clipboard.writeText(RAW_MD);
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = RAW_MD;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.getElementById('copyMdBtn').addEventListener('click', copyMarkdown);
+document.getElementById('copyMdBtn2').addEventListener('click', copyMarkdown);
+
+if (location.hash) {
+  const h = location.hash.replace(/^#/, '');
+  const match = document.querySelector(`#stageNav button[data-section="${h}"]`);
+  if (match) showSection(h);
+}
+</script>
+</body>
+</html>
