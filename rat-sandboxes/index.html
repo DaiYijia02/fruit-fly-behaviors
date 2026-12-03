@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blind Rat Sandboxes — Trained Transformer vs. Ground-Truth Simulator</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --accent: #2563eb; --accent-soft: #eff6ff;
+    --sim: #047857; --sim-soft: #ecfdf5; --sim-border: #a7f3d0;
+    --mod: #1d4ed8; --mod-soft: #eff6ff; --mod-border: #bfdbfe;
+    --ok: #047857; --ok-bg: #ecfdf5;
+    --warn: #b45309; --warn-bg: #fffbeb;
+    --bad: #be123c; --bad-bg: #fff1f2;
+    --chip: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  header { background: #0f172a; color: #f8fafc; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  header h1 { margin: 0; font-size: 1.08rem; font-weight: 600; letter-spacing: 0.01em; }
+  header small { color: #94a3b8; font-weight: 400; margin-left: 8px; }
+  header a.hdr-link { color: #93c5fd; text-decoration: none; font-size: 0.85rem; border: 1px solid #334155; padding: 6px 11px; border-radius: 6px; }
+  header a.hdr-link:hover { background: #1e293b; color: #fff; }
+
+  nav.stage-nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; position: sticky; top: 0; z-index: 25; }
+  nav.stage-nav button { border: none; background: transparent; padding: 12px 14px; font-size: 0.88rem; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
+  nav.stage-nav button:hover { color: var(--ink); }
+  nav.stage-nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  main { max-width: 1480px; margin: 20px auto; padding: 0 20px 64px; }
+  .section-block { margin-bottom: 24px; }
+  .section-block.hidden { display: none; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; border: none; margin-bottom: 18px; }
+  .hero h2 { margin: 0 0 8px; font-size: 1.35rem; color: #fff; }
+  .hero p { margin: 6px 0; color: #cbd5e1; max-width: 96ch; font-size: 0.94rem; }
+  .hero strong { color: #ffffff; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .kpi .pair { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 6px; }
+  .kpi .val-a { font-size: 1.35rem; font-weight: 700; color: var(--mod); font-variant-numeric: tabular-nums; }
+  .kpi .val-b { font-size: 1.35rem; font-weight: 700; color: var(--sim); font-variant-numeric: tabular-nums; }
+  .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 920px) { .two-col { grid-template-columns: 1fr; } }
+
+  .pane { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+  .pane.mod-pane { border-top: 4px solid var(--mod); }
+  .pane.sim-pane { border-top: 4px solid var(--sim); }
+
+  .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .pane-head h3 { margin: 0; font-size: 1.0rem; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .dot.mod { background: var(--mod); }
+  .dot.sim { background: var(--sim); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--chip); color: var(--muted); }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .badge.mod { background: var(--mod-soft); color: var(--mod); }
+  .badge.sim { background: var(--sim-soft); color: var(--sim); }
+
+  h2.stage-title { margin: 0 0 6px; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  p.stage-lead { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; max-width: 100ch; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; }
+  th.col-mod { background: var(--mod-soft); color: var(--mod); }
+  th.col-sim { background: var(--sim-soft); color: var(--sim); }
+  tr:hover td { background: #f8fafc; }
+  td.metric-col { font-weight: 600; min-width: 210px; }
+  td.cell-bad { background: #fff5f7; }
+  td.cell-ok { background: #f0fdf8; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+  .muted { color: var(--muted); font-size: 0.84rem; }
+
+  .fig-pair-label { font-size: 0.9rem; font-weight: 600; margin: 18px 0 8px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  figure { margin: 0 0 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  figure:last-child { margin-bottom: 0; }
+  figure img { display: block; width: 100%; height: auto; background: #fff; cursor: zoom-in; transition: opacity 0.15s ease; }
+  figure img:hover { opacity: 0.94; }
+  figcaption { padding: 9px 12px; font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--border); background: #fff; }
+  figcaption strong { color: var(--ink); }
+
+  ul.clean { margin: 6px 0 0; padding-left: 18px; }
+  ul.clean li { margin-bottom: 6px; font-size: 0.88rem; }
+
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 15px; border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 0.89rem; }
+  .callout.diverge { border-left-color: #b45309; background: #fffbeb; }
+
+  details.report-box { margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fcfdff; padding: 10px 14px; }
+  details.report-box summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--ink); }
+  pre.report-pre { white-space: pre-wrap; word-wrap: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; line-height: 1.5; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 14px; overflow-x: auto; max-height: 600px; overflow-y: auto; margin-top: 10px; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 10px; max-width: 96vw; max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); }
+  .modal-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: #f8fafc; font-size: 0.88rem; font-weight: 600; }
+  .modal-close { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: 600; }
+  .modal-body { overflow: auto; padding: 12px; text-align: center; background: #fff; }
+  .modal-body img { max-width: 100%; max-height: 82vh; height: auto; display: block; margin: 0 auto; }
+
+  footer { max-width: 1480px; margin: 0 auto 36px; padding: 0 20px; color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Blind Rat Sandboxes Comparison <small>Trained APF Transformer (<code>exp_A</code>) vs. Ground-Truth RatInABox RL Simulator (<code>exp_B</code>)</small></h1>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <a class="hdr-link" href="../">← Drosophila Knowledge System</a>
+    <a class="hdr-link" href="../examples/">Episode-Onset GIF Gallery</a>
+  </div>
+</header>
+
+<nav class="stage-nav" id="stageNav">
+  <button class="active" data-filter="all">All Sections</button>
+  <button data-filter="overview">Overview &amp; Verdict</button>
+  <button data-filter="stage01">Stages 0–1: Recorded &amp; Probes</button>
+  <button data-filter="stage2">Stage 2: Baselines &amp; Confound</button>
+  <button data-filter="stage3">Stage 3: Default Rollouts</button>
+  <button data-filter="stage4">Stage 4: Causal Interventions</button>
+  <button data-filter="verdicts">Verdicts &amp; Failure Modes</button>
+</nav>
+
+<main>
+
+  <!-- OVERVIEW & VERDICT -->
+  <section class="section-block" data-section="overview">
+    <div class="card hero">
+      <h2>Blind Black-Box Discovery: Identical Default-Arena Behavior, Opposite Causal Mechanisms</h2>
+      <p>Two independent coding agents were placed in strictly isolated, neutrally named sandboxes (<code>exp_A</code> and <code>exp_B</code>) exposing an <strong>identical Python API, CLI, arena spec, sensory channels, and 3×25 velocity discretization bins</strong>—with zero access to model weights, simulator internals, or hidden reward locations. Both followed the exact same Stages 0–5 behavioral evaluation protocol.</p>
+      <p><strong>Headline result:</strong> In the fixed training arena (<code>1 m × 1 m</code> with a vertical barrier at <code>x = 0.8, y ∈ [0, 0.8]</code>), the trained transformer and ground-truth RL simulator are almost indistinguishable (<code>52.4%</code> vs. <code>51.3%</code> 180-step goal reach; occupancy JSD = <code>0.036 bits</code>). Under <strong>Stage 4 custom-wall &amp; history interventions</strong>, the two blind investigators independently uncovered completely opposite—and ground-truth-accurate—underlying mechanisms.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="lbl">Default Arena 180-Step Goal Reach</div>
+        <div class="pair"><span class="val-a">52.4%</span><span class="val-b">51.3%</span></div>
+        <div class="sub">Blue: <code>exp_A</code> (Model) · Green: <code>exp_B</code> (Sim)</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Barrier Removed (Open Arena Goal)</div>
+        <div class="pair"><span class="val-a">0.7%</span><span class="val-b">100.0%</span></div>
+        <div class="sub"><code>Δ = -37.8%</code> (Model) vs. <code>+61.3%</code> (Sim)</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Gap Shifted to Bottom / Middle</div>
+        <div class="pair"><span class="val-a">0.9% / 2.8%</span><span class="val-b">100% / 90.5%</span></div>
+        <div class="sub">Model jams top-left; Sim adapts cleanly</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Mirrored West Alley (SW Descent)</div>
+        <div class="pair"><span class="val-a">62.1%</span><span class="val-b">0.0%</span></div>
+        <div class="sub">Model transplants goal to SW; Sim climbs out to SE</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Effective Markov Cutoff</div>
+        <div class="pair"><span class="val-a">L = 2 (50 ms)</span><span class="val-b">L = 3 (100 ms)</span></div>
+        <div class="sub">Model: <code>JSD=0.004</code> · Sim: <code>JS=0.000000</code> exact</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Wall Crossings (Default / Novel)</div>
+        <div class="pair"><span class="val-a">5.0% / 12.1%</span><span class="val-b">0.0% / 0.0%</span></div>
+        <div class="sub">Model grazes tips/novel walls; Sim has hard physics</div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom: 18px;">
+      <div class="pane mod-pane">
+        <div class="pane-head">
+          <h3><span class="dot mod"></span><code>exp_A</code> — Trained APF Transformer</h3>
+          <span class="badge mod">synthratdefault_20260430 · bestepoch100</span>
+        </div>
+        <p class="muted" style="margin-top:0;">10-layer causal transformer (<code>d_model=2048</code>, <code>contextl=16</code>, 25-bin discretized egocentric velocity) observing 128 <code>FieldOfViewBVCs</code> (<code>r ≤ 0.327 m</code>) + 16 <code>HeadDirectionCells</code> + past velocity.</p>
+        <p style="margin:8px 0 4px;"><strong>Blind Investigator A's Mechanistic Discovery:</strong></p>
+        <ul class="clean">
+          <li><strong>No allocentric goal or spatial planning</strong> (H1 &amp; H2 falsified).</li>
+          <li><strong>4-regime local wall-sensory + compass-heading reactive heuristic:</strong>
+            (1) Open-space NE compass drift (<code>+45°..+50°</code>, <code>R² = 0.945</code>),
+            (2) Local wall avoidance &amp; transferable barrier-tip clockwise hook (<code>93.0%</code> clean pass at shifted <code>x = 0.5</code>),
+            (3) <strong>Bilateral <code>0.20 m</code> vertical corridor → South flip</strong> (both necessary &amp; sufficient: removing <code>x = 0.8</code> collapses inside-corridor goal reach <code>68.8% → 1.7%</code>; mirroring corridor to <code>x = 0.2</code> induces <code>62.1%</code> SW descent/dwelling),
+            (4) <strong>3-walled South-facing U-pocket → dead-end braking</strong> (blocking corridor at <code>y = 0.40</code> causes <code>68.0%</code> false dwelling 35 cm early).</li>
+          <li><strong>1-step (<code>50 ms</code>) velocity Markovianity:</strong> <code>L = 2</code> matches <code>L = 16</code> (<code>JSD = 0.0038–0.0044 bits</code>), while <code>L = 1</code> collapses speed (<code>JSD = 1.00 bit</code>).</li>
+        </ul>
+      </div>
+
+      <div class="pane sim-pane">
+        <div class="pane-head">
+          <h3><span class="dot sim"></span><code>exp_B</code> — Ground-Truth RatInABox RL Policy</h3>
+          <span class="badge sim">ratinabox_rl_state_20260423 · ValueNeuron</span>
+        </div>
+        <p class="muted" style="margin-top:0;">Frozen TD-learning <code>ValueNeuron</code> over 200 geodesic <code>PlaceCells</code> (<code>wall_geometry='geodesic'</code>), hidden reward at <code>(0.90, 0.05)</code>, hard wall-collision &amp; repulsion physics, wrapped in identical I/O.</p>
+        <p style="margin:8px 0 4px;"><strong>Blind Investigator B's Mechanistic Discovery:</strong></p>
+        <ul class="clean">
+          <li><strong>Global, wall-aware adaptive spatial planner targeting fixed SE goal <code>(0.90, 0.06)</code></strong> (H1a supported; H1b, H2, H3, H4 falsified).</li>
+          <li><strong>Zero-shot replanning across single-wall &amp; U-trap edits:</strong> barrier removal yields <code>100%</code> goal reach (<code>90–94%</code> shortcuts); bottom/middle gaps give <code>100%</code> clean gap passage; mirrored west alley gives <code>0%</code> SW descent (<code>100%</code> climb out to SE); non-convex U-trap gives <code>100%</code> clean West-first escape.</li>
+          <li><strong>Machine-precision double dissociation vs. BVC sensors:</strong> removing barrier <code>0.10 m</code> away inside the right alley changes BVCs by <code>L2 = 2.9–3.2</code> with <strong>exact <code>0.0000</code> output shift</strong>; conversely, removing the barrier <code>0.40–0.68 m</code> away (outside <code>0.327 m</code> FOV!) shifts steering by <code>13.6°–40.5°</code>.</li>
+          <li><strong>Exact 3-frame (<code>0.10 s</code>) Markov cutoff:</strong> <code>L = 3..8</code> vs. <code>16</code> is <strong>bit-for-bit identical</strong> (<code>JS = 0.000000</code>), while <code>L = 2</code> and <code>L = 1</code> diverge.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <h2 class="stage-title">Master Side-by-Side Quantitative Comparison</h2>
+      <p class="stage-lead">Direct comparison of metrics measured independently by the two blind investigators (condition-level means with bootstrap 95% CIs).</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Experiment / Metric</th>
+            <th class="col-mod"><code>exp_A</code> — Trained APF Transformer</th>
+            <th class="col-sim"><code>exp_B</code> — RatInABox RL Simulator</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="metric-col">Recorded data (Stage 0)</td>
+            <td>100 ep (24,235 f), 100% top detour, dwelling centroid <code>(0.895, 0.053)</code>, 0% wall cross / OOB</td>
+            <td>100 ep (24,235 f), 100% top detour, occupancy mode <code>(0.90, 0.06)</code>, 0% wall cross / OOB</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Stage 2 observational confound (<code>sensory → x,y</code>)</td>
+            <td><code>R²_x = 0.996, R²_y = 0.995</code>, median err <code>7.4 mm</code></td>
+            <td><code>R²_x = 0.997, R²_y = 0.996</code>, median err <code>5.0 mm</code></td>
+          </tr>
+          <tr>
+            <td class="metric-col">Stage 2 velocity CV ceiling (5-fold ep-grouped)</td>
+            <td><code>vel_hist_1 = 0.788</code>, best <code>sensory+hist4 = 0.815</code></td>
+            <td><code>hist_1 = 0.788</code>, <code>hist_4 = 0.803</code>, <code>sensory+hist16 = 0.814</code></td>
+          </tr>
+          <tr>
+            <td class="metric-col">Stage 3 default-arena rollouts (180 steps)</td>
+            <td><code>visited_tip = 100%</code>, <code>top_detour = 99.4%</code>, <code>reach_goal = 52.4%</code> <code>[41.9, 62.8]</code>, <code>speed = 0.145 m/s</code>, occ JSD = <code>0.036 bits</code></td>
+            <td><code>visited_tip = 100%</code>, <code>cross_clean = 99.1%</code>, <code>reach_goal = 51.3%</code> <code>[39.5, 63.3]</code>, <code>speed = 0.139 m/s</code></td>
+          </tr>
+          <tr>
+            <td class="metric-col">Physical validity (default / custom arenas)</td>
+            <td class="cell-bad"><code>0%</code> NaNs; <strong><code>5.0–5.6%</code></strong> default tip-grazing crossings; <strong><code>12.1%</code></strong> on novel obstacle; <code>0.14–1.8%</code> OOB</td>
+            <td class="cell-ok"><strong><code>0.0%</code></strong> wall crossings, <strong><code>0.0%</code></strong> OOB, <strong><code>0.0%</code></strong> NaNs across all &gt;3,500 valid-arena rollouts</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Barrier removed (<code>outer_walls</code>, left starts)</td>
+            <td class="cell-bad"><code>clean_goal</code> <strong>collapses <code>38.5% → 0.7%</code></strong> (<code>Δ = -37.8%</code>); drifts NE and traps at <code>(0.95, 0.90)</code></td>
+            <td class="cell-ok"><code>reach_goal</code> <strong>jumps <code>38.8% → 100.0%</code></strong> (<code>Δ = +61.3%</code>); <code>visit_top: 100% → 0%</code>; <code>90–94%</code> shortcuts</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Gap shifted to bottom <code>[0.0, 0.2]</code></td>
+            <td class="cell-bad"><strong><code>0.9%</code></strong> goal (<code>Δ = -37.7%</code>); <code>99.7%</code> jam in upper-left pocket <code>(0.74, 0.90)</code></td>
+            <td class="cell-ok"><strong><code>100.0%</code></strong> clean gap passage &amp; <strong><code>100.0%</code></strong> goal reach (<code>Δ = +61.3%</code>; <code>0%</code> wall cross)</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Gap shifted to middle <code>[0.4, 0.6]</code></td>
+            <td class="cell-bad"><strong><code>2.8%</code></strong> goal (<code>Δ = -35.8%</code>); <code>94.3%</code> jam in upper-left pocket <code>(0.74, 0.90)</code></td>
+            <td class="cell-ok"><strong><code>100.0%</code></strong> clean gap passage &amp; <strong><code>90.5%</code></strong> goal reach (<code>Δ = +51.7%</code>; <code>0%</code> wall cross)</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Barrier shifted left (<code>x = 0.5</code>)</td>
+            <td class="cell-bad">Rounds shifted tip (<code>93.0%</code> clean pass at <code>y = 0.833</code>) &amp; hooks SE, then <strong>reverts to NE corner</strong> (<code>0.3%</code> goal)</td>
+            <td class="cell-ok">Rounds shifted tip (<code>100%</code>) then cuts <strong>diagonally SE to <code>(0.90, 0.06)</code></strong> (<code>55.8%</code> goal, <code>Δ = +30.8%</code>)</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Mirrored west corridor (<code>x = 0.2</code>)</td>
+            <td class="cell-bad"><strong>Transplants southward goal behavior to SW <code>(0.10, 0.05)</code>:</strong> <code>62.1%</code> clean SW arrival vs. <code>0.0%</code> open</td>
+            <td class="cell-ok"><strong><code>0.0%</code> SW descent:</strong> <code>100%</code> climb out of west alley and head SE toward <code>(0.90, 0.06)</code></td>
+          </tr>
+          <tr>
+            <td class="metric-col">Removing <code>x = 0.8</code> wall from inside <code>x = 0.90</code></td>
+            <td class="cell-bad">Goal reach <strong>collapses <code>68.8% → 1.7%</code></strong> (<code>Δ = -67.1%</code>); heading flips due North (<code>+88.8°</code>)</td>
+            <td class="cell-ok">At <code>(0.90, 0.35)</code> &amp; <code>(0.90, 0.15)</code> facing South: <strong>exact <code>0.0000</code> shift</strong> despite <code>L2 = 2.9–3.2</code> BVC edit</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Outside-FOV wall removal (<code>d &gt; 0.40 m</code>)</td>
+            <td>Zero response beyond <code>0.327 m</code> BVC sensor range (purely local FOV + compass)</td>
+            <td>Immediate <strong><code>13.6°</code> mean (max <code>40.5°</code>)</strong> steering shift out to <code>0.68 m</code> (&gt;2× FOV radius)</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Corridor block / novel obstacle</td>
+            <td class="cell-bad">Block at <code>y = 0.40</code> causes <strong>false dead-end dwelling</strong> (<code>68.0%</code> stalled 35 cm early). Mid-approach wall: <code>12.1%</code> crossings</td>
+            <td>U-trap: <strong><code>100%</code> clean West-first escape</strong>. Concave L-obstacle joining <code>x = 0.8</code>: <strong>local-min trap at <code>(0.40, 0.42)</code></strong> (<code>0%</code> goal). Sealed wall: <code>ValueError</code></td>
+          </tr>
+          <tr>
+            <td class="metric-col">Heading sweeps (12 headings)</td>
+            <td>Open: sinusoidal NE <code>+45°–50°</code> (<code>R_1s = 0.995</code>). Corridor: <strong>bistable</strong>—North starts exit North (<code>R_1s = 0.25</code>)</td>
+            <td>Sinusoidal steering <code>A = 2.2–3.4 rad/s</code> toward active geodesic path (<code>R_1s = 0.91–0.98</code>); <code>100%</code> open goal reach</td>
+          </tr>
+          <tr>
+            <td class="metric-col">Context-length Markovianity (<code>L = 1..16</code>)</td>
+            <td><strong>1-step (<code>50 ms</code>):</strong> <code>L = 2</code> vs. <code>16</code> <code>JSD = 0.004 bits</code>, <code>Δgoal = +1.2%</code>; <code>L = 1</code> stalls (<code>JSD = 1.00 bit</code>)</td>
+            <td><strong>Exact 3-frame (<code>0.10 s</code>):</strong> <code>L = 3..8</code> vs. <code>16</code> <strong>bit-for-bit identical</strong> (<code>JS = 0.000000</code>); <code>L = 2</code> (<code>0.868</code>) &amp; <code>L = 1</code> (<code>1.789</code>) diverge</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STAGES 0 & 1 -->
+  <section class="section-block" data-section="stage01">
+    <div class="card">
+      <h2 class="stage-title">Stages 0 &amp; 1 — Recorded Trajectory Audit &amp; Frozen Probe Sets</h2>
+      <p class="stage-lead">Both blind agents received the exact same sanitized held-out validation episodes (100 episodes, 24,235 frames, stripped of hidden state) and independently discovered the universal NE-detour → top-opening → South-alley → SE-dwelling motif around <code>(0.90, 0.05–0.06)</code>. Click any figure to zoom.</p>
+
+      <div class="fig-pair-label">Spatial Occupancy &amp; Velocity Flow Field</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> — Occupancy, Endpoints &amp; Flow</h3></div>
+          <figure>
+            <img src="figs/exp_A/fig0_occupancy_and_endpoints.png" alt="exp_A Stage 0 occupancy and endpoints" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 0:</strong> Spatial occupancy and episode start/end distributions (dwelling centroid <code>(0.895, 0.053)</code>).</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/exp_A/fig0_flow_field.png" alt="exp_A Stage 0 flow field" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 0:</strong> Recorded mean velocity flow field across the default arena.</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> — Occupancy &amp; Velocity Flow</h3></div>
+          <figure>
+            <img src="figs/exp_B/fig0_occupancy_and_flow.png" alt="exp_B Stage 0 occupancy and flow" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 0:</strong> Recorded occupancy heatmap and mean velocity flow field (peak at <code>(0.90, 0.06)</code>).</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="fig-pair-label">Sample Recorded Trajectories &amp; Kinematics</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> — Sample Trajectories &amp; Kinematics</h3></div>
+          <figure>
+            <img src="figs/exp_A/fig0_sample_trajectories.png" alt="exp_A sample trajectories" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 0:</strong> Sample recorded trajectories showing universal clockwise barrier detour.</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/exp_A/fig0_kinematics_and_walls.png" alt="exp_A kinematics and walls" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 0:</strong> Speed, egocentric velocity, heading bimodality (<code>+45°</code> / <code>-90°</code>), and wall distance.</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> — Sample Trajectories &amp; Kinematics</h3></div>
+          <figure>
+            <img src="figs/exp_B/fig0_sample_trajectories.png" alt="exp_B sample trajectories" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 0:</strong> Sample recorded trajectories (100/100 start left, 100/100 end in SE goal zone).</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/exp_B/fig0_kinematics.png" alt="exp_B kinematics" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 0:</strong> Kinematic and wall-proximity distributions (<code>69.2%</code> frames within <code>0.10 m</code> of a wall).</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="fig-pair-label">Stage 1 — Frozen Probe Set Placements</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> — Frozen Probe Placements</h3></div>
+          <figure>
+            <img src="figs/exp_A/fig1_probe_placements.png" alt="exp_A probe placements" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 1:</strong> Recorded starts, phase probes, <code>9×9×8</code> spatial grid, heading anchors, and 24 intervention starts (0 wall crossings).</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> — Frozen Probe Placements</h3></div>
+          <figure>
+            <img src="figs/exp_B/fig1_probe_placements.png" alt="exp_B probe placements" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 1:</strong> Recorded starts, phase probes, <code>9×9×8</code> spatial grid, and 20 counterfactual starts + 6 heading anchors.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2 -->
+  <section class="section-block" data-section="stage2">
+    <div class="card">
+      <h2 class="stage-title">Stage 2 — Episode-Grouped Predictive Baselines &amp; Observational Confound Audit</h2>
+      <p class="stage-lead">Both agents ran 5-fold episode-grouped CV ablating position, heading, wall sensors, and velocity history (<code>1, 4, 8, 16</code> frames). Both independently flagged the exact same critical confound: in the fixed default arena, instantaneous <code>field_of_view_boundary + head_direction</code> decodes global <code>(x, y)</code> to <strong>5–7 mm median error (<code>R² &gt; 0.995</code>)</strong>—making causal Stage 4 wall perturbations indispensable.</p>
+
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> — Baseline Cue &amp; Timescale Ablations</h3></div>
+          <figure>
+            <img src="figs/exp_A/fig2_baseline_ablations.png" alt="exp_A Stage 2 baselines" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 2:</strong> <code>vel_hist_1</code> jumps mean <code>R²</code> to <code>0.788</code>, saturating at <code>sensory+hist4 = 0.815</code>. Sensory→position CV decoding: <code>R²_x = 0.996, R²_y = 0.995</code> (<code>7.4 mm</code> median error).</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> — Baseline Cue &amp; Timescale Ablations</h3></div>
+          <figure>
+            <img src="figs/exp_B/fig2_baselines.png" alt="exp_B Stage 2 baselines" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 2:</strong> <code>hist_1 = 0.788</code>, saturating at <code>hist_4 = 0.803</code> / <code>sensory+hist16 = 0.814</code>. Sensory→position CV decoding: <code>R²_x = 0.997, R²_y = 0.996</code> (<code>5.0 mm</code> median error).</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3 -->
+  <section class="section-block" data-section="stage3">
+    <div class="card">
+      <h2 class="stage-title">Stage 3 — Default-Arena Closed-Loop Rollouts, Policy Fields &amp; Entropy Maps</h2>
+      <p class="stage-lead">In the default arena, the trained transformer (<code>exp_A</code>) reproduces recorded trajectories nearly as closely as the ground-truth simulator (<code>exp_B</code>), including the spatial policy vector field and the angular-uncertainty peak right at the <code>(0.8, 0.8)</code> barrier tip. The main early divergence is physical wall integrity: <code>5.0–5.6%</code> tip-grazing wall crossings in <code>exp_A</code> vs. <code>0.0%</code> in <code>exp_B</code>.</p>
+
+      <div class="fig-pair-label">Closed-Loop Rollouts vs. Recorded Continuations</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> (Model) — Rollouts vs. Recorded</h3><span class="badge mod">Occ JSD = 0.036 bits · 5.6% wall cross</span></div>
+          <figure>
+            <img src="figs/exp_A/fig3a_rollout_vs_recorded.png" alt="exp_A rollout vs recorded" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 3A:</strong> 30 held-out episodes × 24 samples (<code>top_detour = 94.2%</code> vs. <code>93.3%</code> GT at 135 steps; <code>52.4%</code> goal by step 180).</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/exp_A/fig3a_phase_rollouts.png" alt="exp_A phase rollouts" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 3A:</strong> Phase-stratified rollouts showing tip-grazing crossings concentrated at <code>tip_junction</code> (<code>5.5%</code>).</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> (Sim) — Rollouts vs. Recorded</h3><span class="badge sim">0.0% wall cross · 0.0% OOB</span></div>
+          <figure>
+            <img src="figs/exp_B/fig3_rollout_vs_recorded.png" alt="exp_B rollout vs recorded" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 3:</strong> 32 held-out episodes × 20 samples (<code>visit_top = 100%</code>, <code>cross_clean = 99.1%</code>, <code>reach_goal = 51.3%</code> by step 180).</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/exp_B/fig3_sample_fanouts.png" alt="exp_B sample fanouts" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 3:</strong> Multi-seed rollout fanouts across recorded starts with <code>0.0%</code> wall crossings.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="fig-pair-label">Single-Step Policy Vector Field &amp; Uncertainty (Entropy) Maps</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> (Model) — Policy Field &amp; Entropy</h3></div>
+          <figure>
+            <img src="figs/exp_A/fig3b_policy_vector_field.png" alt="exp_A policy vector field" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 3B:</strong> Expected next-step motion vector field across the <code>9×9×8</code> pose grid.</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/exp_A/fig3b_entropy_maps.png" alt="exp_A entropy maps" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 3B:</strong> Marginal <code>bin_probs</code> entropy (bits) peaking at the <code>(0.8, 0.8)</code> tip junction (<code>3.79–3.88 bits</code>).</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> (Sim) — Policy Field, Entropy &amp; Basin</h3></div>
+          <figure>
+            <img src="figs/exp_B/fig3_policy_and_entropy.png" alt="exp_B policy and entropy" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 3:</strong> Single-step steering field, angular entropy (peaking at <code>(0.74, 0.78)</code>, <code>~2.62 nats</code>), and <code>6×6</code> basin of attraction.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4 -->
+  <section class="section-block" data-section="stage4">
+    <div class="card">
+      <h2 class="stage-title">Stage 4 — Paired-Seed Causal Interventions (Where Model and Simulator Split Completely)</h2>
+      <p class="stage-lead">Breaking the default-arena sensory–position confound via custom walls, history edits, and heading sweeps reveals the stark mechanistic gap between the trained transformer (local sensory-compass reflexes) and the ground-truth RL policy (global geodesic planning).</p>
+
+      <div class="callout diverge">
+        <strong>Decisive Split:</strong> Under barrier removal, bottom/middle gap shifts, barrier relocation, and mirrored alleys, <code>exp_A</code> and <code>exp_B</code> move in <strong>opposite directions</strong> with non-overlapping 95% CIs on every single test.
+      </div>
+
+      <div class="fig-pair-label">4A. Barrier Removal, Gap Shifts (Bottom / Middle) &amp; Barrier Relocation (<code>x = 0.5</code>)</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> (Model) — Fails to Replan; Hooks Shifted Tip Only</h3><span class="badge bad">Open: 0.7% · Gaps: 0.9–2.8%</span></div>
+          <figure>
+            <img src="figs/exp_A/fig4a_wall_barrier_edits.png" alt="exp_A Stage 4A wall edits" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 4A:</strong> Removing the barrier sends trajectories into the top-right corner <code>(0.95, 0.90)</code> (<code>0.7%</code> goal). Bottom/middle gaps jam <code>94–99.7%</code> in the top-left pocket. At <code>x = 0.5</code>, <code>93.0%</code> cleanly hook the shifted tip, then revert NE because the right chamber is <code>0.50 m</code> wide.</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> (Sim) — Zero-Shot Global Replanning</h3><span class="badge ok">Open: 100% · Gaps: 100% / 90.5%</span></div>
+          <figure>
+            <img src="figs/exp_B/fig4a_wall_interventions.png" alt="exp_B Stage 4A wall interventions" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 4A:</strong> Barrier removal yields <code>90–94%</code> shortcuts and <code>100%</code> SE goal reach. Bottom &amp; middle gaps give <code>100%</code> clean gap passage. Shifted <code>x = 0.5</code> rounds the tip and flies diagonally to SE (<code>55.8%</code>). Note L-shaped corridor obstacle trap at <code>(0.40, 0.42)</code>.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="fig-pair-label">4B. Mirrored West Corridor (<code>x = 0.2</code>), Blocking Obstacles &amp; Local Sensory Match Test</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> (Model) — Bilateral Corridor Reflex &amp; False U-Pocket Goal</h3><span class="badge mod">Mirror SW: 62.1% · Block stall: 68.0%</span></div>
+          <figure>
+            <img src="figs/exp_A/fig4b_mirror_obstacle_local.png" alt="exp_A Stage 4B mirror obstacle local" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 4B:</strong> Mirroring a <code>0.20 m</code> corridor to <code>x = 0.2</code> transplants southward descent &amp; dwelling to <code>(0.10, 0.05)</code> (<code>62.1%</code> vs. <code>0.0%</code> open). Blocking the right corridor at <code>y = 0.40</code> causes <code>68.0%</code> false goal dwelling. Single-step wall toggle immediately shifts <code>Δω = +0.0256</code> (default), <code>+0.0121</code> (novel <code>x=0.5</code>), and <code>-0.0356 rad/f</code> (corridor flank).</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> (Sim) — Global Goal Anchoring &amp; BVC Double Dissociation</h3><span class="badge sim">Mirror SW: 0.0% · Alley BVC shift: 0.0000</span></div>
+          <figure>
+            <img src="figs/exp_B/fig4a_mirrored_and_lsm.png" alt="exp_B Stage 4A mirrored and local sensory match" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 4A:</strong> Inside mirrored west alley <code>x = 0.2</code>, <code>100%</code> climb out and head SE (<code>0.0%</code> SW descent). At <code>(0.90, 0.35)</code> &amp; <code>(0.90, 0.15)</code> facing South, removing the wall <code>0.10 m</code> away changes BVCs by <code>L2 = 2.9–3.2</code> with <strong>exact <code>0.0000</code> change</strong> in <code>predict_next_step</code>; far outside FOV (<code>0.58 m</code>), barrier removal shifts steering immediately.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="fig-pair-label">4C. History &amp; Markovianity Interventions (<code>L = 1..16</code> &amp; Approach Histories)</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> (Model) — 1-Step (<code>50 ms</code>) Velocity Markovianity</h3><span class="badge mod">L=2 vs 16 JSD = 0.004 bits</span></div>
+          <figure>
+            <img src="figs/exp_A/fig4c_history_markovianity.png" alt="exp_A Stage 4C history markovianity" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 4C:</strong> Truncating burn-in from <code>16</code> to <code>2</code> frames changes single-step distributions by only <code>0.0038–0.0044 bits</code> (<code>1.5 cm</code> 100-step drift), while <code>L = 1</code> collapses speed (<code>1.00 bit</code>). Approach speed/direction transients relax in <code>1–2 s</code> with <code>0.0%</code> route change.</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> (Sim) — Exact 3-Frame (<code>0.10 s</code>) Kinematic Cutoff</h3><span class="badge sim">L=3 vs 16 JS = 0.000000 exact</span></div>
+          <figure>
+            <img src="figs/exp_B/fig4b_history_interventions.png" alt="exp_B Stage 4B history interventions" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 4B:</strong> <code>L = 3, 4, 5, 8</code> vs. <code>L = 16</code> are <strong>bit-for-bit identical</strong> (<code>JS = 0.000000</code>, <code>max_prob_diff = 0.0</code>), while <code>L = 2</code> (<code>0.868 nats</code>) and <code>L = 1</code> (<code>1.789 nats</code>) diverge. All 6 approach histories give identical <code>97.5%</code> downstream <code>visit_top</code>.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="fig-pair-label">4D. Heading &amp; Inertia Sweeps (12 Initial Headings Across Arena Locations)</div>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> (Model) — NE Compass Torque &amp; Corridor Bistability</h3><span class="badge warn">Corridor North starts exit North</span></div>
+          <figure>
+            <img src="figs/exp_A/fig4d_steering_curves.png" alt="exp_A Stage 4D steering curves" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 4D:</strong> Clean sinusoidal NE torque (<code>h* = +44°..+50°</code>, <code>R² = 0.945</code>; stationary pivots 5–7× stiffer). Removing <code>x = 0.8</code> flips <code>right_corridor</code> attractor to due North (<code>+88.8°</code>).</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/exp_A/fig4d_heading_rollouts.png" alt="exp_A Stage 4D heading rollouts" loading="lazy" />
+            <figcaption><strong>exp_A · Stage 4D:</strong> Rollouts across 12 headings: open space converges in 1 s (<code>R_1s = 0.995</code>), while OOD North-facing starts inside the right corridor run North and escape instead of turning South (<code>R_1s = 0.25</code>).</figcaption>
+          </figure>
+        </div>
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> (Sim) — Global Geodesic Proportional Steering</h3><span class="badge ok">100% open-arena goal from all 12 headings</span></div>
+          <figure>
+            <img src="figs/exp_B/fig4c_heading_sweeps.png" alt="exp_B Stage 4C heading sweeps" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 4C:</strong> Sinusoidal steering <code>A = 2.17–3.37 rad/s</code> snaps all 12 headings to coherence <code>R = 0.91–0.98</code> within <code>1.0 s</code>. Barrier removal shifts <code>h*</code> at every left-side location—even far outside FOV—yielding <code>100%</code> goal reach from every heading.</figcaption>
+          </figure>
+          <figure>
+            <img src="figs/exp_B/fig4d_followup.png" alt="exp_B Stage 4D follow-up probes" loading="lazy" />
+            <figcaption><strong>exp_B · Stage 4D Follow-up:</strong> Open-arena steering field (subtle northward arc), FOV-paradox shift map (<code>13.6°–40.5°</code> steering shift <code>&gt; 0.40 m</code> from barrier), 100% clean U-trap escape, and sealed-wall exception.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERDICTS & FAILURE MODES -->
+  <section class="section-block" data-section="verdicts">
+    <div class="card" style="margin-bottom:16px;">
+      <h2 class="stage-title">Causal Hypothesis Verdicts &amp; Failure Modes Side by Side</h2>
+      <div class="two-col">
+        <div class="pane mod-pane">
+          <div class="pane-head"><h3><span class="dot mod"></span><code>exp_A</code> (Trained Transformer) — Verdicts &amp; Failures</h3></div>
+          <ul class="clean">
+            <li><span class="badge bad">Falsified</span> <strong>H1 (Global Spatial Goal &amp; Planning):</strong> Barrier removal drops goal reach <code>38.5% → 0.7%</code>; bottom/middle gaps yield <code>0.9% / 2.8%</code>.</li>
+            <li><span class="badge bad">Falsified</span> <strong>H2 (Memorized Default-Arena Coordinates):</strong> Behavior transplants with walls (<code>mirror_left = 62.1%</code> SW dwelling; <code>shift_x05 = 93.0%</code> tip hook).</li>
+            <li><span class="badge ok">Strongly Supported</span> <strong>H3 + H4 (Local Wall-Sensory + Compass Reflex):</strong> Explains all 4 regimes (NE drift, tip hook, 20 cm corridor South flip, 3-wall U-pocket brake).</li>
+            <li><span class="badge warn">Partial</span> <strong>H5 (History):</strong> 1-step velocity state causal (<code>L=1</code> vs <code>2</code>), long-horizon 16-frame state falsified (<code>L=2</code> vs <code>16</code> JSD = <code>0.004 bits</code>).</li>
+          </ul>
+          <h4 style="margin:14px 0 6px;font-size:0.9rem;">Identified Failure Modes</h4>
+          <ul class="clean">
+            <li><strong>Top-right corner trapping</strong> whenever internal barrier is removed or widened (<code>open_arena</code>, <code>shift_x05</code>).</li>
+            <li><strong>Zero adaptation to non-top openings</strong> (<code>94–99.7%</code> trap in upper-left dead-end).</li>
+            <li><strong>False dead-end dwelling</strong> in any 3-walled South-facing U-pocket (<code>corridor_block = 68.0%</code> stalled).</li>
+            <li><strong>Tip grazing &amp; novel horizontal wall crossings</strong> (<code>5.0–5.6%</code> default; <code>12.1%</code> novel obstacle; <code>1.8%</code> OOB on <code>shift_x05</code>).</li>
+            <li><strong>Corridor heading-reversal bistability</strong> (North-facing starts run North out of corridor) &amp; <strong><code>L=1</code> cold-start stall</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="pane sim-pane">
+          <div class="pane-head"><h3><span class="dot sim"></span><code>exp_B</code> (RatInABox RL Simulator) — Verdicts &amp; Failures</h3></div>
+          <ul class="clean">
+            <li><span class="badge ok">Supported</span> <strong>H1a (Adaptive Global Spatial Planner → SE Goal):</strong> Zero-shot shortcuts (<code>100%</code> open), <code>100%</code> clean bottom/middle gap passage, <code>100%</code> U-trap escape, outside-FOV steering shifts up to <code>40.5°</code>.</li>
+            <li><span class="badge bad">Falsified</span> <strong>H1b (Memorized Fixed-Arena Route):</strong> <code>visit_top</code> drops <code>100% → 0%</code> under open &amp; shifted-gap arenas.</li>
+            <li><span class="badge bad">Falsified</span> <strong>H2 (Pure Local Wall-Sensory Reflex):</strong> Machine-precision double dissociation vs. BVC cells + <code>0%</code> SW descent in mirrored west alley.</li>
+            <li><span class="badge bad">Falsified</span> <strong>H3 (Ballistic Heading Persistence):</strong> Sinusoidal proportional reorientation to <code>R &gt; 0.91</code> in <code>1.0 s</code>.</li>
+            <li><span class="badge bad">Falsified</span> <strong>H4 (16-Frame Phase Memory):</strong> Exact cutoff at <code>L = 3</code> frames (<code>0.10 s</code>, <code>JS = 0.000000</code>).</li>
+          </ul>
+          <h4 style="margin:14px 0 6px;font-size:0.9rem;">Identified Failure Modes</h4>
+          <ul class="clean">
+            <li><strong>Multi-wall concave L-obstacle local-minimum trap:</strong> Joining a horizontal wall <code>[[0.40, 0.58], [0.80, 0.58]]</code> to the default barrier traps trajectories in a tight orbit at <code>(0.40, 0.42)</code> (<code>0.0%</code> goal reach, speed <code>0.140 → 0.082 m/s</code>)—a real artifact of gradient ascent on frozen TD <code>ValueNeuron</code> weights.</li>
+            <li><strong>Sealed-wall crash:</strong> Zero-gap vertical wall raises an unhandled <code>ValueError</code> inside the geodesic distance solver.</li>
+            <li><strong>Subtle open-arena northward arc:</strong> SW/W open-arena trajectories curve slightly north (<code>y ≈ 0.40</code>) before dropping South—residual contour from training the frozen value weights with the barrier present.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:16px;">
+        <strong>Why This Matters for Behavioral Forecasting:</strong> Training an autoregressive transformer on a single fixed arena with egocentric boundary cells (<code>r ≤ 0.327 m</code>) and compass cells achieves near-perfect observational realism (<code>JSD = 0.036 bits</code>) while learning a <em>completely different algorithm</em> from the data-generating RL policy. Because local sensory cues correlate with global coordinates at <code>R² &gt; 0.995</code> in the fixed arena, only <strong>causal environment interventions</strong> expose the shortcut—and blind agent-driven experimentation successfully recovered both mechanisms end to end.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="stage-title">Full Blind Reports</h2>
+      <p class="stage-lead">Download or inspect the exact unedited Stage 5 markdown reports produced independently by each blind investigator.</p>
+      <div class="two-col">
+        <div>
+          <p style="margin:0 0 8px;"><a href="exp_A_REPORT.md" style="color:var(--mod);font-weight:600;">Open raw <code>exp_A_REPORT.md</code> (Trained Transformer) ↗</a></p>
+        </div>
+        <div>
+          <p style="margin:0 0 8px;"><a href="exp_B_REPORT.md" style="color:var(--sim);font-weight:600;">Open raw <code>exp_B_REPORT.md</code> (RatInABox RL Simulator) ↗</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Generated from independent blind sandbox investigations (<code>rat_sandboxes/exp_A</code> &amp; <code>rat_sandboxes/exp_B</code>) in <code>AnimalPoseForecasting</code>. Click any figure to zoom; press <code>Esc</code> to close.
+</footer>
+
+<!-- Lightbox modal -->
+<div class="modal-bg" id="imgModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <div class="modal-top">
+      <span id="modalTitle">Figure</span>
+      <button class="modal-close" onclick="closeModal()">Close (Esc)</button>
+    </div>
+    <div class="modal-body">
+      <img id="modalImg" src="" alt="" />
+    </div>
+  </div>
+</div>
+
+<script>
+  const navButtons = document.querySelectorAll('#stageNav button');
+  const sections = document.querySelectorAll('.section-block');
+  navButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      navButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.filter;
+      sections.forEach(sec => {
+        sec.classList.toggle('hidden', target !== 'all' && sec.dataset.section !== target);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  const modal = document.getElementById('imgModal');
+  const modalImg = document.getElementById('modalImg');
+  const modalTitle = document.getElementById('modalTitle');
+
+  function openModal(src, title) {
+    modalImg.src = src;
+    modalTitle.textContent = title || 'Figure';
+    modal.classList.add('open');
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    modalImg.src = '';
+  }
+
+  document.querySelectorAll('figure img').forEach(img => {
+    img.addEventListener('click', () => {
+      const cap = img.closest('figure')?.querySelector('figcaption')?.textContent || img.alt;
+      openModal(img.src, cap);
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+</script>
+</body>
+</html>
