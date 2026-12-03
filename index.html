@@ -6,71 +6,89 @@
 <title>Drosophila Chasing Behavior Knowledge System</title>
 <style>
   :root {
-    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --bg: #f6f8fb; --card: #ffffff; --ink: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --border-strong: #cbd5e1;
     --accent: #2563eb; --accent-soft: #eff6ff;
     --ok: #047857; --ok-bg: #ecfdf5;
     --warn: #b45309; --warn-bg: #fffbeb;
     --bad: #be123c; --bad-bg: #fff1f2;
     --chip: #f1f5f9;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.03);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
-  header { background: #0f172a; color: #f8fafc; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-  header h1 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; }
-  header small { color: #94a3b8; font-weight: 400; margin-left: 8px; }
-  header a.hdr-link { color: #93c5fd; text-decoration: none; font-size: 0.86rem; border: 1px solid #334155; padding: 6px 11px; border-radius: 6px; }
-  header a.hdr-link:hover { background: #1e293b; color: #fff; }
-  nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; position: sticky; top: 0; z-index: 20; }
-  nav button { border: none; background: transparent; padding: 12px 14px; font-size: 0.9rem; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.52; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 15px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #334155; }
+  header h1 { margin: 0; font-size: 1.08rem; font-weight: 650; letter-spacing: -0.005em; }
+  header small { color: #94a3b8; font-weight: 400; margin-left: 8px; display: inline-block; }
+  header a.hdr-link { color: #bfdbfe; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #334155; background: rgba(255,255,255,.04); padding: 7px 12px; border-radius: 7px; white-space: nowrap; transition: background .15s, color .15s; }
+  header a.hdr-link:hover { background: #1e293b; color: #fff; border-color: #60a5fa; }
+  nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; position: sticky; top: 0; z-index: 30; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+  nav button { border: none; background: transparent; padding: 12px 14px; font-size: 0.88rem; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; transition: color .15s, border-color .15s; }
   nav button:hover { color: var(--ink); }
-  nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
-  main { max-width: 1360px; margin: 20px auto; padding: 0 20px 48px; }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  main { max-width: 1400px; margin: 22px auto; padding: 0 20px 56px; }
   .tab { display: none; }
   .tab.active { display: block; }
-  .grid { display: grid; gap: 14px; }
-  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 18px; }
-  .two-col { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-  .kpi { padding: 14px 16px; }
-  .kpi .val { font-size: 1.7rem; font-weight: 700; color: var(--ink); }
-  .kpi .lbl { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .grid { display: grid; gap: 16px; }
+  .grid > * { min-width: 0; }
+  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 18px; gap: 12px; }
+  .two-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; min-width: 0; box-shadow: var(--shadow); overflow-wrap: break-word; }
+  .card.table-card { padding: 0; overflow: hidden; }
+  .kpi { padding: 15px 16px; border-top: 3px solid var(--accent); }
+  .kpi .val { font-size: 1.65rem; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi .lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 3px; line-height: 1.35; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-  input[type=text], select { font: inherit; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
-  input[type=text] { min-width: 220px; }
-  button.btn { font: inherit; font-size: 0.86rem; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--ink); cursor: pointer; font-weight: 500; }
+  input[type=text], select { font: inherit; font-size: 0.88rem; padding: 7px 11px; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--ink); max-width: 100%; }
+  input[type=text]:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--accent); }
+  input[type=text] { min-width: 200px; }
+  header input[type=text] { background: rgba(255,255,255,.96); border-color: #334155; min-width: 230px; }
+  button.btn { font: inherit; font-size: 0.85rem; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); cursor: pointer; font-weight: 500; white-space: nowrap; }
   button.btn:hover { background: var(--chip); }
   button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   button.btn.primary:hover { background: #1d4ed8; }
   button.btn.ok { background: var(--ok-bg); color: var(--ok); border-color: #a7f3d0; }
   button.btn.bad { background: var(--bad-bg); color: var(--bad); border-color: #fecdd3; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #f8fafc; position: sticky; top: 44px; }
-  tr:hover td { background: #f8fafc; }
-  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--chip); color: var(--muted); margin: 1px 2px; }
+  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-wrap.framed { border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.855rem; background: var(--card); }
+  table.fixed-tbl { table-layout: fixed; min-width: 820px; }
+  table.compact-tbl { table-layout: fixed; min-width: 420px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: break-word; word-wrap: break-word; }
+  th { position: static; font-size: 0.74rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.045em; color: var(--muted); background: #f1f5f9; border-bottom: 2px solid var(--border-strong); line-height: 1.35; }
+  tbody tr:nth-child(even) td { background: #fafcff; }
+  tbody tr:hover td { background: #eff6ff; }
+  tbody tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--chip); color: var(--muted); line-height: 1.35; max-width: 100%; overflow-wrap: anywhere; }
   .badge.ok { background: var(--ok-bg); color: var(--ok); }
   .badge.warn { background: var(--warn-bg); color: var(--warn); }
   .badge.bad { background: var(--bad-bg); color: var(--bad); }
   .badge.blue { background: var(--accent-soft); color: var(--accent); }
-  .quote { background: #f8fafc; border-left: 3px solid var(--accent); padding: 8px 12px; margin: 6px 0; font-size: 0.85rem; border-radius: 0 6px 6px 0; }
-  .quote .meta { font-size: 0.76rem; color: var(--muted); margin-top: 4px; display: flex; gap: 10px; align-items: center; }
-  .bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 0.85rem; }
-  .bar-row .name { width: 195px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bar-row .track { flex: 1; height: 10px; background: var(--chip); border-radius: 999px; overflow: hidden; }
+  .quote { background: #f8fafc; border-left: 3px solid var(--accent); padding: 9px 13px; margin: 7px 0; font-size: 0.85rem; border-radius: 0 7px 7px 0; overflow-wrap: anywhere; }
+  .quote .meta { font-size: 0.76rem; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 0.84rem; }
+  .bar-row .name { flex: 0 1 190px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-row .track { flex: 1; min-width: 60px; height: 10px; background: var(--chip); border-radius: 999px; overflow: hidden; }
   .bar-row .fill { height: 100%; background: var(--accent); border-radius: 999px; }
-  .bar-row .cnt { width: 34px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .link-btn { background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; text-align: left; }
-  .muted { color: var(--muted); font-size: 0.86rem; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
-  .pill { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; cursor: pointer; color: var(--ink); }
-  .pill:hover { border-color: var(--accent); color: var(--accent); }
-  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .bar-row .cnt { flex: 0 0 34px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .link-btn { background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; text-align: left; overflow-wrap: anywhere; }
+  .link-btn:hover { color: #1d4ed8; }
+  .muted { color: var(--muted); font-size: 0.84rem; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.79rem; overflow-wrap: anywhere; }
+  .pill { border: 1px solid var(--border-strong); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; cursor: pointer; color: var(--ink); text-align: left; }
+  .pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.58); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
   .modal-bg.open { display: flex; }
-  .modal { background: #fff; border-radius: 12px; max-width: 980px; width: 100%; max-height: 88vh; overflow: auto; padding: 20px 24px; box-shadow: 0 20px 45px rgba(0,0,0,.25); }
-  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
-  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+  .modal { background: #fff; border-radius: 12px; max-width: 980px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 26px; box-shadow: 0 24px 50px rgba(0,0,0,.28); }
+  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-top: 14px; }
+  .compare-grid > * { min-width: 0; }
   .pred-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .pred-jump a { text-decoration: none; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-weight: 600; }
+  .pred-jump a { text-decoration: none; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); font-weight: 600; }
   .pred-jump a:hover { border-color: var(--accent); color: var(--accent); }
   .pred-jump a.ok { background: var(--ok-bg); color: var(--ok); border-color: #a7f3d0; }
   .pred-jump a.warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
@@ -78,23 +96,28 @@
   .pred-media { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
   .pred-fig-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
   .pred-fig-box img { max-width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; display: block; margin: 0 auto; }
-  .pred-gifs { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
-  .pred-gif-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .pred-gifs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .pred-gif-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .pred-gif-card img { width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; background: #fff; }
   .pred-gif-cap { font-size: 0.8rem; color: var(--muted); }
   details.pred-details { margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fcfdff; }
   details.pred-details summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--ink); }
-  .pred-tbl th { position: static; font-size: 0.74rem; }
+  .pred-tbl th { position: static; font-size: 0.74rem; white-space: nowrap; }
   .pred-tbl td { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .pred-tbl td.cond-col { font-weight: 600; white-space: normal; min-width: 190px; }
-  .d-neg-strong { background: #dbeafe; color: #1e3a8a; font-weight: 600; }
-  .d-neg-mid { background: #eff6ff; color: #1d4ed8; }
-  .d-pos-strong { background: #fee2e2; color: #991b1b; font-weight: 600; }
-  .d-pos-mid { background: #fff1f2; color: #be123c; }
+  .pred-tbl td.cond-col { font-weight: 600; white-space: normal; min-width: 180px; }
+  .d-neg-strong { background: #dbeafe !important; color: #1e3a8a; font-weight: 600; }
+  .d-neg-mid { background: #eff6ff !important; color: #1d4ed8; }
+  .d-pos-strong { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
+  .d-pos-mid { background: #fff1f2 !important; color: #be123c; }
   .modal.wide { max-width: 1220px; }
-  h2 { margin: 0 0 12px; font-size: 1.1rem; }
-  h3 { margin: 12px 0 8px; font-size: 0.96rem; }
-  footer { max-width: 1360px; margin: 0 auto 32px; padding: 0 20px; color: var(--muted); font-size: 0.8rem; }
+  h2 { margin: 0 0 12px; font-size: 1.06rem; font-weight: 650; letter-spacing: -0.01em; }
+  h3 { margin: 14px 0 8px; font-size: 0.94rem; font-weight: 600; }
+  footer { max-width: 1400px; margin: 0 auto 36px; padding: 0 20px; color: var(--muted); font-size: 0.8rem; }
+  @media (max-width: 720px) {
+    header, nav { padding-left: 14px; padding-right: 14px; }
+    main { padding: 0 12px 40px; margin-top: 14px; }
+    header input[type=text], input[type=text] { min-width: 0; width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -125,7 +148,7 @@
     <div class="grid two-col">
       <div class="card"><h2>Experiments by Social Context</h2><div id="ctxBars"></div></div>
       <div class="card"><h2>Publications by Chasing Relevance</h2><div id="relBars"></div></div>
-      <div class="card"><h2>Top Biological Mechanisms</h2><div id="topEntities"></div></div>
+      <div class="card"><h2>Top Biological Mechanisms</h2><div class="table-wrap framed" id="topEntities"></div></div>
       <div class="card"><h2>APF Predictions &amp; Research Gaps</h2><div id="predReviewBox"></div></div>
     </div>
   </section>
@@ -149,7 +172,7 @@
         <option value="not_relevant">not_relevant</option>
       </select>
     </div>
-    <div class="card" style="overflow-x:auto;"><div id="litTable"></div></div>
+    <div class="card table-card"><div class="table-wrap" id="litTable"></div></div>
   </section>
 
   <section id="tab-definitions" class="tab">
@@ -165,7 +188,7 @@
         <option value="unknown">unknown</option>
       </select>
     </div>
-    <div class="card" style="overflow-x:auto;"><div id="defTable"></div></div>
+    <div class="card table-card"><div class="table-wrap" id="defTable"></div></div>
   </section>
 
   <section id="tab-experiments" class="tab">
@@ -189,7 +212,7 @@
       <button class="btn" onclick="clearCompare()">Clear</button>
     </div>
     <div id="compareArea"></div>
-    <div class="card" style="overflow-x:auto;margin-top:12px;"><div id="expTable"></div></div>
+    <div class="card table-card" style="margin-top:12px;"><div class="table-wrap" id="expTable"></div></div>
   </section>
 
   <section id="tab-mechanisms" class="tab">
@@ -207,9 +230,9 @@
         <option value="other">other</option>
       </select>
     </div>
-    <div class="card" style="margin-bottom:14px;overflow-x:auto;"><h2>Courtship vs. Aggression vs. Female Chasing</h2><div id="ctxCompareBox"></div></div>
+    <div class="card" style="margin-bottom:14px;"><h2>Courtship vs. Aggression vs. Female Chasing</h2><div class="table-wrap framed" id="ctxCompareBox"></div></div>
     <div class="card" style="margin-bottom:14px;"><h2>Divergent / Context-Dependent Effects</h2><div id="contraBox"></div></div>
-    <div class="card" style="overflow-x:auto;"><h2>Biological Entities &amp; Evidence Links</h2><div id="entTable"></div></div>
+    <div class="card"><h2>Biological Entities &amp; Evidence Links</h2><div class="table-wrap framed" id="entTable"></div></div>
   </section>
 
   <section id="tab-predictions" class="tab">
@@ -387,8 +410,8 @@ function renderOverview() {
   ).join('');
   renderBars(document.getElementById('ctxBars'), d.experiments_by_context);
   renderBars(document.getElementById('relBars'), d.by_relevance);
-  document.getElementById('topEntities').innerHTML = `<table><thead><tr><th>Entity</th><th>Kind</th><th>External ID</th><th>Mentions</th></tr></thead><tbody>` +
-    d.top_entities.map(e => `<tr><td><b>${esc(e.name)}</b></td><td><span class="badge">${esc(e.kind)}</span></td><td class="mono">${extLink(e)}</td><td>${e.mentions}</td></tr>`).join('') + `</tbody></table>`;
+  document.getElementById('topEntities').innerHTML = `<table class="compact-tbl"><colgroup><col style="width:36%"><col style="width:22%"><col style="width:26%"><col style="width:16%"></colgroup><thead><tr><th>Entity</th><th>Kind</th><th>External ID</th><th class="num">Mentions</th></tr></thead><tbody>` +
+    d.top_entities.map(e => `<tr><td><b>${esc(e.name)}</b></td><td><span class="badge">${esc(e.kind)}</span></td><td class="mono">${extLink(e)}</td><td class="num">${e.mentions}</td></tr>`).join('') + `</tbody></table>`;
   document.getElementById('predReviewBox').innerHTML = `
     <p><b>APF Predictions by status:</b> ${Object.entries(d.predictions_by_status).map(([k,v])=>`<span class="badge blue">${esc(k)}: ${v}</span>`).join(' ')}</p>
     <p><b>APF Fly-vs-Model agreement:</b> ${Object.entries(d.predictions_by_agreement).map(([k,v])=>`${agreeBadge(k+': '+v)}`).join(' ')}</p>
@@ -412,13 +435,13 @@ function renderLiterature() {
     }
     return true;
   });
-  document.getElementById('litTable').innerHTML = `<table><thead><tr><th>Paper (${items.length})</th><th>Year</th><th>Type / Relevance</th><th>Contexts</th><th>Extracted</th></tr></thead><tbody>` +
+  document.getElementById('litTable').innerHTML = `<table class="fixed-tbl"><colgroup><col style="width:41%"><col style="width:7%"><col style="width:16%"><col style="width:19%"><col style="width:17%"></colgroup><thead><tr><th>Paper (${items.length})</th><th class="num">Year</th><th>Type / Relevance</th><th>Contexts</th><th>Extracted</th></tr></thead><tbody>` +
     items.map(p => `<tr>
-      <td><button class="link-btn" onclick="openPaper('${esc(p.id)}')"><b>${esc(p.title)}</b></button><div class="muted mono">${esc(p.id)} · ${esc(p.venue||'')} ${p.doi ? `· <a target="_blank" rel="noopener" href="https://doi.org/${esc(p.doi)}">DOI</a>` : ''} ${p.pmcid ? `· <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/${esc(p.pmcid)}/">${esc(p.pmcid)}</a>` : ''}</div></td>
-      <td>${esc(p.year||'')}</td>
-      <td><span class="badge">${esc(p.publication_type)}</span><br><span class="badge ${p.chasing_relevance==='studied'?'ok':p.chasing_relevance==='composite_only'?'warn':''}">${esc(p.chasing_relevance)}</span></td>
-      <td>${p.contexts.map(x=>`<span class="badge blue">${esc(x)}</span>`).join('')}</td>
-      <td class="mono">${p.n_definitions} def · ${p.n_experiments} exp · ${p.n_claims} clm · ${p.n_evidence} ev</td>
+      <td><button class="link-btn" onclick="openPaper('${esc(p.id)}')"><b>${esc(p.title)}</b></button><div class="muted mono" style="margin-top:3px;">${esc(p.id)} · ${esc(p.venue||'')} ${p.doi ? `· <a target="_blank" rel="noopener" href="https://doi.org/${esc(p.doi)}">DOI</a>` : ''} ${p.pmcid ? `· <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/${esc(p.pmcid)}/">${esc(p.pmcid)}</a>` : ''}</div></td>
+      <td class="num">${esc(p.year||'')}</td>
+      <td><div class="chips"><span class="badge">${esc(p.publication_type)}</span><span class="badge ${p.chasing_relevance==='studied'?'ok':p.chasing_relevance==='composite_only'?'warn':''}">${esc(p.chasing_relevance)}</span></div></td>
+      <td><div class="chips">${p.contexts.map(x=>`<span class="badge blue">${esc(x)}</span>`).join('')}</div></td>
+      <td class="mono">${p.n_definitions} def · ${p.n_experiments} exp<br>${p.n_claims} clm · ${p.n_evidence} ev</td>
     </tr>`).join('') + `</tbody></table>`;
 }
 
@@ -498,14 +521,14 @@ function renderDefinitions() {
     }
     return true;
   });
-  document.getElementById('defTable').innerHTML = `<table><thead><tr><th>Paper (${items.length})</th><th>Term &amp; Level-2</th><th>Context / Detection</th><th>Operational Definition</th><th>Spatial / Temporal / Kinematic</th><th>Comparability</th></tr></thead><tbody>` +
+  document.getElementById('defTable').innerHTML = `<table class="fixed-tbl" style="min-width:980px;"><colgroup><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:27%"><col style="width:17%"><col style="width:14%"></colgroup><thead><tr><th>Paper (${items.length})</th><th>Term &amp; Level-2</th><th>Context / Detection</th><th>Operational Definition</th><th>Spatial / Temporal / Kinematic</th><th>Comparability</th></tr></thead><tbody>` +
     items.map(df => `<tr>
       <td><button class="link-btn mono" onclick="openPaper('${esc(df.publication)}')">${esc(df.publication)}</button><div class="muted">${esc(df.year||'')}</div></td>
-      <td><b>${esc(df.original_term)}</b><br><span class="badge blue">${esc(df.classification)}</span></td>
-      <td><span class="badge">${esc(df.context)}</span><br><span class="badge">${esc(df.detection)}${df.tool?' · '+esc(df.tool):''}</span></td>
+      <td><b>${esc(df.original_term)}</b><div class="chips" style="margin-top:4px;"><span class="badge blue">${esc(df.classification)}</span></div></td>
+      <td><div class="chips"><span class="badge">${esc(df.context)}</span><span class="badge">${esc(df.detection)}${df.tool?' · '+esc(df.tool):''}</span></div></td>
       <td>${esc(df.operational_definition||'Not reported')}</td>
       <td class="muted">${[df.spatial_summary&&'<b>Spatial:</b> '+esc(df.spatial_summary), df.temporal_summary&&'<b>Temporal:</b> '+esc(df.temporal_summary), df.kinematic_summary&&'<b>Kinematic:</b> '+esc(df.kinematic_summary)].filter(Boolean).join('<br>') || '—'}</td>
-      <td>${df.is_composite ? '<span class="badge warn">composite</span>' : '<span class="badge ok">separate</span>'}${df.comparability_notes.map(n=>`<div class="muted">${esc(n)}</div>`).join('')}</td>
+      <td><div class="chips">${df.is_composite ? '<span class="badge warn">composite</span>' : '<span class="badge ok">separate</span>'}</div>${df.comparability_notes.map(n=>`<div class="muted" style="margin-top:4px;">${esc(n)}</div>`).join('')}</td>
     </tr>`).join('') + `</tbody></table>`;
 }
 
@@ -522,16 +545,16 @@ function renderExperiments() {
     }
     return true;
   });
-  document.getElementById('expTable').innerHTML = `<table><thead><tr><th>Cmp</th><th>Experiment (${items.length})</th><th>Context</th><th>Intervention</th><th>Entities</th><th>Directions</th></tr></thead><tbody>` +
+  document.getElementById('expTable').innerHTML = `<table class="fixed-tbl" style="min-width:920px;"><colgroup><col style="width:5%"><col style="width:28%"><col style="width:13%"><col style="width:25%"><col style="width:17%"><col style="width:12%"></colgroup><thead><tr><th>Cmp</th><th>Experiment (${items.length})</th><th>Context</th><th>Intervention</th><th>Entities</th><th>Directions</th></tr></thead><tbody>` +
     items.map(ex => {
       const dirs = [...new Set(ex.results.map(r => r.direction))];
       return `<tr>
         <td><input type="checkbox" ${selectedExps.has(ex.id)?'checked':''} onchange="toggleExp('${esc(ex.id)}', this.checked)" /></td>
-        <td><button class="link-btn mono" onclick="openPaper('${esc(ex.publication)}')">${esc(ex.id)}</button><div style="margin-top:2px;">${esc(ex.question||'')}</div></td>
-        <td><span class="badge blue">${esc(ex.context)}</span></td>
-        <td><span class="badge">${esc(ex.intervention.kind)}</span><div class="muted">${esc(ex.intervention.description||'')}</div></td>
-        <td class="mono">${(ex.intervention.entities||[]).map(e=>`<span class="badge">${esc(e)}</span>`).join('')}</td>
-        <td>${dirs.map(dir=>`<span class="badge ${dir==='increase'?'ok':dir==='decrease'?'bad':'warn'}">${esc(dir)}</span>`).join('')}</td>
+        <td><button class="link-btn mono" onclick="openPaper('${esc(ex.publication)}')">${esc(ex.id)}</button><div style="margin-top:3px;">${esc(ex.question||'')}</div></td>
+        <td><div class="chips"><span class="badge blue">${esc(ex.context)}</span></div></td>
+        <td><div class="chips"><span class="badge">${esc(ex.intervention.kind)}</span></div><div class="muted" style="margin-top:3px;">${esc(ex.intervention.description||'')}</div></td>
+        <td><div class="chips">${(ex.intervention.entities||[]).map(e=>`<span class="badge mono">${esc(e)}</span>`).join('')}</div></td>
+        <td><div class="chips">${dirs.map(dir=>`<span class="badge ${dir==='increase'?'ok':dir==='decrease'?'bad':'warn'}">${esc(dir)}</span>`).join('')}</div></td>
       </tr>`;
     }).join('') + `</tbody></table>`;
 }
@@ -571,28 +594,28 @@ function renderMechanisms() {
     }
     return true;
   });
-  document.getElementById('entTable').innerHTML = `<table><thead><tr><th>Entity (${items.length})</th><th>Kind</th><th>FlyBase / VFB</th><th>Papers</th><th>Exp / Claims</th><th>Effect Directions</th></tr></thead><tbody>` +
+  document.getElementById('entTable').innerHTML = `<table class="fixed-tbl" style="min-width:920px;"><colgroup><col style="width:27%"><col style="width:11%"><col style="width:13%"><col style="width:21%"><col style="width:12%"><col style="width:16%"></colgroup><thead><tr><th>Entity (${items.length})</th><th>Kind</th><th>FlyBase / VFB</th><th>Papers</th><th>Exp / Claims</th><th>Effect Directions</th></tr></thead><tbody>` +
     items.map(e => `<tr>
-      <td><b>${esc(e.name)}</b> <span class="mono muted">${esc(e.id)}</span>${e.note?`<div class="muted">${esc(e.note)}</div>`:''}</td>
+      <td><b>${esc(e.name)}</b> <span class="mono muted">${esc(e.id)}</span>${e.note?`<div class="muted" style="margin-top:3px;">${esc(e.note)}</div>`:''}</td>
       <td><span class="badge">${esc(e.kind)}</span></td>
       <td class="mono">${extLink(e)}</td>
-      <td class="mono">${e.publications.map(p=>`<button class="link-btn" onclick="openPaper('${esc(p)}')">${esc(p)}</button>`).join(', ')}</td>
-      <td class="mono">${e.n_experiments} exp · ${e.n_claims} clm</td>
-      <td>${Object.entries(e.effect_directions).map(([k,v])=>`<span class="badge ${k==='increase'?'ok':k==='decrease'?'bad':'warn'}">${esc(k)}: ${v}</span>`).join('')}</td>
+      <td><div class="chips">${e.publications.map(p=>`<button class="link-btn mono" onclick="openPaper('${esc(p)}')">${esc(p)}</button>`).join('')}</div></td>
+      <td class="mono">${e.n_experiments} exp<br>${e.n_claims} clm</td>
+      <td><div class="chips">${Object.entries(e.effect_directions).map(([k,v])=>`<span class="badge ${k==='increase'?'ok':k==='decrease'?'bad':'warn'}">${esc(k)}: ${v}</span>`).join('')}</div></td>
     </tr>`).join('') + `</tbody></table>`;
 }
 
 function renderContextComparison() {
   const d = KB.compare_contexts;
-  document.getElementById('ctxCompareBox').innerHTML = `<table><thead><tr><th>Context</th><th>Papers / Defs / Exps</th><th>Top Classifications</th><th>Top Mechanisms</th><th>Demonstrated vs. Interpretative</th></tr></thead><tbody>` +
+  document.getElementById('ctxCompareBox').innerHTML = `<table class="fixed-tbl" style="min-width:860px;"><colgroup><col style="width:20%"><col style="width:13%"><col style="width:24%"><col style="width:25%"><col style="width:18%"></colgroup><thead><tr><th>Context</th><th>Papers / Defs / Exps</th><th>Top Classifications</th><th>Top Mechanisms</th><th>Demonstrated vs. Interp.</th></tr></thead><tbody>` +
     d.contexts.map(k => {
       const c = d.comparison[k];
       return `<tr>
         <td><b>${esc(c.label)}</b><div class="mono muted">${esc(k)}</div></td>
         <td class="mono">${c.n_publications}p · ${c.n_definitions}d · ${c.n_experiments}e</td>
-        <td>${Object.entries(c.classifications).slice(0,4).map(([x,n])=>`<span class="badge blue">${esc(x)}: ${n}</span>`).join('')}</td>
-        <td>${c.top_entities.slice(0,5).map(e=>`<span class="badge">${esc(e.name)}</span>`).join('')}</td>
-        <td class="mono">${c.n_reported_claims} reported · ${c.n_interpretation_claims} interp</td>
+        <td><div class="chips">${Object.entries(c.classifications).slice(0,4).map(([x,n])=>`<span class="badge blue">${esc(x)}: ${n}</span>`).join('')}</div></td>
+        <td><div class="chips">${c.top_entities.slice(0,5).map(e=>`<span class="badge">${esc(e.name)}</span>`).join('')}</div></td>
+        <td class="mono">${c.n_reported_claims} reported<br>${c.n_interpretation_claims} interp</td>
       </tr>`;
     }).join('') + `</tbody></table>`;
 }
@@ -624,7 +647,7 @@ function buildPredTableHtml(pid, metric, mode) {
   const models = PRED_RESULTS.models || [];
   const shortM = PRED_RESULTS.model_short || {};
   const isDelta = mode === 'delta';
-  let html = `<div style="overflow-x:auto;margin-top:8px;"><table class="pred-tbl"><thead><tr><th>Condition (ref: ${esc(pr.reference)})</th>` +
+  let html = `<div class="table-wrap framed" style="margin-top:8px;"><table class="pred-tbl"><thead><tr><th>Condition (ref: ${esc(pr.reference)})</th>` +
     models.map(m => `<th>${esc(shortM[m] || m)}</th>`).join('') + `</tr></thead><tbody>`;
   for (const row of pr.rows || []) {
     const mdata = (row.metrics || {})[metric] || {};
@@ -688,11 +711,11 @@ function buildStratumTableHtml() {
       </tr>`;
     }
   }
-  return `<div style="overflow-x:auto;margin-top:10px;">
-    <div class="muted" style="margin-bottom:4px;"><b>Social Stratum Breakdown (baseline vs. partner_invisible / partner_untouchable / partner_actor_sized)</b></div>
-    <table class="pred-tbl"><thead><tr>
+  return `<div style="margin-top:12px;">
+    <div class="muted" style="margin-bottom:6px;"><b>Social Stratum Breakdown (baseline vs. partner_invisible / partner_untouchable / partner_actor_sized)</b></div>
+    <div class="table-wrap framed"><table class="pred-tbl"><thead><tr>
       <th>Model</th><th>Stratum</th><th>n</th><th>Base chase</th><th>Δ invis</th><th>Δ untouch</th><th>Bout</th><th>Peak v (mm/s)</th><th>Wing ext</th><th>Actor-sized wing</th>
-    </tr></thead><tbody>${rows}</tbody></table></div>`;
+    </tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 function renderPredictions() {
