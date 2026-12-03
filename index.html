@@ -69,6 +69,29 @@
   .modal { background: #fff; border-radius: 12px; max-width: 980px; width: 100%; max-height: 88vh; overflow: auto; padding: 20px 24px; box-shadow: 0 20px 45px rgba(0,0,0,.25); }
   .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
   .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+  .pred-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pred-jump a { text-decoration: none; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-weight: 600; }
+  .pred-jump a:hover { border-color: var(--accent); color: var(--accent); }
+  .pred-jump a.ok { background: var(--ok-bg); color: var(--ok); border-color: #a7f3d0; }
+  .pred-jump a.warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+  .pred-jump a.bad { background: var(--bad-bg); color: var(--bad); border-color: #fecdd3; }
+  .pred-media { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .pred-fig-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
+  .pred-fig-box img { max-width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; display: block; margin: 0 auto; }
+  .pred-gifs { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+  .pred-gif-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .pred-gif-card img { width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; background: #fff; }
+  .pred-gif-cap { font-size: 0.8rem; color: var(--muted); }
+  details.pred-details { margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fcfdff; }
+  details.pred-details summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--ink); }
+  .pred-tbl th { position: static; font-size: 0.74rem; }
+  .pred-tbl td { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pred-tbl td.cond-col { font-weight: 600; white-space: normal; min-width: 190px; }
+  .d-neg-strong { background: #dbeafe; color: #1e3a8a; font-weight: 600; }
+  .d-neg-mid { background: #eff6ff; color: #1d4ed8; }
+  .d-pos-strong { background: #fee2e2; color: #991b1b; font-weight: 600; }
+  .d-pos-mid { background: #fff1f2; color: #be123c; }
+  .modal.wide { max-width: 1220px; }
   h2 { margin: 0 0 12px; font-size: 1.1rem; }
   h3 { margin: 12px 0 8px; font-size: 0.96rem; }
   footer { max-width: 1360px; margin: 0 auto 32px; padding: 0 20px; color: var(--muted); font-size: 0.8rem; }
@@ -190,6 +213,8 @@
   </section>
 
   <section id="tab-predictions" class="tab">
+    <div id="predHero"></div>
+    <div id="predJumpBar" class="pred-jump"></div>
     <div class="toolbar">
       <select id="predReach" onchange="renderPredictions()">
         <option value="">All reachability</option>
@@ -276,6 +301,7 @@ const STOP = new Set(['a','an','and','are','as','at','be','between','by','can','
 const REV_STORAGE_KEY = 'chasing_kb_reviews_v1';
 
 let KB = null;
+let PRED_RESULTS = null;
 let EV_MAP = {};
 let RES_EV_MAP = {};
 let EXP_MAP = {};
@@ -366,6 +392,7 @@ function renderOverview() {
   document.getElementById('predReviewBox').innerHTML = `
     <p><b>APF Predictions by status:</b> ${Object.entries(d.predictions_by_status).map(([k,v])=>`<span class="badge blue">${esc(k)}: ${v}</span>`).join(' ')}</p>
     <p><b>APF Fly-vs-Model agreement:</b> ${Object.entries(d.predictions_by_agreement).map(([k,v])=>`${agreeBadge(k+': '+v)}`).join(' ')}</p>
+    ${PRED_RESULTS ? `<p style="margin:10px 0;"><button class="btn primary" onclick="showTab('predictions')">Explore All 15 Prediction Figures &amp; Animations (v6_strat36 · 7 Models) →</button></p>` : ''}
     <h3>Key Open Gaps (Generated Opportunities)</h3>` +
     KB.gaps.gaps.slice(0, 4).map(g => `<div style="margin:6px 0;"><span class="badge warn">${esc(g.category)}</span> <b>${esc(g.title)}</b><div class="muted">${esc(g.detail)}</div></div>`).join('');
 }
@@ -440,7 +467,21 @@ function openPaper(pubId) {
   document.getElementById('modalBg').classList.add('open');
 }
 
-function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('open');
+  document.querySelector('#modalBg .modal')?.classList.remove('wide');
+}
+
+function openMediaModal(src, title, subtitle) {
+  document.getElementById('modalTitle').innerHTML = `<h2>${esc(title)}</h2>${subtitle ? `<div class="muted">${esc(subtitle)}</div>` : ''}`;
+  document.getElementById('modalBody').innerHTML = `
+    <div style="text-align:center;">
+      <img src="${esc(src)}" alt="${esc(title)}" style="max-width:100%;height:auto;border-radius:6px;border:1px solid var(--border);" />
+      <div style="margin-top:10px;"><a class="btn" target="_blank" rel="noopener" href="${esc(src)}">Open full-resolution file in new tab ↗</a></div>
+    </div>`;
+  document.querySelector('#modalBg .modal')?.classList.add('wide');
+  document.getElementById('modalBg').classList.add('open');
+}
 
 function renderDefinitions() {
   const q = document.getElementById('defQ').value.trim().toLowerCase();
@@ -566,15 +607,183 @@ function renderContradictions() {
     </div>`).join('') || '<span class="muted">None detected.</span>';
 }
 
+function _deltaClass(metric, d) {
+  if (d == null || !Number.isFinite(d)) return '';
+  if (metric === 'chase fraction' || metric === 'chase initiated' || metric === 'late chase fraction') {
+    if (d <= -0.15) return 'd-neg-strong';
+    if (d <= -0.05) return 'd-neg-mid';
+    if (d >= 0.12) return 'd-pos-strong';
+    if (d >= 0.04) return 'd-pos-mid';
+  }
+  return '';
+}
+
+function buildPredTableHtml(pid, metric, mode) {
+  const pr = PRED_RESULTS?.predictions?.[pid];
+  if (!pr) return '';
+  const models = PRED_RESULTS.models || [];
+  const shortM = PRED_RESULTS.model_short || {};
+  const isDelta = mode === 'delta';
+  let html = `<div style="overflow-x:auto;margin-top:8px;"><table class="pred-tbl"><thead><tr><th>Condition (ref: ${esc(pr.reference)})</th>` +
+    models.map(m => `<th>${esc(shortM[m] || m)}</th>`).join('') + `</tr></thead><tbody>`;
+  for (const row of pr.rows || []) {
+    const mdata = (row.metrics || {})[metric] || {};
+    html += `<tr><td class="cond-col">${esc(row.condition)}</td>`;
+    for (const m of models) {
+      const cell = mdata[m];
+      if (!cell) {
+        html += `<td class="muted">—</td>`;
+        continue;
+      }
+      const v = isDelta ? cell.delta : cell.val;
+      const cls = isDelta ? _deltaClass(metric, v) : '';
+      const txt = v == null ? '—' : (isDelta ? (v >= 0 ? '+' : '') + v.toFixed(3) : v.toFixed(3));
+      const tip = (cell.lo != null && cell.hi != null)
+        ? `val=${cell.val ?? '—'}, Δ=${cell.delta ?? '—'} [95% CI ${cell.lo}..${cell.hi}], n=${cell.n}`
+        : `val=${cell.val ?? '—'}, n=${cell.n}`;
+      html += `<td class="${cls}" title="${esc(tip)}">${esc(txt)}</td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+function updatePredTable(pid) {
+  const mSel = document.getElementById('pmet-' + pid);
+  const modeSel = document.getElementById('pmode-' + pid);
+  const box = document.getElementById('ptbl-' + pid);
+  if (!mSel || !modeSel || !box) return;
+  box.innerHTML = buildPredTableHtml(pid, mSel.value, modeSel.value);
+}
+
+function buildStratumTableHtml() {
+  const ss = PRED_RESULTS?.stratum_summary;
+  if (!ss) return '';
+  const models = PRED_RESULTS.models || [];
+  const shortM = PRED_RESULTS.model_short || {};
+  const strata = [
+    ['male_female', 'Male → Female (courtship)'],
+    ['male_male', 'Male → Male'],
+    ['female_female', 'Female → Female (aIPg/pC1d)'],
+  ];
+  let rows = '';
+  for (const m of models) {
+    const sm = ss[m] || {};
+    for (const [sk, slbl] of strata) {
+      const r = sm[sk];
+      if (!r) continue;
+      const fmtD = v => v == null ? '—' : ((v >= 0 ? '+' : '') + v.toFixed(3));
+      rows += `<tr>
+        <td class="cond-col">${esc(shortM[m] || m)}</td>
+        <td>${esc(slbl)}</td>
+        <td>${r.n}</td>
+        <td>${r.base_chase.toFixed(3)}</td>
+        <td class="${_deltaClass('chase fraction', r.d_invis)}">${esc(fmtD(r.d_invis))}</td>
+        <td class="${_deltaClass('chase fraction', r.d_untouch)}">${esc(fmtD(r.d_untouch))}</td>
+        <td>${r.bout_s.toFixed(2)} s</td>
+        <td>${r.peak_v.toFixed(1)}</td>
+        <td>${r.wing_ext.toFixed(3)}</td>
+        <td>${r.wing_ext_actor_sized != null ? r.wing_ext_actor_sized.toFixed(3) : '—'}</td>
+      </tr>`;
+    }
+  }
+  return `<div style="overflow-x:auto;margin-top:10px;">
+    <div class="muted" style="margin-bottom:4px;"><b>Social Stratum Breakdown (baseline vs. partner_invisible / partner_untouchable / partner_actor_sized)</b></div>
+    <table class="pred-tbl"><thead><tr>
+      <th>Model</th><th>Stratum</th><th>n</th><th>Base chase</th><th>Δ invis</th><th>Δ untouch</th><th>Bout</th><th>Peak v (mm/s)</th><th>Wing ext</th><th>Actor-sized wing</th>
+    </tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 function renderPredictions() {
   const reach = document.getElementById('predReach').value;
   const st = document.getElementById('predStatus').value;
   const ag = document.getElementById('predAgree').value;
   const items = KB.predictions.filter(p => (!reach || p.reachable===reach) && (!st || p.status===st) && (!ag || p.agreement===ag));
-  document.getElementById('predList').innerHTML = items.map(p => `
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-        <b class="mono">${esc(p.id)}</b>
+
+  // Overview hero banner + master heatmap
+  const heroEl = document.getElementById('predHero');
+  if (PRED_RESULTS && heroEl) {
+    const agCounts = KB.overview?.predictions_by_agreement || {};
+    heroEl.innerHTML = `
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 style="margin-bottom:4px;">APF Multi-Model Prediction Benchmark (<span class="mono">${esc(PRED_RESULTS.set)}</span>)</h2>
+            <div class="muted">7 checkpoints (<code>all-fly</code>, <code>male-courtship</code>, <code>flat-medium-male</code>, <code>flat-big-male</code>, <code>female-male-discretization</code>, <code>flat-medium-female</code>, <code>flat-big-female</code>) · 35 stratified open-arena events (12 M→F · 12 M→M · 11 F→F) · 175 runs · 257,600 rollouts.</div>
+          </div>
+          <div>
+            ${Object.entries(agCounts).map(([k,v]) => agreeBadge(k + ': ' + v)).join(' ')}
+          </div>
+        </div>
+        <div class="pred-fig-box" style="margin-top:12px;">
+          <img src="${esc(PRED_RESULTS.overview_heatmap)}" alt="Cross-model summary heatmap"
+               onclick="openMediaModal('${esc(PRED_RESULTS.overview_heatmap)}','Cross-Model Summary Heatmap (v6_strat36)','Paired Δ chase fraction across all 7 checkpoints and key interventions from pred_01..pred_15.')" />
+          <div class="pred-gif-cap" style="margin-top:6px;">Click any figure or animation below to zoom full-resolution. All 15 reachable predictions include a multi-panel cross-model figure, single-event &amp; actor-aligned animations, and interactive 7-model tables.</div>
+        </div>
+      </div>`;
+  } else if (heroEl) {
+    heroEl.innerHTML = '';
+  }
+
+  // Quick-jump pill bar
+  const jumpEl = document.getElementById('predJumpBar');
+  if (jumpEl) {
+    jumpEl.innerHTML = items.map(p => {
+      const shortId = p.id.slice(0, 7);
+      const cls = p.agreement === 'agrees' ? 'ok' : p.agreement === 'disagrees' ? 'bad' : p.agreement === 'partial' ? 'warn' : '';
+      return `<a class="${cls}" href="#card-${esc(p.id)}" title="${esc(p.id)} (${esc(p.agreement)})">${esc(shortId)}</a>`;
+    }).join('');
+  }
+
+  document.getElementById('predList').innerHTML = items.map(p => {
+    const pr = PRED_RESULTS?.predictions?.[p.id];
+    const defaultMetric = pr?.primary_metrics?.[0] || 'chase fraction';
+    const isStratumPred = (pr?.short_id === 'pred_10' || pr?.short_id === 'pred_14');
+    const mediaHtml = pr ? `
+      <div class="pred-media">
+        <div class="pred-fig-box">
+          <img src="${esc(pr.figure)}" alt="${esc(pr.title)} figure" loading="lazy"
+               onclick="openMediaModal('${esc(pr.figure)}','${esc(pr.short_id)}: ${esc(pr.title)}','Multi-panel cross-model figure (v6_strat36 · 7 checkpoints).')" />
+        </div>
+        <div class="pred-gifs">
+          <div class="pred-gif-card">
+            <img src="${esc(pr.example_gif)}" alt="${esc(pr.short_id)} single-event animation" loading="lazy"
+                 onclick="openMediaModal('${esc(pr.example_gif)}','${esc(pr.short_id)}: Representative Single-Event Rollout','Actor (blue when chasing, grey otherwise), partner (orange; circular disk in pred_15), rival (purple in pred_09), looming wedge (red in pred_12), foreleg tap badge (sky blue in pred_05).')" />
+            <div class="pred-gif-cap"><b>Single-event rollout comparison</b> (<code>example.gif</code>) — actor (blue = chasing), partner (orange), synthetic overlays shown directly.</div>
+          </div>
+          <div class="pred-gif-card">
+            <img src="${esc(pr.aligned_gif)}" alt="${esc(pr.short_id)} actor-aligned animation" loading="lazy"
+                 onclick="openMediaModal('${esc(pr.aligned_gif)}','${esc(pr.short_id)}: Pooled Actor-Frame Trajectory Animation','Partner position transformed into actor-centered coordinates (actor at origin facing up) across all events in v6_strat36.')" />
+            <div class="pred-gif-cap"><b>Pooled actor-frame animation</b> (<code>aligned.gif</code>) — partner relative to actor (origin, facing up) across all events; blue = chasing.</div>
+          </div>
+        </div>
+        <details class="pred-details">
+          <summary>Quantitative Cross-Model Table (${(pr.rows||[]).length} conditions × ${(PRED_RESULTS.models||[]).length} models)</summary>
+          <div class="toolbar" style="margin:10px 0 4px;">
+            <label class="muted">Metric:</label>
+            <select id="pmet-${esc(p.id)}" onchange="updatePredTable('${esc(p.id)}')">
+              ${(pr.primary_metrics||[]).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
+            </select>
+            <label class="muted">Display:</label>
+            <select id="pmode-${esc(p.id)}" onchange="updatePredTable('${esc(p.id)}')">
+              <option value="delta">Paired Δ (vs. ${esc(pr.reference)})</option>
+              <option value="val">Absolute value</option>
+            </select>
+            <span class="muted" style="font-size:0.78rem;">Hover any cell for 95% bootstrap CI &amp; n.</span>
+          </div>
+          <div id="ptbl-${esc(p.id)}">${buildPredTableHtml(p.id, defaultMetric, 'delta')}</div>
+          ${isStratumPred ? buildStratumTableHtml() : ''}
+        </details>
+      </div>` : '';
+
+    return `
+    <div class="card" id="card-${esc(p.id)}">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center;">
+        <div>
+          <b class="mono">${esc(p.id)}</b>
+          ${pr ? `<span class="muted" style="margin-left:8px;">${esc(pr.title)}</span>` : ''}
+        </div>
         <div>
           <span class="badge ${p.reachable==='yes'?'ok':p.reachable==='no'?'bad':'warn'}">reachable: ${esc(p.reachable)}</span>
           <span class="badge blue">status: ${esc(p.status)}</span>
@@ -585,11 +794,13 @@ function renderPredictions() {
       <p class="muted" style="margin:4px 0;"><b>Reachability:</b> ${esc(p.reachable_reason)}</p>
       <p style="margin:4px 0;"><b>Input edit:</b> ${esc(p.input_edit)}</p>
       ${p.model_result ? `<div class="quote"><b>Model result:</b> ${esc(p.model_result)}</div>` : ''}
-      <div class="muted mono" style="margin-top:6px;">
+      ${mediaHtml}
+      <div class="muted mono" style="margin-top:10px;">
         ${p.experiment_module ? `Module: ${esc(p.experiment_module)} · ` : ''}
         Claims: ${p.claims.map(c=>`<button class="link-btn" onclick="openPaper('${esc(c.split(':')[0])}')">${esc(c)}</button>`).join(', ')}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function tokenize(str) {
@@ -771,14 +982,27 @@ async function init() {
     const r = await fetch('./data/kb.json');
     if (!r.ok) throw new Error('HTTP ' + r.status);
     KB = await r.json();
+    try {
+      const pr = await fetch('./data/pred_results.json');
+      if (pr.ok) PRED_RESULTS = await pr.json();
+    } catch (_) {}
     EV_MAP = Object.fromEntries(KB.evidence.map(e => [e.id, e]));
     EXP_MAP = Object.fromEntries(KB.experiments.map(ex => [ex.id, ex]));
     for (const ex of KB.experiments) {
       for (const res of ex.results) RES_EV_MAP[res.id] = res.evidence || [];
     }
     document.getElementById('loadingBanner').style.display = 'none';
-    document.getElementById('footerNote').textContent = `Static bundle generated ${KB.generated_at} · 33 publications · 1,091 verified verbatim quotes · zero licensed PDFs or raw full-text passages included.`;
+    const c = KB.overview?.counts || {};
+    document.getElementById('footerNote').textContent = `Static bundle generated ${KB.generated_at} · ${c.publications || 33} publications · ${c.evidence_quotes || 1091} verified verbatim quotes · ${c.predictions || 18} APF predictions · zero licensed PDFs or raw full-text passages included.`;
     renderOverview();
+    const h = (location.hash || '').replace(/^#/, '');
+    if (h === 'predictions' || h.startsWith('pred_') || h.startsWith('card-pred_')) {
+      showTab('predictions');
+      if (h !== 'predictions') {
+        const targetId = h.startsWith('card-') ? h : (KB.predictions.find(p => p.id === h || p.id.startsWith(h))?.id ? 'card-' + KB.predictions.find(p => p.id === h || p.id.startsWith(h)).id : '');
+        if (targetId) setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' }), 60);
+      }
+    }
   } catch (err) {
     document.getElementById('loadingBanner').innerHTML = `<b>Failed to load data/kb.json:</b> ${esc(err.message)}. Serve via HTTP (e.g. GitHub Pages or <code>python -m http.server</code>).`;
   }
