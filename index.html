@@ -10,9 +10,9 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-kicker">Interactive Scientific Dashboard &amp; Review Portal</div>
+        <div class="brand-kicker">Interactive Scientific Review Portal</div>
         <h1 id="siteTitle">Drosophila Social Behavior Evaluation Dashboard</h1>
-        <p id="siteSubtitle" class="brand-sub">Behavioral definitions, real-fly dynamics, FlyLLM simulations, mechanistic tests &amp; literature synthesis</p>
+        <p id="siteSubtitle" class="brand-sub">Behavioral definitions, real-fly dynamics, FlyLLM simulations, causal mechanisms &amp; literature evidence</p>
       </div>
       <div class="header-actions">
         <button id="openFeedbackBtn" class="feedback-pill" onclick="showTab('feedback')" title="Review and export your scientist feedback">
@@ -26,72 +26,92 @@
 
   <nav id="mainNav" class="main-nav" aria-label="Dashboard sections">
     <div class="nav-inner">
-      <button class="active" data-tab="overview">Overview</button>
-      <button data-tab="concepts">Behavior Definitions &amp; QC</button>
-      <button data-tab="transitions">Real Ethograms &amp; Transitions</button>
-      <button data-tab="real_vs_model">Real vs. Model Rollouts</button>
-      <button data-tab="hypotheses">20 Hypotheses &amp; Mechanisms</button>
-      <button data-tab="literature">Literature &amp; Circuit KB</button>
-      <button data-tab="feedback">Scientist Feedback Hub <span id="navFeedbackBadge" class="mini-badge">0</span></button>
+      <button class="active" data-tab="overview">Start Here (Guide)</button>
+      <button data-tab="concepts">1. Definitions &amp; QC</button>
+      <button data-tab="transitions">2. Real Ethograms</button>
+      <button data-tab="real_vs_model">3. Real vs. Model</button>
+      <button data-tab="hypotheses">4. Causal Experiments</button>
+      <button data-tab="literature">5. Literature KB</button>
+      <button data-tab="feedback">Feedback Hub <span id="navFeedbackBadge" class="mini-badge">0</span></button>
     </div>
   </nav>
 
   <main class="container">
-    <div id="loadingBanner" class="card loading-banner">Loading scientific dashboard data&hellip;</div>
+    <div id="loadingBanner" class="card loading-banner">Loading scientific dashboard&hellip;</div>
 
-    <!-- 1. OVERVIEW -->
+    <!-- 0. START HERE (README ENTRY PAGE) -->
     <section id="tab-overview" class="tab active">
-      <div id="overviewKpis" class="kpi-grid"></div>
-
-      <div class="card feedback-callout">
-        <div class="callout-head">
-          <div>
-            <h2>How to Use This Dashboard &amp; Share Scientific Feedback</h2>
-            <p class="muted">Every behavioral definition, fly video clip, model comparison, hypothesis verdict, and literature claim includes an inline review bar. Your notes save automatically in your browser.</p>
-          </div>
-          <button class="btn primary" onclick="showTab('feedback')">Open Feedback Hub &rarr;</button>
+      <article class="card readme-hero mb-24">
+        <div class="readme-badge">README · Start Here</div>
+        <h2 id="readmeLead" class="readme-lead"></h2>
+        <div id="readmeBody" class="readme-prose"></div>
+        <div class="readme-actions mt-12">
+          <button class="btn primary" onclick="showTab('concepts')">Start at Part 1: Behavior Definitions &rarr;</button>
+          <button class="btn" onclick="showTab('real_vs_model')">Jump to Real vs. Model &rarr;</button>
+          <button class="btn" onclick="showTab('hypotheses')">Jump to Causal Experiments &rarr;</button>
         </div>
-        <ol id="feedbackGuideList" class="guide-steps"></ol>
+      </article>
+
+      <h2 class="section-title">What You Will See (Live Preview Clips)</h2>
+      <p class="section-lead mb-16">Every major concept and experiment in this dashboard is backed by at least three real-fly or paired-simulation animations so you can judge behavioral quality directly.</p>
+      <div id="heroTeasers" class="three-col grid mb-24"></div>
+
+      <h2 class="section-title">Guided Roadmap: 5 Parts of This Study</h2>
+      <p class="section-lead mb-16">Read in order from 1 to 5, or jump directly to the part closest to your expertise. Each part lists the exact question we would love your feedback on.</p>
+      <div id="readmeRoadmap" class="stack mb-24"></div>
+
+      <div class="two-col grid mb-24">
+        <div class="card">
+          <h3>Key Findings at a Glance</h3>
+          <ul id="readmeTakeaways" class="takeaway-list"></ul>
+        </div>
+        <div class="card fig-card">
+          <h3>Scorecard Across 20 Literature-Anchored Hypotheses</h3>
+          <img id="overviewScorecardImg" class="zoom-img" src="" alt="Summary scorecard of 20 hypotheses" loading="lazy" />
+          <p class="muted">Click to zoom. Detailed chapter syntheses and paired animations live in Part 4.</p>
+        </div>
       </div>
 
-      <h2 class="section-title">Key Scientific Findings</h2>
-      <div id="overviewHighlights" class="two-col grid"></div>
-
-      <div class="two-col grid mt-20">
+      <div class="two-col grid mb-24">
         <div class="card">
-          <h3>Audited Generative Models</h3>
-          <p class="muted mb-12">All checkpoints share a 10-layer causal Transformer backbone (3.41 s context at 150 Hz) generating 19 egocentric fly keypoints.</p>
-          <div class="table-wrap"><table id="modelsTable"></table></div>
-        </div>
-        <div class="card">
-          <h3>Model Sensory &amp; Output Boundaries</h3>
-          <p class="muted mb-12">Explicitly mapping available vs. absent sensory modalities distinguishes genuine model successes from expected sensory channel gaps.</p>
+          <h3>What the Model Can &amp; Cannot Sense</h3>
+          <p class="muted mb-12">Knowing the exact sensory boundaries distinguishes genuine behavioral learning from expected modality gaps.</p>
           <div id="sensoryBoundaryBox"></div>
         </div>
-      </div>
-    </section>
-
-    <!-- 2. BEHAVIOR DEFINITIONS & QC -->
-    <section id="tab-concepts" class="tab">
-      <div class="section-header">
-        <div>
-          <h2>Behavioral Concept Definitions, Feature Distributions &amp; Bout-Tuning QC</h2>
-          <p class="muted">Inspect exact formulas, literature provenance, empirical threshold sweeps, 3-stage frame-to-bout post-processing, and slow-motion fly clips—including confounders caught during visual QC. Approve or flag any definition directly.</p>
+        <div class="card feedback-callout">
+          <h3>How to Share Scientific Feedback</h3>
+          <p class="muted mb-12">Your review decisions and comments save automatically in your browser—no login required until you submit.</p>
+          <ol id="feedbackGuideList" class="guide-steps"></ol>
+          <div class="mt-12">
+            <button class="btn primary" onclick="showTab('feedback')">Open Feedback Hub &rarr;</button>
+          </div>
         </div>
       </div>
 
-      <div class="card mb-16">
+      <details class="fold">
+        <summary>Technical Details: 6 Audited FlyLLM Models</summary>
+        <div class="mt-12 table-wrap"><table id="modelsTable"></table></div>
+      </details>
+    </section>
+
+    <!-- 1. BEHAVIOR DEFINITIONS & QC -->
+    <section id="tab-concepts" class="tab">
+      <div class="section-intro card mb-20">
+        <div class="intro-kicker">Part 1 of 5 · What Are We Measuring?</div>
+        <h2>Behavior Definitions, Bout Tuning &amp; Visual Quality Control</h2>
+        <p class="prose">Before interpreting any model results, we want scientists to verify our 15 behavioral definitions (12 transparent kinematic rules + 3 supervised JAABA benchmarks) and 7 partner-attribution rules. Each card shows a plain-English meaning, a readable formula, and <strong>at least 3 slow-motion fly clips</strong> (canonical, alternate context, and borderline/confounder cases).</p>
+        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Do these thresholds and bout filters match what you would label in real FlyBubble recordings, and are any confounders slipping through?</div>
+      </div>
+
+      <div class="card mb-20">
         <div class="toolbar">
-          <input id="conceptSearch" type="text" placeholder="Filter concepts by name, formula, or citation..." oninput="renderConcepts()" />
-          <select id="conceptDomain" onchange="renderConcepts()">
-            <option value="">All behavioral domains</option>
-          </select>
+          <input id="conceptSearch" type="text" placeholder="Search concepts by name, formula, or paper..." oninput="renderConcepts()" />
+          <select id="conceptDomain" onchange="renderConcepts()"><option value="">All behavioral domains</option></select>
           <select id="conceptKind" onchange="renderConcepts()">
             <option value="">Kinematic + JAABA</option>
             <option value="Kinematic">Kinematic rules only</option>
             <option value="JAABA Classifier">JAABA benchmarks only</option>
           </select>
-          <button class="btn" onclick="openOverviewSheets()">Cross-Concept Distribution &amp; Tuning Overviews</button>
         </div>
         <div id="conceptSummaryChips" class="chips"></div>
       </div>
@@ -99,72 +119,64 @@
       <div id="conceptsList" class="stack"></div>
 
       <div class="card mt-24">
-        <div class="card-head-row">
-          <div>
-            <h3>Partner Attribution Rules</h3>
-            <p class="muted">Consistent partner identity rules linking each actor frame or bout to the relevant social target.</p>
-          </div>
-        </div>
-        <div id="partnerRulesList" class="stack mt-12"></div>
+        <div class="intro-kicker">Partner Attribution</div>
+        <h3>Who Is the Focal Fly Interacting With? (3 Video Examples + 7 Rules)</h3>
+        <p class="prose mb-16">Reliable dyadic analysis requires keeping partner identity stable even when bystanders cross between two interacting flies. Inspect three real-fly examples below, followed by the exact attribution rules.</p>
+        <div id="partnerClipsGrid" class="three-col grid mb-20"></div>
+        <div id="partnerRulesList" class="stack"></div>
       </div>
     </section>
 
-    <!-- 3. REAL ETHOGRAMS & TRANSITIONS -->
+    <!-- 2. REAL-FLY ETHOGRAMS & TRANSITIONS -->
     <section id="tab-transitions" class="tab">
-      <div class="section-header">
-        <div>
-          <h2>Real-Fly Ethograms, Within-Actor Transitions &amp; Dyadic Coupling</h2>
-          <p class="muted">Bout-level social dynamics across 69 FlyBubble videos (32.67M fly-frames, 127,780 bouts), comparing male courtship against sighted and blind female aggression.</p>
-        </div>
+      <div class="section-intro card mb-20">
+        <div class="intro-kicker">Part 2 of 5 · Real-Fly Ground Truth</div>
+        <h2>Real-Fly Ethograms, Transitions &amp; Actor-Partner Coupling</h2>
+        <p class="prose">Across 69 FlyBubble recordings (32.67 million fly-frames, 127,780 bouts), we measure how often each behavior occurs and how flies chain actions within 1.0 s—contrasting male courtship against sighted and blind female aggression.</p>
+        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Do these real-data transition motifs and sighted-vs-blind shifts match your biological expectations?</div>
       </div>
 
-      <div id="transitionHighlights" class="three-col grid mb-20"></div>
+      <h3 class="section-title">Three Key Ground-Truth Findings (Focused Graphs)</h3>
+      <div id="transitionStoryPoints" class="stack mb-24"></div>
+
+      <h3 class="section-title">Real-Fly Sequence Animations by Social Regime (3 Examples Each)</h3>
+      <div id="transitionRegimes" class="stack mb-24"></div>
 
       <div class="card mb-20">
-        <div class="toolbar">
-          <label class="field-lbl" for="groupSelect">Behavioral Group:</label>
-          <select id="groupSelect" onchange="renderTransitionGroup()"></select>
-          <span id="groupMeta" class="muted"></span>
+        <div class="card-head-row mb-12">
+          <div>
+            <h3>Interactive Group Explorer</h3>
+            <p class="muted">Select any behavioral group to inspect its complete bout ethogram and top within-fly &amp; actor-partner transitions.</p>
+          </div>
+          <div class="toolbar" style="margin-bottom:0;">
+            <label class="field-lbl" for="groupSelect">Group:</label>
+            <select id="groupSelect" onchange="renderTransitionGroup()"></select>
+          </div>
         </div>
+        <div id="groupMeta" class="muted mb-12"></div>
         <div id="groupDetailArea"></div>
       </div>
 
-      <h3 class="section-title">Summary Figures (Click to Zoom)</h3>
-      <div id="transitionFigures" class="three-col grid mb-20"></div>
-
-      <h3 class="section-title">Visual QC Clips: Real Multi-Behavior Sequences &amp; Bout Merging</h3>
-      <div id="transitionClips" class="two-col grid"></div>
+      <details class="fold">
+        <summary>Inspect Full Multi-Panel Summary Figures (3 Figures)</summary>
+        <div id="transitionFullFigures" class="three-col grid mt-12"></div>
+      </details>
     </section>
 
-    <!-- 4. REAL VS. MODEL ROLLOUTS -->
+    <!-- 3. REAL VS. MODEL EVALUATION -->
     <section id="tab-real_vs_model" class="tab">
-      <div class="section-header">
-        <div>
-          <h2>Real Fly Continuations vs. FlyLLM Closed-Loop Rollouts</h2>
-          <p class="muted">Direct paired comparisons scoring real ground-truth continuations and closed-loop model simulations through the identical kinematic and bout-detection pipeline.</p>
-        </div>
+      <div class="section-intro card mb-20">
+        <div class="intro-kicker">Part 3 of 5 · Closed-Loop Model Fidelity</div>
+        <h2>Real Fly Continuations vs. FlyLLM Closed-Loop Rollouts</h2>
+        <p class="prose">Starting from identical real pre-onset contexts, we compare ground-truth fly continuations side-by-side against closed-loop FlyLLM simulations scored through the exact same behavior detectors. Below, results are split transparently into <strong>Strong Matches</strong> and <strong>Calibration Gaps</strong>—each with a focused graph and 3 synchronized side-by-side videos.</p>
+        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Are the model's successes biologically convincing, and which calibration gaps matter most to fix next?</div>
       </div>
 
-      <div class="two-col grid mb-20">
-        <div class="card">
-          <h3>Per-Event Calibration (Real vs. All-Fly Model)</h3>
-          <p class="muted mb-12">Shows both strong calibration (Social UWE r = 0.82, Orienting r = 0.71, Retreat r = 0.71) and clear model gaps (Social Abdomen Bending 0% vs 23.8%).</p>
-          <div class="table-wrap"><table id="rvmCorrTable"></table></div>
-        </div>
-        <div class="card">
-          <h3>Post-Onset Kinematic Quantiles (25th / 50th / 75th)</h3>
-          <p class="muted mb-12">Continuous physical distributions comparing real fly continuations against baseline model rollouts.</p>
-          <div class="table-wrap"><table id="rvmKinTable"></table></div>
-        </div>
-      </div>
-
-      <h3 class="section-title">Synchronized Side-by-Side Animations: Real Fly vs. Model Rollout</h3>
-      <p class="muted mb-12">Use the speed controls (0.25x / 0.5x / 1x) to inspect fine posture, wing abduction, and head-strike timing, or toggle to the synchronized kinematic trace panel.</p>
-      <div id="sbsClipsList" class="stack mb-24"></div>
+      <div id="rvmVerdictActs" class="stack mb-24"></div>
 
       <div class="card mb-20">
-        <h3>Interactive Paired Effect Explorer (95% Event Bootstrap CIs)</h3>
-        <p class="muted mb-12">Compare Model minus Real baseline calibration or paired Counterfactual minus Baseline causal shifts across cohorts, models, and strata.</p>
+        <h3>Interactive Paired Calibration &amp; Counterfactual Explorer (95% Bootstrap CIs)</h3>
+        <p class="muted mb-12">Inspect exact paired differences between Model and Real continuations, or between Counterfactual sensory edits and Baseline rollouts.</p>
         <div class="toolbar">
           <select id="rvmExpSelect" onchange="onRvmExpChange()"></select>
           <select id="rvmModelSelect" onchange="onRvmModelChange()"></select>
@@ -174,68 +186,95 @@
         <div id="rvmEffectsTable"></div>
       </div>
 
-      <h3 class="section-title">Quantitative Summary Figures</h3>
-      <div id="rvmFigures" class="two-col grid mb-20"></div>
+      <details class="fold mb-16">
+        <summary>Detailed Calibration Numbers: Per-Event Correlations &amp; Kinematic Quartiles</summary>
+        <div class="two-col grid mt-12">
+          <div>
+            <h4 class="mb-8">Per-Event Calibration (Real vs. All-Fly Model)</h4>
+            <div class="table-wrap"><table id="rvmCorrTable"></table></div>
+          </div>
+          <div>
+            <h4 class="mb-8">Post-Onset Kinematic Quartiles (25th / 50th / 75th)</h4>
+            <div class="table-wrap"><table id="rvmKinTable"></table></div>
+          </div>
+        </div>
+      </details>
 
-      <h3 class="section-title">Paired-Seed Counterfactual Rollout Clips</h3>
-      <div id="rvmInterventionClips" class="two-col grid"></div>
+      <details class="fold mb-16">
+        <summary>Full Multi-Panel Evaluation Figures (4 Figures)</summary>
+        <div id="rvmFigures" class="two-col grid mt-12"></div>
+      </details>
+
+      <details class="fold">
+        <summary>Additional Clean-Bout Rollout QC Clips (5 Clips)</summary>
+        <div id="rvmInterventionClips" class="two-col grid mt-12"></div>
+      </details>
     </section>
 
-    <!-- 5. 20 HYPOTHESES & MECHANISMS -->
+    <!-- 4. CAUSAL EXPERIMENTS & MECHANISMS -->
     <section id="tab-hypotheses" class="tab">
-      <div class="section-header">
-        <div>
-          <h2>20 Literature-Anchored Social Hypotheses &amp; Mechanistic Results</h2>
-          <p class="muted">Systematic evaluation of between-behavior transitions, competition, internal representations, causal patching, policy adaptation, and sensory/temporal channel boundaries.</p>
+      <div class="section-intro card mb-20">
+        <div class="intro-kicker">Part 4 of 5 · Why Does the Model Behave This Way?</div>
+        <h2>20 Literature-Anchored Hypotheses &amp; Causal Experiments</h2>
+        <p class="prose">To test mechanism rather than correlation, we organize 20 literature-grounded hypotheses into <strong>5 thematic chapters</strong>. Each chapter begins with a plain-English synthesis, a focused summary graph, and <strong>3 paired Baseline vs. Counterfactual videos</strong> on the exact same physical event and random seed.</p>
+        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Which agreements or model-vs-fly discrepancies surprise you, and what follow-up intervention should we run next?</div>
+      </div>
+
+      <div class="subnav mb-20" id="expSubnav">
+        <button class="active" data-esub="chapters" onclick="showExpSub('chapters')">5 Thematic Chapters (Guided)</button>
+        <button data-esub="figures" onclick="showExpSub('figures')">Full Figures (1–10)</button>
+        <button data-esub="cohorts" onclick="showExpSub('cohorts')">Cohort Quality Control (6 Sheets)</button>
+        <button data-esub="refinements" onclick="showExpSub('refinements')">How This Refines Prior Chasing Tests</button>
+      </div>
+
+      <div id="exp-sub-chapters" class="exp-sub active">
+        <div class="card mb-20">
+          <div id="hypScorecardChips" class="chips mb-12"></div>
+          <div class="toolbar">
+            <input id="hypSearch" type="text" placeholder="Filter hypotheses by keyword, behavior, or neuron..." oninput="renderChapters()" />
+            <select id="hypVerdict" onchange="renderChapters()">
+              <option value="">All verdicts</option>
+              <option value="agrees">Agrees</option>
+              <option value="partial">Partial</option>
+              <option value="disagrees">Disagrees</option>
+            </select>
+            <select id="hypReach" onchange="renderChapters()">
+              <option value="">All reachability</option>
+              <option value="yes">Reachable: Yes</option>
+              <option value="partial">Reachable: Partial</option>
+              <option value="no">Reachable: No (Channel Gap)</option>
+            </select>
+          </div>
+          <div id="chapterJumpBar" class="jump-bar"></div>
+        </div>
+        <div id="chaptersList" class="stack"></div>
+      </div>
+
+      <div id="exp-sub-figures" class="exp-sub">
+        <div id="studyFiguresGrid" class="two-col grid"></div>
+      </div>
+
+      <div id="exp-sub-cohorts" class="exp-sub">
+        <p class="prose mb-16">Representative pose and kinematic snippets across every experimental stratum, accompanied by transparent visual QC caveats discovered during inspection.</p>
+        <div id="cohortQcGrid" class="two-col grid"></div>
+      </div>
+
+      <div id="exp-sub-refinements" class="exp-sub">
+        <div class="card">
+          <h3>How Multi-Behavior Experiments Resolve Prior Chasing Discrepancies</h3>
+          <p class="muted mb-12">Seven mechanistic diagnoses showing how multi-behavior scoring, phase stratification, and internal probing explain earlier single-behavior chasing results.</p>
+          <div class="table-wrap"><table id="refinedTable"></table></div>
         </div>
       </div>
-
-      <div class="card mb-16">
-        <div id="hypScorecardChips" class="chips mb-12"></div>
-        <div class="toolbar">
-          <input id="hypSearch" type="text" placeholder="Search hypotheses, behaviors, neurons, or outcomes..." oninput="renderHypotheses()" />
-          <select id="hypCategory" onchange="renderHypotheses()">
-            <option value="">All categories</option>
-          </select>
-          <select id="hypVerdict" onchange="renderHypotheses()">
-            <option value="">All verdicts</option>
-            <option value="agrees">Agrees</option>
-            <option value="partial">Partial</option>
-            <option value="disagrees">Disagrees</option>
-          </select>
-          <select id="hypReach" onchange="renderHypotheses()">
-            <option value="">All reachability</option>
-            <option value="yes">Reachable: Yes</option>
-            <option value="partial">Reachable: Partial</option>
-            <option value="no">Reachable: No (Channel Gap)</option>
-          </select>
-        </div>
-        <div id="hypJumpBar" class="jump-bar"></div>
-      </div>
-
-      <div id="hypothesesList" class="stack mb-24"></div>
-
-      <div class="card mb-24">
-        <h3>How Multi-Behavior Experiments Refine Prior Chasing Benchmarks</h3>
-        <p class="muted mb-12">Seven mechanistic resolutions that explain earlier single-behavior chasing discrepancies.</p>
-        <div class="table-wrap"><table id="refinedTable"></table></div>
-      </div>
-
-      <h3 class="section-title">Full Mechanistic Figure Gallery (Figures 1–10)</h3>
-      <div id="studyFiguresGrid" class="two-col grid mb-24"></div>
-
-      <h3 class="section-title">Cohort Visual Quality-Control Sheets &amp; Transparent Audit Caveats</h3>
-      <p class="muted mb-12">Representative examples across every experimental stratum with explicit caveats discovered during visual QC.</p>
-      <div id="cohortQcGrid" class="two-col grid"></div>
     </section>
 
-    <!-- 6. LITERATURE & CIRCUIT KB -->
+    <!-- 5. LITERATURE & CIRCUIT KB -->
     <section id="tab-literature" class="tab">
-      <div class="section-header">
-        <div>
-          <h2>Drosophila Social Behavior Literature &amp; Circuit Knowledge Base</h2>
-          <p class="muted">Evidence-centered synthesis of 24 curated publications, 112 directional between-behavior interactions, shared neural/genetic hubs, 113 operational definitions, and 406 short verbatim quotes.</p>
-        </div>
+      <div class="section-intro card mb-20">
+        <div class="intro-kicker">Part 5 of 5 · Published Biological Reference</div>
+        <h2>Drosophila Social Behavior Literature &amp; Circuit Knowledge Base</h2>
+        <p class="prose">An auditable synthesis of 24 curated publications, 112 directional between-behavior interactions, shared neural/genetic hubs, 113 published operational definitions, and 406 short verbatim evidence quotes anchoring the hypotheses above.</p>
+        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Are any key papers, circuit links, or behavioral definitions missing or mischaracterized?</div>
       </div>
 
       <div id="kbKpis" class="kpi-grid"></div>
@@ -245,7 +284,7 @@
         <button data-sub="hubs" onclick="showKbSub('hubs')">Shared Neural &amp; Genetic Hubs</button>
         <button data-sub="definitions" onclick="showKbSub('definitions')">Operational Definitions</button>
         <button data-sub="publications" onclick="showKbSub('publications')">Publications &amp; Claims</button>
-        <button data-sub="qa" onclick="showKbSub('qa')">Evidence-Grounded Q&amp;A</button>
+        <button data-sub="qa" onclick="showKbSub('qa')">Evidence-Grounded Search</button>
       </div>
 
       <div id="kb-sub-interactions" class="kb-sub active">
@@ -263,7 +302,7 @@
       <div id="kb-sub-hubs" class="kb-sub">
         <div class="card mb-16">
           <div class="toolbar">
-            <input id="hubSearch" type="text" placeholder="Filter neural/genetic hubs (e.g., P1, aIPg, LC10a, fru)..." oninput="renderKbHubs()" />
+            <input id="hubSearch" type="text" placeholder="Filter neural/genetic hubs (e.g. P1, aIPg, LC10a, fru)..." oninput="renderKbHubs()" />
           </div>
           <div class="table-wrap"><table id="kbHubsTable"></table></div>
         </div>
@@ -272,7 +311,7 @@
       <div id="kb-sub-definitions" class="kb-sub">
         <div class="card mb-16">
           <div class="toolbar">
-            <input id="defSearch" type="text" placeholder="Search published operational definitions or tools..." oninput="renderKbDefinitions()" />
+            <input id="defSearch" type="text" placeholder="Search published definitions or tracking tools..." oninput="renderKbDefinitions()" />
             <select id="defFamily" onchange="renderKbDefinitions()"><option value="">All behavior families</option></select>
           </div>
           <div id="defCountNote" class="muted"></div>
@@ -291,16 +330,16 @@
 
       <div id="kb-sub-qa" class="kb-sub">
         <div class="card mb-16">
-          <h3>Evidence-Grounded Literature Search &amp; Synthesis</h3>
-          <p class="muted mb-12">Deterministic retrieval over curated claims, between-behavior interactions, operational definitions, and short verbatim quotes (zero hallucination).</p>
+          <h3>Evidence-Grounded Literature Search</h3>
+          <p class="muted mb-12">Deterministic retrieval over curated claims, between-behavior interactions, operational definitions, and short verbatim quotes.</p>
           <div class="toolbar">
             <input id="kbAskInput" type="text" style="flex:1;min-width:260px;" placeholder="Ask a question (e.g. How do P1 and aIPg coordinate courtship and aggression?)..." onkeydown="if(event.key==='Enter') runKbAsk()" />
             <button class="btn primary" onclick="runKbAsk()">Search Evidence</button>
           </div>
           <div class="chips mt-8">
             <button class="chip-btn" onclick="askPreset('How do P1 and aIPg coordinate courtship and aggression?')">P1 &amp; aIPg coordination</button>
-            <button class="chip-btn" onclick="askPreset('How does female deceleration trigger wing waggling and song?')">Deceleration &rarr; wing waggling</button>
-            <button class="chip-btn" onclick="askPreset('How does courtship arousal suppress looming defensive freezing?')">Courtship gating of looming</button>
+            <button class="chip-btn" onclick="askPreset('How does female deceleration trigger wing waggling and song?')">Deceleration &rarr; waggling</button>
+            <button class="chip-btn" onclick="askPreset('How does courtship arousal suppress looming defensive freezing?')">Courtship looming gate</button>
             <button class="chip-btn" onclick="askPreset('How is female headbutting or lunging operationally defined?')">Aggression definitions</button>
           </div>
         </div>
@@ -308,13 +347,12 @@
       </div>
     </section>
 
-    <!-- 7. SCIENTIST FEEDBACK HUB -->
+    <!-- 6. SCIENTIST FEEDBACK HUB -->
     <section id="tab-feedback" class="tab">
-      <div class="section-header">
-        <div>
-          <h2>Scientist Feedback Hub</h2>
-          <p class="muted">Review all items you approved, flagged, or annotated across the dashboard, add study-level suggestions, and share directly via GitHub Issue, Markdown, JSON, or email.</p>
-        </div>
+      <div class="section-intro card mb-20">
+        <div class="intro-kicker">Share Your Scientific Review</div>
+        <h2>Scientist Feedback Hub</h2>
+        <p class="prose">Review every definition, clip, figure, hypothesis, or literature record you commented on across the dashboard, add general follow-up suggestions, and send everything with one click.</p>
       </div>
 
       <div class="two-col grid mb-20">
@@ -323,28 +361,28 @@
           <p class="muted mb-12">Included automatically in exported reports and pre-filled GitHub Issues.</p>
           <div class="form-grid">
             <label>Name <input id="profName" type="text" placeholder="e.g. Dr. Jane Doe" oninput="saveProfile()" /></label>
-            <label>Lab / Affiliation <input id="profAffiliation" type="text" placeholder="e.g. Janelia / Branson Lab" oninput="saveProfile()" /></label>
+            <label>Lab / Affiliation <input id="profAffiliation" type="text" placeholder="e.g. Janelia Research Campus" oninput="saveProfile()" /></label>
             <label>Contact Email (optional) <input id="profEmail" type="text" placeholder="name@institution.org" oninput="saveProfile()" /></label>
           </div>
         </div>
 
         <div class="card">
-          <h3>Export &amp; Submit Feedback</h3>
+          <h3>Export &amp; Submit Session</h3>
           <p id="fbSummaryLine" class="muted mb-12">No items reviewed yet.</p>
           <div class="export-actions">
             <button class="btn primary" onclick="openBundledGithubIssue()">Open Bundled GitHub Issue</button>
-            <button class="btn" onclick="copyFeedbackMarkdown()">Copy Markdown Report</button>
+            <button class="btn" onclick="copyFeedbackMarkdown()">Copy Markdown</button>
             <button class="btn" onclick="downloadFeedbackMarkdown()">Download .md</button>
             <button class="btn" onclick="downloadFeedbackJson()">Download .json</button>
-            <button class="btn" onclick="openFeedbackEmail()">Open Email Draft</button>
-            <button class="btn bad-outline" onclick="clearAllFeedback()">Clear Local Session</button>
+            <button class="btn" onclick="openFeedbackEmail()">Email Draft</button>
+            <button class="btn bad-outline" onclick="clearAllFeedback()">Clear Session</button>
           </div>
           <div id="exportToast" class="toast" aria-live="polite"></div>
         </div>
       </div>
 
       <div class="card mb-20">
-        <h3>Add General Study Feedback or Suggest a Follow-Up Experiment</h3>
+        <h3>Suggest a Follow-Up Experiment or Share General Thoughts</h3>
         <div class="toolbar mt-8">
           <select id="genFbCategory">
             <option value="Follow-up Experiment">Follow-up Experiment</option>
@@ -355,8 +393,8 @@
           </select>
           <input id="genFbTitle" type="text" style="flex:1;min-width:240px;" placeholder="Short title for your suggestion or question..." />
         </div>
-        <textarea id="genFbText" rows="3" placeholder="Describe your feedback, hypothesis, control, or edge case..."></textarea>
-        <div class="toolbar mt-8">
+        <textarea id="genFbText" rows="3" placeholder="Describe your feedback, biological question, control idea, or edge case..."></textarea>
+        <div class="toolbar mt-8" style="margin-bottom:0;">
           <button class="btn primary" onclick="addGeneralFeedback()">Add to Feedback Queue</button>
         </div>
       </div>
@@ -383,7 +421,7 @@
     </div>
   </footer>
 
-  <!-- Lightbox Modal for High-Resolution Figures -->
+  <!-- Lightbox Modal -->
   <div id="lightboxModal" class="modal-bg" onclick="if(event.target===this) closeLightbox()">
     <div class="modal wide">
       <div class="modal-head">
@@ -393,13 +431,11 @@
         </div>
         <button class="btn" onclick="closeLightbox()">Close (Esc)</button>
       </div>
-      <div class="lightbox-body">
-        <img id="lightboxImg" src="" alt="" />
-      </div>
+      <div class="lightbox-body"><img id="lightboxImg" src="" alt="" /></div>
     </div>
   </div>
 
-  <!-- Paper Inspector Modal -->
+  <!-- Paper Modal -->
   <div id="paperModal" class="modal-bg" onclick="if(event.target===this) closePaperModal()">
     <div class="modal wide">
       <div class="modal-head">

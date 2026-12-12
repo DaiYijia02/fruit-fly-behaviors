@@ -1,15 +1,15 @@
 # Drosophila Social Behavior Evaluation Dashboard
 
-Live interactive scientific dashboard: **https://daiyijia02.github.io/fruit-fly-behaviors/**
+Live interactive scientific portal: **https://daiyijia02.github.io/fruit-fly-behaviors/**
 
-This portal communicates multi-behavior *Drosophila* social dynamics results and invites structured scientific feedback on:
+Designed as a guided scientific review experience—every concept, real-fly regime, model comparison, and causal experiment includes **focused single-purpose graphs** and **at least 3 slow-motion fly animations**:
 
-- **Behavior Definitions & QC** — 15 behavioral concepts, 7 partner-attribution rules, empirical feature distributions, bout-tuning diagnostics, and slow-motion fly trajectory clips (including confounders).
-- **Real-Fly Ethograms & Transitions** — 69-video bout ethograms, within-actor transitions, and dyadic actor-partner trigger/response loops across male courtship and sighted vs. blind female aggression.
-- **Real vs. Model Rollouts** — Synchronized side-by-side animations, per-event calibration metrics, kinematic quantiles, and paired counterfactual bootstrap confidence intervals.
-- **20 Social Hypotheses & Mechanisms** — Systematic scorecard across transitions, competition, internal representation probing, causal patching, policy adaptation, and sensory/temporal channel boundaries.
-- **Literature & Circuit Knowledge Base** — 24 curated publications, 112 directional between-behavior interactions, shared neural/genetic hubs, operational definitions, and short verbatim quotes.
+1. **Behavior Definitions & QC** — 15 behavioral definitions (12 kinematic + 3 JAABA benchmarks) and 7 partner-attribution rules, each backed by >= 3 slow-motion fly clips (canonical, alternate context, and borderline/confounder cases).
+2. **Real-Fly Ethograms & Transitions** — 69-video ground truth across courtship and sighted vs. blind female aggression, with 3 dedicated single-purpose graphs and 9 real-fly sequence clips (3 per regime).
+3. **Real vs. Model Evaluation** — Transparent comparison split into Strong Matches (3 side-by-side clips + focused graph) and Calibration Gaps (3 side-by-side clips + focused graph), plus interactive paired bootstrap CIs.
+4. **Causal Experiments & Mechanisms** — 20 literature-anchored hypotheses organized into 5 readable thematic chapters, each featuring a plain-English synthesis, a focused summary graph, and 3 paired Baseline vs. Counterfactual animations on the exact same physical event and seed.
+5. **Literature & Circuit KB** — 24 curated publications, 112 directional between-behavior interactions, shared neural/genetic hubs, 113 published definitions, and 406 short verbatim quotes.
 
 ## Sharing Feedback
 
-Scientists can click **Approve**, **Suggest Revision**, or **Flag Issue** directly on any item in the dashboard to submit a pre-filled [GitHub Issue](https://github.com/daiyijia02/fruit-fly-behaviors/issues) or export a complete session review as Markdown, JSON, or email from the **Feedback Hub**.
+Click **Approve**, **Suggest Revision**, or **Flag Issue** directly on any item to submit a pre-filled [GitHub Issue](https://github.com/daiyijia02/fruit-fly-behaviors/issues), or export your entire session as Markdown, JSON, or email from the **Feedback Hub**.
