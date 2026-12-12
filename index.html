@@ -1,1038 +1,418 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Drosophila Chasing Behavior Knowledge System</title>
-<style>
-  :root {
-    --bg: #f6f8fb; --card: #ffffff; --ink: #0f172a; --muted: #475569; --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --accent: #2563eb; --accent-soft: #eff6ff;
-    --ok: #047857; --ok-bg: #ecfdf5;
-    --warn: #b45309; --warn-bg: #fffbeb;
-    --bad: #be123c; --bad-bg: #fff1f2;
-    --chip: #f1f5f9;
-    --radius: 10px;
-    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 1px 3px rgba(15,23,42,.03);
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.52; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
-  header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 15px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #334155; }
-  header h1 { margin: 0; font-size: 1.08rem; font-weight: 650; letter-spacing: -0.005em; }
-  header small { color: #94a3b8; font-weight: 400; margin-left: 8px; display: inline-block; }
-  header a.hdr-link { color: #bfdbfe; text-decoration: none; font-size: 0.85rem; font-weight: 500; border: 1px solid #334155; background: rgba(255,255,255,.04); padding: 7px 12px; border-radius: 7px; white-space: nowrap; transition: background .15s, color .15s; }
-  header a.hdr-link:hover { background: #1e293b; color: #fff; border-color: #60a5fa; }
-  nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; overflow-x: auto; position: sticky; top: 0; z-index: 30; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
-  nav button { border: none; background: transparent; padding: 12px 14px; font-size: 0.88rem; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; transition: color .15s, border-color .15s; }
-  nav button:hover { color: var(--ink); }
-  nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
-  main { max-width: 1400px; margin: 22px auto; padding: 0 20px 56px; }
-  .tab { display: none; }
-  .tab.active { display: block; }
-  .grid { display: grid; gap: 16px; }
-  .grid > * { min-width: 0; }
-  .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 18px; gap: 12px; }
-  .two-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; min-width: 0; box-shadow: var(--shadow); overflow-wrap: break-word; }
-  .card.table-card { padding: 0; overflow: hidden; }
-  .kpi { padding: 15px 16px; border-top: 3px solid var(--accent); }
-  .kpi .val { font-size: 1.65rem; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .kpi .lbl { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 3px; line-height: 1.35; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-  input[type=text], select { font: inherit; font-size: 0.88rem; padding: 7px 11px; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--ink); max-width: 100%; }
-  input[type=text]:focus, select:focus { outline: 2px solid #bfdbfe; border-color: var(--accent); }
-  input[type=text] { min-width: 200px; }
-  header input[type=text] { background: rgba(255,255,255,.96); border-color: #334155; min-width: 230px; }
-  button.btn { font: inherit; font-size: 0.85rem; padding: 7px 12px; border-radius: 7px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); cursor: pointer; font-weight: 500; white-space: nowrap; }
-  button.btn:hover { background: var(--chip); }
-  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button.btn.primary:hover { background: #1d4ed8; }
-  button.btn.ok { background: var(--ok-bg); color: var(--ok); border-color: #a7f3d0; }
-  button.btn.bad { background: var(--bad-bg); color: var(--bad); border-color: #fecdd3; }
-  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .table-wrap.framed { border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
-  table { width: 100%; border-collapse: collapse; font-size: 0.855rem; background: var(--card); }
-  table.fixed-tbl { table-layout: fixed; min-width: 820px; }
-  table.compact-tbl { table-layout: fixed; min-width: 420px; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: break-word; word-wrap: break-word; }
-  th { position: static; font-size: 0.74rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.045em; color: var(--muted); background: #f1f5f9; border-bottom: 2px solid var(--border-strong); line-height: 1.35; }
-  tbody tr:nth-child(even) td { background: #fafcff; }
-  tbody tr:hover td { background: #eff6ff; }
-  tbody tr:last-child td { border-bottom: none; }
-  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
-  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; background: var(--chip); color: var(--muted); line-height: 1.35; max-width: 100%; overflow-wrap: anywhere; }
-  .badge.ok { background: var(--ok-bg); color: var(--ok); }
-  .badge.warn { background: var(--warn-bg); color: var(--warn); }
-  .badge.bad { background: var(--bad-bg); color: var(--bad); }
-  .badge.blue { background: var(--accent-soft); color: var(--accent); }
-  .quote { background: #f8fafc; border-left: 3px solid var(--accent); padding: 9px 13px; margin: 7px 0; font-size: 0.85rem; border-radius: 0 7px 7px 0; overflow-wrap: anywhere; }
-  .quote .meta { font-size: 0.76rem; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 0.84rem; }
-  .bar-row .name { flex: 0 1 190px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bar-row .track { flex: 1; min-width: 60px; height: 10px; background: var(--chip); border-radius: 999px; overflow: hidden; }
-  .bar-row .fill { height: 100%; background: var(--accent); border-radius: 999px; }
-  .bar-row .cnt { flex: 0 0 34px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
-  .link-btn { background: none; border: none; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; text-align: left; overflow-wrap: anywhere; }
-  .link-btn:hover { color: #1d4ed8; }
-  .muted { color: var(--muted); font-size: 0.84rem; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.79rem; overflow-wrap: anywhere; }
-  .pill { border: 1px solid var(--border-strong); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 0.82rem; cursor: pointer; color: var(--ink); text-align: left; }
-  .pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.58); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
-  .modal-bg.open { display: flex; }
-  .modal { background: #fff; border-radius: 12px; max-width: 980px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 26px; box-shadow: 0 24px 50px rgba(0,0,0,.28); }
-  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
-  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin-top: 14px; }
-  .compare-grid > * { min-width: 0; }
-  .pred-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .pred-jump a { text-decoration: none; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); font-weight: 600; }
-  .pred-jump a:hover { border-color: var(--accent); color: var(--accent); }
-  .pred-jump a.ok { background: var(--ok-bg); color: var(--ok); border-color: #a7f3d0; }
-  .pred-jump a.warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
-  .pred-jump a.bad { background: var(--bad-bg); color: var(--bad); border-color: #fecdd3; }
-  .pred-media { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
-  .pred-fig-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; text-align: center; }
-  .pred-fig-box img { max-width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; display: block; margin: 0 auto; }
-  .pred-gifs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
-  .pred-gif-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .pred-gif-card img { width: 100%; height: auto; border-radius: 4px; cursor: zoom-in; background: #fff; }
-  .pred-gif-cap { font-size: 0.8rem; color: var(--muted); }
-  details.pred-details { margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: #fcfdff; }
-  details.pred-details summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--ink); }
-  .pred-tbl th { position: static; font-size: 0.74rem; white-space: nowrap; }
-  .pred-tbl td { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.79rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .pred-tbl td.cond-col { font-weight: 600; white-space: normal; min-width: 180px; }
-  .d-neg-strong { background: #dbeafe !important; color: #1e3a8a; font-weight: 600; }
-  .d-neg-mid { background: #eff6ff !important; color: #1d4ed8; }
-  .d-pos-strong { background: #fee2e2 !important; color: #991b1b; font-weight: 600; }
-  .d-pos-mid { background: #fff1f2 !important; color: #be123c; }
-  .modal.wide { max-width: 1220px; }
-  h2 { margin: 0 0 12px; font-size: 1.06rem; font-weight: 650; letter-spacing: -0.01em; }
-  h3 { margin: 14px 0 8px; font-size: 0.94rem; font-weight: 600; }
-  footer { max-width: 1400px; margin: 0 auto 36px; padding: 0 20px; color: var(--muted); font-size: 0.8rem; }
-  @media (max-width: 720px) {
-    header, nav { padding-left: 14px; padding-right: 14px; }
-    main { padding: 0 12px 40px; margin-top: 14px; }
-    header input[type=text], input[type=text] { min-width: 0; width: 100%; }
-  }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Drosophila Social Behavior Evaluation Dashboard</title>
+  <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
-<header>
-  <h1>Drosophila Chasing Behavior Knowledge System <small>Evidence-centered KB &amp; APF model bridge</small></h1>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <input id="globalSearch" type="text" placeholder="Search KB &amp; ask question (Enter)..." style="min-width:250px;" />
-    <a class="hdr-link" href="examples/">Episode-Onset GIF Gallery →</a>
-    <a class="hdr-link" href="rat-sandboxes/">Rat Sandboxes Comparison →</a>
-    <a class="hdr-link" href="evaluation-guide/">Evaluation Skill Guide →</a>
-  </div>
-</header>
-
-<nav id="nav">
-  <button class="active" data-tab="overview">Overview</button>
-  <button data-tab="literature">Literature</button>
-  <button data-tab="definitions">Definitions</button>
-  <button data-tab="experiments">Experiments &amp; Compare</button>
-  <button data-tab="mechanisms">Mechanisms &amp; Contexts</button>
-  <button data-tab="predictions">APF Predictions</button>
-  <button data-tab="assistant">Research Assistant</button>
-  <button data-tab="review">Evidence Review</button>
-</nav>
-
-<main>
-  <div id="loadingBanner" class="card muted">Loading knowledge base bundle (<code>data/kb.json</code>)...</div>
-
-  <section id="tab-overview" class="tab active">
-    <div id="overviewKpis" class="grid kpi-grid"></div>
-    <div class="grid two-col">
-      <div class="card"><h2>Experiments by Social Context</h2><div id="ctxBars"></div></div>
-      <div class="card"><h2>Publications by Chasing Relevance</h2><div id="relBars"></div></div>
-      <div class="card"><h2>Top Biological Mechanisms</h2><div class="table-wrap framed" id="topEntities"></div></div>
-      <div class="card"><h2>APF Predictions &amp; Research Gaps</h2><div id="predReviewBox"></div></div>
-    </div>
-  </section>
-
-  <section id="tab-literature" class="tab">
-    <div class="toolbar">
-      <input id="litQ" type="text" placeholder="Filter title, author, DOI, rationale..." oninput="renderLiterature()" />
-      <select id="litCtx" onchange="renderLiterature()"><option value="">All contexts</option></select>
-      <select id="litType" onchange="renderLiterature()">
-        <option value="">All types</option>
-        <option value="primary_research">primary_research</option>
-        <option value="methods">methods</option>
-        <option value="review">review</option>
-      </select>
-      <select id="litRel" onchange="renderLiterature()">
-        <option value="">All relevance</option>
-        <option value="studied">studied</option>
-        <option value="measured">measured</option>
-        <option value="composite_only">composite_only</option>
-        <option value="mentioned">mentioned</option>
-        <option value="not_relevant">not_relevant</option>
-      </select>
-    </div>
-    <div class="card table-card"><div class="table-wrap" id="litTable"></div></div>
-  </section>
-
-  <section id="tab-definitions" class="tab">
-    <div class="toolbar">
-      <input id="defQ" type="text" placeholder="Search term, tool, threshold..." oninput="renderDefinitions()" />
-      <select id="defCls" onchange="renderDefinitions()"><option value="">All classifications</option></select>
-      <select id="defCtx" onchange="renderDefinitions()"><option value="">All contexts</option></select>
-      <select id="defDet" onchange="renderDefinitions()">
-        <option value="">All detection</option>
-        <option value="automated">automated</option>
-        <option value="semi_automated">semi_automated</option>
-        <option value="manual">manual</option>
-        <option value="unknown">unknown</option>
-      </select>
-    </div>
-    <div class="card table-card"><div class="table-wrap" id="defTable"></div></div>
-  </section>
-
-  <section id="tab-experiments" class="tab">
-    <div class="toolbar">
-      <input id="expQ" type="text" placeholder="Search question, intervention, entity..." oninput="renderExperiments()" />
-      <select id="expCtx" onchange="renderExperiments()"><option value="">All contexts</option></select>
-      <select id="expIv" onchange="renderExperiments()">
-        <option value="">All intervention kinds</option>
-        <option value="none">none</option>
-        <option value="optogenetic_activation">optogenetic_activation</option>
-        <option value="thermogenetic_activation">thermogenetic_activation</option>
-        <option value="silencing">silencing</option>
-        <option value="mutation">mutation</option>
-        <option value="rnai">rnai</option>
-        <option value="sensory_manipulation">sensory_manipulation</option>
-        <option value="environmental">environmental</option>
-        <option value="social_experience">social_experience</option>
-        <option value="ablation">ablation</option>
-      </select>
-      <button class="btn ok" onclick="compareSelected()">Compare Selected (<span id="cmpCount">0</span>)</button>
-      <button class="btn" onclick="clearCompare()">Clear</button>
-    </div>
-    <div id="compareArea"></div>
-    <div class="card table-card" style="margin-top:12px;"><div class="table-wrap" id="expTable"></div></div>
-  </section>
-
-  <section id="tab-mechanisms" class="tab">
-    <div class="toolbar">
-      <input id="entQ" type="text" placeholder="Search gene, neuron, pheromone, FBgn/FBbt..." oninput="renderMechanisms()" />
-      <select id="entKind" onchange="renderMechanisms()">
-        <option value="">All kinds</option>
-        <option value="neuron">neuron</option>
-        <option value="gene">gene</option>
-        <option value="receptor">receptor</option>
-        <option value="pheromone">pheromone</option>
-        <option value="neuromodulator">neuromodulator</option>
-        <option value="sensory_pathway">sensory_pathway</option>
-        <option value="genotype">genotype</option>
-        <option value="other">other</option>
-      </select>
-    </div>
-    <div class="card" style="margin-bottom:14px;"><h2>Courtship vs. Aggression vs. Female Chasing</h2><div class="table-wrap framed" id="ctxCompareBox"></div></div>
-    <div class="card" style="margin-bottom:14px;"><h2>Divergent / Context-Dependent Effects</h2><div id="contraBox"></div></div>
-    <div class="card"><h2>Biological Entities &amp; Evidence Links</h2><div class="table-wrap framed" id="entTable"></div></div>
-  </section>
-
-  <section id="tab-predictions" class="tab">
-    <div id="predHero"></div>
-    <div id="predJumpBar" class="pred-jump"></div>
-    <div class="toolbar">
-      <select id="predReach" onchange="renderPredictions()">
-        <option value="">All reachability</option>
-        <option value="yes">reachable: yes</option>
-        <option value="partial">reachable: partial</option>
-        <option value="no">reachable: no</option>
-      </select>
-      <select id="predStatus" onchange="renderPredictions()">
-        <option value="">All status</option>
-        <option value="run">run</option>
-        <option value="coded">coded</option>
-        <option value="open">open</option>
-      </select>
-      <select id="predAgree" onchange="renderPredictions()">
-        <option value="">All agreement</option>
-        <option value="agrees">agrees</option>
-        <option value="partial">partial</option>
-        <option value="disagrees">disagrees</option>
-        <option value="untested">untested</option>
-      </select>
-    </div>
-    <div id="predList" class="grid"></div>
-  </section>
-
-  <section id="tab-assistant" class="tab">
-    <div class="card" style="margin-bottom:14px;">
-      <h2>Evidence-Grounded Research Assistant</h2>
-      <p class="muted" style="margin-top:0;">Client-side evidence retrieval separating primary reported results from authors' interpretations and open gaps, with verbatim quotes.</p>
-      <div class="toolbar">
-        <input id="askInput" type="text" style="flex:1;" placeholder="Ask a scientific question about Drosophila chasing..." />
-        <button class="btn primary" onclick="runAsk()">Ask</button>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-kicker">Interactive Scientific Dashboard &amp; Review Portal</div>
+        <h1 id="siteTitle">Drosophila Social Behavior Evaluation Dashboard</h1>
+        <p id="siteSubtitle" class="brand-sub">Behavioral definitions, real-fly dynamics, FlyLLM simulations, mechanistic tests &amp; literature synthesis</p>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button class="pill" onclick="askPreset(this.textContent)">What is known about chasing behavior in Drosophila, how is it experimentally defined, and which biological mechanisms influence it?</button>
-        <button class="pill" onclick="askPreset(this.textContent)">How does chasing in courtship differ from chasing in aggression and female chasing?</button>
-        <button class="pill" onclick="askPreset(this.textContent)">How do LC10a, P1, pC1d, and aIPg neurons influence chasing?</button>
-        <button class="pill" onclick="askPreset(this.textContent)">Which experiments show contradictory or context-dependent effects?</button>
-        <button class="pill" onclick="askPreset(this.textContent)">Where does the APF model agree or disagree with real flies, and what research gaps remain?</button>
+      <div class="header-actions">
+        <button id="openFeedbackBtn" class="feedback-pill" onclick="showTab('feedback')" title="Review and export your scientist feedback">
+          <span class="dot"></span>
+          <span>Feedback Hub</span>
+          <span id="hdrFeedbackCount" class="pill-count">0</span>
+        </button>
       </div>
     </div>
-    <div id="askOutput"></div>
-  </section>
+  </header>
 
-  <section id="tab-review" class="tab">
-    <div class="card" style="margin-bottom:14px;">
-      <p class="muted" style="margin-top:0;">Static mode saves your review marks locally in this browser (<code>localStorage</code>). Click <b>Download review_patch.json</b> to export your decisions for committing back to canonical YAML.</p>
-      <div class="toolbar" style="margin-bottom:0;">
-        <label class="muted">Reviewer:</label>
-        <input id="revUser" type="text" value="researcher" style="min-width:150px;" />
-        <select id="revKind" onchange="renderReviewQueue()">
-          <option value="claim">Claims</option>
-          <option value="definition">Definitions</option>
-          <option value="experiment">Experiments</option>
-          <option value="prediction">APF Predictions</option>
-        </select>
-        <select id="revState" onchange="renderReviewQueue()">
-          <option value="machine">Unreviewed (machine)</option>
-          <option value="">All states</option>
-          <option value="approved">approved</option>
-          <option value="rejected">rejected</option>
-        </select>
-        <button class="btn primary" onclick="downloadReviews()">Download review_patch.json (<span id="revSavedCount">0</span>)</button>
-      </div>
+  <nav id="mainNav" class="main-nav" aria-label="Dashboard sections">
+    <div class="nav-inner">
+      <button class="active" data-tab="overview">Overview</button>
+      <button data-tab="concepts">Behavior Definitions &amp; QC</button>
+      <button data-tab="transitions">Real Ethograms &amp; Transitions</button>
+      <button data-tab="real_vs_model">Real vs. Model Rollouts</button>
+      <button data-tab="hypotheses">20 Hypotheses &amp; Mechanisms</button>
+      <button data-tab="literature">Literature &amp; Circuit KB</button>
+      <button data-tab="feedback">Scientist Feedback Hub <span id="navFeedbackBadge" class="mini-badge">0</span></button>
     </div>
-    <div id="reviewList" class="grid"></div>
-  </section>
-</main>
+  </nav>
 
-<footer id="footerNote"></footer>
+  <main class="container">
+    <div id="loadingBanner" class="card loading-banner">Loading scientific dashboard data&hellip;</div>
 
-<div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
-  <div class="modal">
-    <div class="modal-head">
-      <div id="modalTitle"></div>
-      <button class="btn" onclick="closeModal()">Close</button>
-    </div>
-    <div id="modalBody"></div>
-  </div>
-</div>
+    <!-- 1. OVERVIEW -->
+    <section id="tab-overview" class="tab active">
+      <div id="overviewKpis" class="kpi-grid"></div>
 
-<script>
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const STOP = new Set(['a','an','and','are','as','at','be','between','by','can','do','does','for','from','how','in','is','it','of','on','or','that','the','this','to','under','was','what','when','where','which','who','why','with']);
-const REV_STORAGE_KEY = 'chasing_kb_reviews_v1';
-
-let KB = null;
-let PRED_RESULTS = null;
-let EV_MAP = {};
-let RES_EV_MAP = {};
-let EXP_MAP = {};
-const selectedExps = new Set();
-let localReviews = {};
-try { localReviews = JSON.parse(localStorage.getItem(REV_STORAGE_KEY) || '{}'); } catch (_) {}
-
-function getReview(kind, id, fallback) {
-  return localReviews[kind + ':' + id] || { review: fallback || 'machine', reviewer: null, reviewed_on: null, review_note: null };
-}
-
-function showTab(name) {
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
-  if (!KB) return;
-  if (name === 'literature') renderLiterature();
-  if (name === 'definitions') renderDefinitions();
-  if (name === 'experiments') renderExperiments();
-  if (name === 'mechanisms') { renderMechanisms(); renderContextComparison(); renderContradictions(); }
-  if (name === 'predictions') renderPredictions();
-  if (name === 'review') renderReviewQueue();
-}
-
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
-document.getElementById('globalSearch').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.value.trim()) {
-    document.getElementById('askInput').value = e.target.value.trim();
-    showTab('assistant');
-    runAsk();
-  }
-});
-document.getElementById('askInput').addEventListener('keydown', e => { if (e.key === 'Enter') runAsk(); });
-
-function renderBars(el, obj) {
-  const entries = Object.entries(obj || {}).sort((a,b) => b[1] - a[1]);
-  const max = Math.max(1, ...entries.map(e => e[1]));
-  el.innerHTML = entries.map(([k,v]) => `
-    <div class="bar-row">
-      <div class="name mono">${esc(k)}</div>
-      <div class="track"><div class="fill" style="width:${(v/max*100).toFixed(1)}%"></div></div>
-      <div class="cnt">${v}</div>
-    </div>`).join('') || '<span class="muted">None</span>';
-}
-
-function agreeBadge(a) {
-  const cls = a === 'agrees' ? 'ok' : a === 'disagrees' ? 'bad' : a === 'partial' ? 'warn' : '';
-  return `<span class="badge ${cls}">${esc(a)}</span>`;
-}
-function revBadge(r) {
-  const cls = (r === 'approved' || r === 'corrected') ? 'ok' : r === 'rejected' ? 'bad' : 'warn';
-  return `<span class="badge ${cls}">${esc(r)}</span>`;
-}
-function extLink(e) {
-  const links = [];
-  if (e.flybase) links.push(`<a target="_blank" rel="noopener" href="https://flybase.org/reports/${esc(e.flybase)}">${esc(e.flybase)}</a>`);
-  if (e.vfb) links.push(`<a target="_blank" rel="noopener" href="https://v2.virtualflybrain.org/org.geppetto.frontend/geppetto?id=${esc(e.vfb.replace(':','_'))}">${esc(e.vfb)}</a>`);
-  return links.join(' · ') || '<span class="muted">unresolved</span>';
-}
-
-function renderOverview() {
-  const d = KB.overview;
-  const ctxs = d.ontology.filter(t => t.level === 'context');
-  const clss = d.ontology.filter(t => t.level === 'classification');
-  for (const selId of ['litCtx', 'defCtx', 'expCtx']) {
-    const sel = document.getElementById(selId);
-    if (sel.options.length <= 1) ctxs.forEach(c => sel.add(new Option(c.id, c.id)));
-  }
-  const dcls = document.getElementById('defCls');
-  if (dcls.options.length <= 1) clss.forEach(c => dcls.add(new Option(c.id, c.id)));
-
-  const c = d.counts;
-  const kpis = [
-    [c.publications, `Papers (${c.primary_research} primary · ${c.methods} methods · ${c.reviews} reviews)`],
-    [c.definitions, 'Operational Definitions'],
-    [c.experiments, `Experiments (${c.results} results)`],
-    [c.claims, `Claims (${c.reported_result_claims} reported · ${c.interpretation_claims} interp)`],
-    [c.evidence_quotes, 'Verbatim Evidence Quotes'],
-    [`${c.entities_resolved}/${c.entities}`, 'Resolved Entities (FBgn/FBbt)'],
-    [c.predictions, 'APF Model Predictions'],
-  ];
-  document.getElementById('overviewKpis').innerHTML = kpis.map(([v,l]) =>
-    `<div class="card kpi"><div class="val">${esc(v)}</div><div class="lbl">${esc(l)}</div></div>`
-  ).join('');
-  renderBars(document.getElementById('ctxBars'), d.experiments_by_context);
-  renderBars(document.getElementById('relBars'), d.by_relevance);
-  document.getElementById('topEntities').innerHTML = `<table class="compact-tbl"><colgroup><col style="width:36%"><col style="width:22%"><col style="width:26%"><col style="width:16%"></colgroup><thead><tr><th>Entity</th><th>Kind</th><th>External ID</th><th class="num">Mentions</th></tr></thead><tbody>` +
-    d.top_entities.map(e => `<tr><td><b>${esc(e.name)}</b></td><td><span class="badge">${esc(e.kind)}</span></td><td class="mono">${extLink(e)}</td><td class="num">${e.mentions}</td></tr>`).join('') + `</tbody></table>`;
-  document.getElementById('predReviewBox').innerHTML = `
-    <p><b>APF Predictions by status:</b> ${Object.entries(d.predictions_by_status).map(([k,v])=>`<span class="badge blue">${esc(k)}: ${v}</span>`).join(' ')}</p>
-    <p><b>APF Fly-vs-Model agreement:</b> ${Object.entries(d.predictions_by_agreement).map(([k,v])=>`${agreeBadge(k+': '+v)}`).join(' ')}</p>
-    ${PRED_RESULTS ? `<p style="margin:10px 0;"><button class="btn primary" onclick="showTab('predictions')">Explore All 15 Prediction Figures &amp; Animations (v6_strat36 · 7 Models) →</button></p>` : ''}
-    <h3>Key Open Gaps (Generated Opportunities)</h3>` +
-    KB.gaps.gaps.slice(0, 4).map(g => `<div style="margin:6px 0;"><span class="badge warn">${esc(g.category)}</span> <b>${esc(g.title)}</b><div class="muted">${esc(g.detail)}</div></div>`).join('');
-}
-
-function renderLiterature() {
-  const q = document.getElementById('litQ').value.trim().toLowerCase();
-  const ctx = document.getElementById('litCtx').value;
-  const tp = document.getElementById('litType').value;
-  const rel = document.getElementById('litRel').value;
-  const items = KB.publications.filter(p => {
-    if (ctx && !p.contexts.includes(ctx)) return false;
-    if (tp && p.publication_type !== tp) return false;
-    if (rel && p.chasing_relevance !== rel) return false;
-    if (q) {
-      const blob = [p.id, p.title, p.authors.join(' '), p.venue, p.year, p.doi, p.screening_rationale].join(' ').toLowerCase();
-      if (!blob.includes(q)) return false;
-    }
-    return true;
-  });
-  document.getElementById('litTable').innerHTML = `<table class="fixed-tbl"><colgroup><col style="width:41%"><col style="width:7%"><col style="width:16%"><col style="width:19%"><col style="width:17%"></colgroup><thead><tr><th>Paper (${items.length})</th><th class="num">Year</th><th>Type / Relevance</th><th>Contexts</th><th>Extracted</th></tr></thead><tbody>` +
-    items.map(p => `<tr>
-      <td><button class="link-btn" onclick="openPaper('${esc(p.id)}')"><b>${esc(p.title)}</b></button><div class="muted mono" style="margin-top:3px;">${esc(p.id)} · ${esc(p.venue||'')} ${p.doi ? `· <a target="_blank" rel="noopener" href="https://doi.org/${esc(p.doi)}">DOI</a>` : ''} ${p.pmcid ? `· <a target="_blank" rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/${esc(p.pmcid)}/">${esc(p.pmcid)}</a>` : ''}</div></td>
-      <td class="num">${esc(p.year||'')}</td>
-      <td><div class="chips"><span class="badge">${esc(p.publication_type)}</span><span class="badge ${p.chasing_relevance==='studied'?'ok':p.chasing_relevance==='composite_only'?'warn':''}">${esc(p.chasing_relevance)}</span></div></td>
-      <td><div class="chips">${p.contexts.map(x=>`<span class="badge blue">${esc(x)}</span>`).join('')}</div></td>
-      <td class="mono">${p.n_definitions} def · ${p.n_experiments} exp<br>${p.n_claims} clm · ${p.n_evidence} ev</td>
-    </tr>`).join('') + `</tbody></table>`;
-}
-
-function quoteHtml(eid) {
-  const e = EV_MAP[eid];
-  if (!e) return '';
-  return `<div class="quote">"${esc(e.quote)}"<div class="meta"><span class="mono">${esc(e.id)}</span><span>${esc(e.section||('page '+e.page))}</span><span class="mono">${esc(e.passage_id||'')}</span></div></div>`;
-}
-
-function openPaper(pubId) {
-  const p = KB.publications.find(x => x.id === pubId);
-  if (!p) return;
-  const defs = KB.definitions.filter(x => x.publication === pubId);
-  const exps = KB.experiments.filter(x => x.publication === pubId);
-  const claims = KB.claims.filter(x => x.publication === pubId);
-  document.getElementById('modalTitle').innerHTML = `<h2>${esc(p.title)}</h2><div class="muted">${esc((p.authors||[]).slice(0,6).join(', '))} (${esc(p.year)}) · <i>${esc(p.venue||'')}</i> · <span class="mono">${esc(p.id)}</span> ${p.doi?`· <a target="_blank" rel="noopener" href="https://doi.org/${esc(p.doi)}">DOI</a>`:''}</div>`;
-  let html = `<h3>Definitions (${defs.length})</h3>` + (defs.map(df => `
-    <div class="card" style="margin-bottom:8px;">
-      <b>${esc(df.original_term)}</b> <span class="badge blue">${esc(df.classification)}</span> <span class="badge">${esc(df.context)}</span> <span class="badge">${esc(df.detection)}${df.tool?' · '+esc(df.tool):''}</span>
-      <p style="margin:6px 0;">${esc(df.operational_definition||'Not reported')}</p>
-      ${(df.evidence||[]).slice(0,2).map(quoteHtml).join('')}
-    </div>`).join('') || '<p class="muted">None</p>');
-
-  html += `<h3>Experiments (${exps.length})</h3>` + (exps.map(ex => `
-    <div class="card" style="margin-bottom:8px;">
-      <div class="mono muted">${esc(ex.id)} · ${esc(ex.context)} · ${esc(ex.intervention.kind)}</div>
-      <b>${esc(ex.question||ex.id)}</b>
-      <p style="margin:4px 0;"><b>Intervention:</b> ${esc(ex.intervention.description||'—')} | <b>Control:</b> ${esc(ex.control||'—')}</p>
-      ${ex.results.map(r => `<div style="margin:6px 0;padding-left:10px;border-left:2px solid var(--border);">
-        <span class="badge ${r.direction==='increase'?'ok':r.direction==='decrease'?'bad':'warn'}">${esc(r.direction)}</span>
-        <b>${esc(r.group)}</b> vs ${esc(r.comparison||'—')}: ${esc(r.magnitude||'')} <span class="muted">${esc(r.statistics||'')} ${r.sample_size?'(n='+esc(r.sample_size)+')':''}</span>
-        ${r.confounds.length ? `<div class="muted">Confounds: ${esc(r.confounds.join('; '))}</div>` : ''}
-        ${(r.evidence||[]).slice(0,1).map(quoteHtml).join('')}
-      </div>`).join('')}
-    </div>`).join('') || '<p class="muted">None (review or mentioned-only paper)</p>');
-
-  html += `<h3>Claims (${claims.length})</h3>` + (claims.map(c => `
-    <div class="card" style="margin-bottom:8px;">
-      <span class="badge ${c.origin==='reported_result'?'ok':'warn'}">${esc(c.origin)}</span>
-      <span class="badge blue">${esc(c.causal_status)}</span> ${revBadge(getReview('claim', c.id, c.review).review)}
-      <p style="margin:6px 0;">${esc(c.statement)}</p>
-      ${c.conditions.length ? `<div class="muted">Conditions: ${esc(c.conditions.join(' · '))}</div>` : ''}
-    </div>`).join('') || '<p class="muted">None</p>');
-
-  document.getElementById('modalBody').innerHTML = html;
-  document.getElementById('modalBg').classList.add('open');
-}
-
-function closeModal() {
-  document.getElementById('modalBg').classList.remove('open');
-  document.querySelector('#modalBg .modal')?.classList.remove('wide');
-}
-
-function openMediaModal(src, title, subtitle) {
-  document.getElementById('modalTitle').innerHTML = `<h2>${esc(title)}</h2>${subtitle ? `<div class="muted">${esc(subtitle)}</div>` : ''}`;
-  document.getElementById('modalBody').innerHTML = `
-    <div style="text-align:center;">
-      <img src="${esc(src)}" alt="${esc(title)}" style="max-width:100%;height:auto;border-radius:6px;border:1px solid var(--border);" />
-      <div style="margin-top:10px;"><a class="btn" target="_blank" rel="noopener" href="${esc(src)}">Open full-resolution file in new tab ↗</a></div>
-    </div>`;
-  document.querySelector('#modalBg .modal')?.classList.add('wide');
-  document.getElementById('modalBg').classList.add('open');
-}
-
-function renderDefinitions() {
-  const q = document.getElementById('defQ').value.trim().toLowerCase();
-  const cls = document.getElementById('defCls').value;
-  const ctx = document.getElementById('defCtx').value;
-  const det = document.getElementById('defDet').value;
-  const items = KB.definitions.filter(df => {
-    if (cls && df.classification !== cls) return false;
-    if (ctx && df.context !== ctx) return false;
-    if (det && df.detection !== det) return false;
-    if (q) {
-      const blob = [df.publication, df.original_term, df.classification, df.context, df.tool, df.operational_definition, df.spatial_summary, df.temporal_summary, df.kinematic_summary].join(' ').toLowerCase();
-      if (!blob.includes(q)) return false;
-    }
-    return true;
-  });
-  document.getElementById('defTable').innerHTML = `<table class="fixed-tbl" style="min-width:980px;"><colgroup><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:27%"><col style="width:17%"><col style="width:14%"></colgroup><thead><tr><th>Paper (${items.length})</th><th>Term &amp; Level-2</th><th>Context / Detection</th><th>Operational Definition</th><th>Spatial / Temporal / Kinematic</th><th>Comparability</th></tr></thead><tbody>` +
-    items.map(df => `<tr>
-      <td><button class="link-btn mono" onclick="openPaper('${esc(df.publication)}')">${esc(df.publication)}</button><div class="muted">${esc(df.year||'')}</div></td>
-      <td><b>${esc(df.original_term)}</b><div class="chips" style="margin-top:4px;"><span class="badge blue">${esc(df.classification)}</span></div></td>
-      <td><div class="chips"><span class="badge">${esc(df.context)}</span><span class="badge">${esc(df.detection)}${df.tool?' · '+esc(df.tool):''}</span></div></td>
-      <td>${esc(df.operational_definition||'Not reported')}</td>
-      <td class="muted">${[df.spatial_summary&&'<b>Spatial:</b> '+esc(df.spatial_summary), df.temporal_summary&&'<b>Temporal:</b> '+esc(df.temporal_summary), df.kinematic_summary&&'<b>Kinematic:</b> '+esc(df.kinematic_summary)].filter(Boolean).join('<br>') || '—'}</td>
-      <td><div class="chips">${df.is_composite ? '<span class="badge warn">composite</span>' : '<span class="badge ok">separate</span>'}</div>${df.comparability_notes.map(n=>`<div class="muted" style="margin-top:4px;">${esc(n)}</div>`).join('')}</td>
-    </tr>`).join('') + `</tbody></table>`;
-}
-
-function renderExperiments() {
-  const q = document.getElementById('expQ').value.trim().toLowerCase();
-  const ctx = document.getElementById('expCtx').value;
-  const iv = document.getElementById('expIv').value;
-  const items = KB.experiments.filter(ex => {
-    if (ctx && ex.context !== ctx) return false;
-    if (iv && ex.intervention.kind !== iv) return false;
-    if (q) {
-      const blob = [ex.id, ex.publication, ex.question, ex.context, ex.intervention.kind, ex.intervention.description, (ex.intervention.entities||[]).join(' ')].join(' ').toLowerCase();
-      if (!blob.includes(q)) return false;
-    }
-    return true;
-  });
-  document.getElementById('expTable').innerHTML = `<table class="fixed-tbl" style="min-width:920px;"><colgroup><col style="width:5%"><col style="width:28%"><col style="width:13%"><col style="width:25%"><col style="width:17%"><col style="width:12%"></colgroup><thead><tr><th>Cmp</th><th>Experiment (${items.length})</th><th>Context</th><th>Intervention</th><th>Entities</th><th>Directions</th></tr></thead><tbody>` +
-    items.map(ex => {
-      const dirs = [...new Set(ex.results.map(r => r.direction))];
-      return `<tr>
-        <td><input type="checkbox" ${selectedExps.has(ex.id)?'checked':''} onchange="toggleExp('${esc(ex.id)}', this.checked)" /></td>
-        <td><button class="link-btn mono" onclick="openPaper('${esc(ex.publication)}')">${esc(ex.id)}</button><div style="margin-top:3px;">${esc(ex.question||'')}</div></td>
-        <td><div class="chips"><span class="badge blue">${esc(ex.context)}</span></div></td>
-        <td><div class="chips"><span class="badge">${esc(ex.intervention.kind)}</span></div><div class="muted" style="margin-top:3px;">${esc(ex.intervention.description||'')}</div></td>
-        <td><div class="chips">${(ex.intervention.entities||[]).map(e=>`<span class="badge mono">${esc(e)}</span>`).join('')}</div></td>
-        <td><div class="chips">${dirs.map(dir=>`<span class="badge ${dir==='increase'?'ok':dir==='decrease'?'bad':'warn'}">${esc(dir)}</span>`).join('')}</div></td>
-      </tr>`;
-    }).join('') + `</tbody></table>`;
-}
-
-function toggleExp(id, on) {
-  if (on) selectedExps.add(id); else selectedExps.delete(id);
-  document.getElementById('cmpCount').textContent = selectedExps.size;
-}
-function clearCompare() {
-  selectedExps.clear();
-  document.getElementById('cmpCount').textContent = '0';
-  document.getElementById('compareArea').innerHTML = '';
-  renderExperiments();
-}
-function compareSelected() {
-  if (selectedExps.size < 2) { alert('Select at least 2 experiments to compare side by side.'); return; }
-  const exps = [...selectedExps].map(id => EXP_MAP[id]).filter(Boolean);
-  document.getElementById('compareArea').innerHTML = `<div class="card"><h2>Side-by-Side Comparison (${exps.length})</h2><div class="compare-grid">` +
-    exps.map(ex => `<div class="card" style="background:#f8fafc;">
-      <div class="mono muted">${esc(ex.id)} (${esc(ex.year)})</div>
-      <h3>${esc(ex.question||ex.id)}</h3>
-      <p><b>Context:</b> <span class="badge blue">${esc(ex.context)}</span> · <b>Intervention:</b> ${esc(ex.intervention.kind)} — ${esc(ex.intervention.description||'—')}</p>
-      <p><b>Control:</b> ${esc(ex.control||'Not reported')}</p>
-      <p><b>Definitions:</b> ${ex.definitions.map(df=>`${esc(df.original_term)} (${esc(df.classification)}, ${esc(df.tool||df.detection)})`).join('; ') || '—'}</p>
-      ${ex.results.map(r => `<div class="quote"><span class="badge ${r.direction==='increase'?'ok':r.direction==='decrease'?'bad':'warn'}">${esc(r.direction)}</span> <b>${esc(r.group)}</b>: ${esc(r.magnitude||'')} <span class="muted">${esc(r.statistics||'')}</span></div>`).join('')}
-    </div>`).join('') + `</div></div>`;
-}
-
-function renderMechanisms() {
-  const q = document.getElementById('entQ').value.trim().toLowerCase();
-  const kind = document.getElementById('entKind').value;
-  const items = KB.entities.filter(e => {
-    if (kind && e.kind !== kind) return false;
-    if (q) {
-      const blob = [e.id, e.name, e.kind, (e.synonyms||[]).join(' '), e.flybase, e.vfb, e.note].join(' ').toLowerCase();
-      if (!blob.includes(q)) return false;
-    }
-    return true;
-  });
-  document.getElementById('entTable').innerHTML = `<table class="fixed-tbl" style="min-width:920px;"><colgroup><col style="width:27%"><col style="width:11%"><col style="width:13%"><col style="width:21%"><col style="width:12%"><col style="width:16%"></colgroup><thead><tr><th>Entity (${items.length})</th><th>Kind</th><th>FlyBase / VFB</th><th>Papers</th><th>Exp / Claims</th><th>Effect Directions</th></tr></thead><tbody>` +
-    items.map(e => `<tr>
-      <td><b>${esc(e.name)}</b> <span class="mono muted">${esc(e.id)}</span>${e.note?`<div class="muted" style="margin-top:3px;">${esc(e.note)}</div>`:''}</td>
-      <td><span class="badge">${esc(e.kind)}</span></td>
-      <td class="mono">${extLink(e)}</td>
-      <td><div class="chips">${e.publications.map(p=>`<button class="link-btn mono" onclick="openPaper('${esc(p)}')">${esc(p)}</button>`).join('')}</div></td>
-      <td class="mono">${e.n_experiments} exp<br>${e.n_claims} clm</td>
-      <td><div class="chips">${Object.entries(e.effect_directions).map(([k,v])=>`<span class="badge ${k==='increase'?'ok':k==='decrease'?'bad':'warn'}">${esc(k)}: ${v}</span>`).join('')}</div></td>
-    </tr>`).join('') + `</tbody></table>`;
-}
-
-function renderContextComparison() {
-  const d = KB.compare_contexts;
-  document.getElementById('ctxCompareBox').innerHTML = `<table class="fixed-tbl" style="min-width:860px;"><colgroup><col style="width:20%"><col style="width:13%"><col style="width:24%"><col style="width:25%"><col style="width:18%"></colgroup><thead><tr><th>Context</th><th>Papers / Defs / Exps</th><th>Top Classifications</th><th>Top Mechanisms</th><th>Demonstrated vs. Interp.</th></tr></thead><tbody>` +
-    d.contexts.map(k => {
-      const c = d.comparison[k];
-      return `<tr>
-        <td><b>${esc(c.label)}</b><div class="mono muted">${esc(k)}</div></td>
-        <td class="mono">${c.n_publications}p · ${c.n_definitions}d · ${c.n_experiments}e</td>
-        <td><div class="chips">${Object.entries(c.classifications).slice(0,4).map(([x,n])=>`<span class="badge blue">${esc(x)}: ${n}</span>`).join('')}</div></td>
-        <td><div class="chips">${c.top_entities.slice(0,5).map(e=>`<span class="badge">${esc(e.name)}</span>`).join('')}</div></td>
-        <td class="mono">${c.n_reported_claims} reported<br>${c.n_interpretation_claims} interp</td>
-      </tr>`;
-    }).join('') + `</tbody></table>`;
-}
-
-function renderContradictions() {
-  document.getElementById('contraBox').innerHTML = KB.contradictions.slice(0, 12).map(c => `
-    <div style="padding:8px 0;border-bottom:1px solid var(--border);">
-      <b>${esc(c.entity_name)}</b> <span class="badge">${esc(c.entity_kind)}</span>
-      ${c.same_intervention_kind_divergence.length ? `<span class="badge warn">same-intervention divergence: ${esc(c.same_intervention_kind_divergence.join(', '))}</span>` : `<span class="badge">cross-intervention</span>`}
-      ${c.directions_observed.map(dir=>`<span class="badge ${dir==='increase'?'ok':dir==='decrease'?'bad':'warn'}">${esc(dir)}</span>`).join('')}
-      <div class="muted">${esc(c.note)} Contexts: ${esc(c.contexts.join(', '))} · Papers: ${esc(c.publications.join(', '))}</div>
-    </div>`).join('') || '<span class="muted">None detected.</span>';
-}
-
-function _deltaClass(metric, d) {
-  if (d == null || !Number.isFinite(d)) return '';
-  if (metric === 'chase fraction' || metric === 'chase initiated' || metric === 'late chase fraction') {
-    if (d <= -0.15) return 'd-neg-strong';
-    if (d <= -0.05) return 'd-neg-mid';
-    if (d >= 0.12) return 'd-pos-strong';
-    if (d >= 0.04) return 'd-pos-mid';
-  }
-  return '';
-}
-
-function buildPredTableHtml(pid, metric, mode) {
-  const pr = PRED_RESULTS?.predictions?.[pid];
-  if (!pr) return '';
-  const models = PRED_RESULTS.models || [];
-  const shortM = PRED_RESULTS.model_short || {};
-  const isDelta = mode === 'delta';
-  let html = `<div class="table-wrap framed" style="margin-top:8px;"><table class="pred-tbl"><thead><tr><th>Condition (ref: ${esc(pr.reference)})</th>` +
-    models.map(m => `<th>${esc(shortM[m] || m)}</th>`).join('') + `</tr></thead><tbody>`;
-  for (const row of pr.rows || []) {
-    const mdata = (row.metrics || {})[metric] || {};
-    html += `<tr><td class="cond-col">${esc(row.condition)}</td>`;
-    for (const m of models) {
-      const cell = mdata[m];
-      if (!cell) {
-        html += `<td class="muted">—</td>`;
-        continue;
-      }
-      const v = isDelta ? cell.delta : cell.val;
-      const cls = isDelta ? _deltaClass(metric, v) : '';
-      const txt = v == null ? '—' : (isDelta ? (v >= 0 ? '+' : '') + v.toFixed(3) : v.toFixed(3));
-      const tip = (cell.lo != null && cell.hi != null)
-        ? `val=${cell.val ?? '—'}, Δ=${cell.delta ?? '—'} [95% CI ${cell.lo}..${cell.hi}], n=${cell.n}`
-        : `val=${cell.val ?? '—'}, n=${cell.n}`;
-      html += `<td class="${cls}" title="${esc(tip)}">${esc(txt)}</td>`;
-    }
-    html += `</tr>`;
-  }
-  html += `</tbody></table></div>`;
-  return html;
-}
-
-function updatePredTable(pid) {
-  const mSel = document.getElementById('pmet-' + pid);
-  const modeSel = document.getElementById('pmode-' + pid);
-  const box = document.getElementById('ptbl-' + pid);
-  if (!mSel || !modeSel || !box) return;
-  box.innerHTML = buildPredTableHtml(pid, mSel.value, modeSel.value);
-}
-
-function buildStratumTableHtml() {
-  const ss = PRED_RESULTS?.stratum_summary;
-  if (!ss) return '';
-  const models = PRED_RESULTS.models || [];
-  const shortM = PRED_RESULTS.model_short || {};
-  const strata = [
-    ['male_female', 'Male → Female (courtship)'],
-    ['male_male', 'Male → Male'],
-    ['female_female', 'Female → Female (aIPg/pC1d)'],
-  ];
-  let rows = '';
-  for (const m of models) {
-    const sm = ss[m] || {};
-    for (const [sk, slbl] of strata) {
-      const r = sm[sk];
-      if (!r) continue;
-      const fmtD = v => v == null ? '—' : ((v >= 0 ? '+' : '') + v.toFixed(3));
-      rows += `<tr>
-        <td class="cond-col">${esc(shortM[m] || m)}</td>
-        <td>${esc(slbl)}</td>
-        <td>${r.n}</td>
-        <td>${r.base_chase.toFixed(3)}</td>
-        <td class="${_deltaClass('chase fraction', r.d_invis)}">${esc(fmtD(r.d_invis))}</td>
-        <td class="${_deltaClass('chase fraction', r.d_untouch)}">${esc(fmtD(r.d_untouch))}</td>
-        <td>${r.bout_s.toFixed(2)} s</td>
-        <td>${r.peak_v.toFixed(1)}</td>
-        <td>${r.wing_ext.toFixed(3)}</td>
-        <td>${r.wing_ext_actor_sized != null ? r.wing_ext_actor_sized.toFixed(3) : '—'}</td>
-      </tr>`;
-    }
-  }
-  return `<div style="margin-top:12px;">
-    <div class="muted" style="margin-bottom:6px;"><b>Social Stratum Breakdown (baseline vs. partner_invisible / partner_untouchable / partner_actor_sized)</b></div>
-    <div class="table-wrap framed"><table class="pred-tbl"><thead><tr>
-      <th>Model</th><th>Stratum</th><th>n</th><th>Base chase</th><th>Δ invis</th><th>Δ untouch</th><th>Bout</th><th>Peak v (mm/s)</th><th>Wing ext</th><th>Actor-sized wing</th>
-    </tr></thead><tbody>${rows}</tbody></table></div></div>`;
-}
-
-function renderPredictions() {
-  const reach = document.getElementById('predReach').value;
-  const st = document.getElementById('predStatus').value;
-  const ag = document.getElementById('predAgree').value;
-  const items = KB.predictions.filter(p => (!reach || p.reachable===reach) && (!st || p.status===st) && (!ag || p.agreement===ag));
-
-  // Overview hero banner + master heatmap
-  const heroEl = document.getElementById('predHero');
-  if (PRED_RESULTS && heroEl) {
-    const agCounts = KB.overview?.predictions_by_agreement || {};
-    heroEl.innerHTML = `
-      <div class="card" style="margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+      <div class="card feedback-callout">
+        <div class="callout-head">
           <div>
-            <h2 style="margin-bottom:4px;">APF Multi-Model Prediction Benchmark (<span class="mono">${esc(PRED_RESULTS.set)}</span>)</h2>
-            <div class="muted">7 checkpoints (<code>all-fly</code>, <code>male-courtship</code>, <code>flat-medium-male</code>, <code>flat-big-male</code>, <code>female-male-discretization</code>, <code>flat-medium-female</code>, <code>flat-big-female</code>) · 35 stratified open-arena events (12 M→F · 12 M→M · 11 F→F) · 175 runs · 257,600 rollouts.</div>
+            <h2>How to Use This Dashboard &amp; Share Scientific Feedback</h2>
+            <p class="muted">Every behavioral definition, fly video clip, model comparison, hypothesis verdict, and literature claim includes an inline review bar. Your notes save automatically in your browser.</p>
           </div>
+          <button class="btn primary" onclick="showTab('feedback')">Open Feedback Hub &rarr;</button>
+        </div>
+        <ol id="feedbackGuideList" class="guide-steps"></ol>
+      </div>
+
+      <h2 class="section-title">Key Scientific Findings</h2>
+      <div id="overviewHighlights" class="two-col grid"></div>
+
+      <div class="two-col grid mt-20">
+        <div class="card">
+          <h3>Audited Generative Models</h3>
+          <p class="muted mb-12">All checkpoints share a 10-layer causal Transformer backbone (3.41 s context at 150 Hz) generating 19 egocentric fly keypoints.</p>
+          <div class="table-wrap"><table id="modelsTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>Model Sensory &amp; Output Boundaries</h3>
+          <p class="muted mb-12">Explicitly mapping available vs. absent sensory modalities distinguishes genuine model successes from expected sensory channel gaps.</p>
+          <div id="sensoryBoundaryBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BEHAVIOR DEFINITIONS & QC -->
+    <section id="tab-concepts" class="tab">
+      <div class="section-header">
+        <div>
+          <h2>Behavioral Concept Definitions, Feature Distributions &amp; Bout-Tuning QC</h2>
+          <p class="muted">Inspect exact formulas, literature provenance, empirical threshold sweeps, 3-stage frame-to-bout post-processing, and slow-motion fly clips—including confounders caught during visual QC. Approve or flag any definition directly.</p>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="toolbar">
+          <input id="conceptSearch" type="text" placeholder="Filter concepts by name, formula, or citation..." oninput="renderConcepts()" />
+          <select id="conceptDomain" onchange="renderConcepts()">
+            <option value="">All behavioral domains</option>
+          </select>
+          <select id="conceptKind" onchange="renderConcepts()">
+            <option value="">Kinematic + JAABA</option>
+            <option value="Kinematic">Kinematic rules only</option>
+            <option value="JAABA Classifier">JAABA benchmarks only</option>
+          </select>
+          <button class="btn" onclick="openOverviewSheets()">Cross-Concept Distribution &amp; Tuning Overviews</button>
+        </div>
+        <div id="conceptSummaryChips" class="chips"></div>
+      </div>
+
+      <div id="conceptsList" class="stack"></div>
+
+      <div class="card mt-24">
+        <div class="card-head-row">
           <div>
-            ${Object.entries(agCounts).map(([k,v]) => agreeBadge(k + ': ' + v)).join(' ')}
+            <h3>Partner Attribution Rules</h3>
+            <p class="muted">Consistent partner identity rules linking each actor frame or bout to the relevant social target.</p>
           </div>
         </div>
-        <div class="pred-fig-box" style="margin-top:12px;">
-          <img src="${esc(PRED_RESULTS.overview_heatmap)}" alt="Cross-model summary heatmap"
-               onclick="openMediaModal('${esc(PRED_RESULTS.overview_heatmap)}','Cross-Model Summary Heatmap (v6_strat36)','Paired Δ chase fraction across all 7 checkpoints and key interventions from pred_01..pred_15.')" />
-          <div class="pred-gif-cap" style="margin-top:6px;">Click any figure or animation below to zoom full-resolution. All 15 reachable predictions include a multi-panel cross-model figure, single-event &amp; actor-aligned animations, and interactive 7-model tables.</div>
-        </div>
-      </div>`;
-  } else if (heroEl) {
-    heroEl.innerHTML = '';
-  }
+        <div id="partnerRulesList" class="stack mt-12"></div>
+      </div>
+    </section>
 
-  // Quick-jump pill bar
-  const jumpEl = document.getElementById('predJumpBar');
-  if (jumpEl) {
-    jumpEl.innerHTML = items.map(p => {
-      const shortId = p.id.slice(0, 7);
-      const cls = p.agreement === 'agrees' ? 'ok' : p.agreement === 'disagrees' ? 'bad' : p.agreement === 'partial' ? 'warn' : '';
-      return `<a class="${cls}" href="#card-${esc(p.id)}" title="${esc(p.id)} (${esc(p.agreement)})">${esc(shortId)}</a>`;
-    }).join('');
-  }
-
-  document.getElementById('predList').innerHTML = items.map(p => {
-    const pr = PRED_RESULTS?.predictions?.[p.id];
-    const defaultMetric = pr?.primary_metrics?.[0] || 'chase fraction';
-    const isStratumPred = (pr?.short_id === 'pred_10' || pr?.short_id === 'pred_14');
-    const mediaHtml = pr ? `
-      <div class="pred-media">
-        <div class="pred-fig-box">
-          <img src="${esc(pr.figure)}" alt="${esc(pr.title)} figure" loading="lazy"
-               onclick="openMediaModal('${esc(pr.figure)}','${esc(pr.short_id)}: ${esc(pr.title)}','Multi-panel cross-model figure (v6_strat36 · 7 checkpoints).')" />
-        </div>
-        <div class="pred-gifs">
-          <div class="pred-gif-card">
-            <img src="${esc(pr.example_gif)}" alt="${esc(pr.short_id)} single-event animation" loading="lazy"
-                 onclick="openMediaModal('${esc(pr.example_gif)}','${esc(pr.short_id)}: Representative Single-Event Rollout','Actor (blue when chasing, grey otherwise), partner (orange; circular disk in pred_15), rival (purple in pred_09), looming wedge (red in pred_12), foreleg tap badge (sky blue in pred_05).')" />
-            <div class="pred-gif-cap"><b>Single-event rollout comparison</b> (<code>example.gif</code>) — actor (blue = chasing), partner (orange), synthetic overlays shown directly.</div>
-          </div>
-          <div class="pred-gif-card">
-            <img src="${esc(pr.aligned_gif)}" alt="${esc(pr.short_id)} actor-aligned animation" loading="lazy"
-                 onclick="openMediaModal('${esc(pr.aligned_gif)}','${esc(pr.short_id)}: Pooled Actor-Frame Trajectory Animation','Partner position transformed into actor-centered coordinates (actor at origin facing up) across all events in v6_strat36.')" />
-            <div class="pred-gif-cap"><b>Pooled actor-frame animation</b> (<code>aligned.gif</code>) — partner relative to actor (origin, facing up) across all events; blue = chasing.</div>
-          </div>
-        </div>
-        <details class="pred-details">
-          <summary>Quantitative Cross-Model Table (${(pr.rows||[]).length} conditions × ${(PRED_RESULTS.models||[]).length} models)</summary>
-          <div class="toolbar" style="margin:10px 0 4px;">
-            <label class="muted">Metric:</label>
-            <select id="pmet-${esc(p.id)}" onchange="updatePredTable('${esc(p.id)}')">
-              ${(pr.primary_metrics||[]).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
-            </select>
-            <label class="muted">Display:</label>
-            <select id="pmode-${esc(p.id)}" onchange="updatePredTable('${esc(p.id)}')">
-              <option value="delta">Paired Δ (vs. ${esc(pr.reference)})</option>
-              <option value="val">Absolute value</option>
-            </select>
-            <span class="muted" style="font-size:0.78rem;">Hover any cell for 95% bootstrap CI &amp; n.</span>
-          </div>
-          <div id="ptbl-${esc(p.id)}">${buildPredTableHtml(p.id, defaultMetric, 'delta')}</div>
-          ${isStratumPred ? buildStratumTableHtml() : ''}
-        </details>
-      </div>` : '';
-
-    return `
-    <div class="card" id="card-${esc(p.id)}">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;align-items:center;">
+    <!-- 3. REAL ETHOGRAMS & TRANSITIONS -->
+    <section id="tab-transitions" class="tab">
+      <div class="section-header">
         <div>
-          <b class="mono">${esc(p.id)}</b>
-          ${pr ? `<span class="muted" style="margin-left:8px;">${esc(pr.title)}</span>` : ''}
+          <h2>Real-Fly Ethograms, Within-Actor Transitions &amp; Dyadic Coupling</h2>
+          <p class="muted">Bout-level social dynamics across 69 FlyBubble videos (32.67M fly-frames, 127,780 bouts), comparing male courtship against sighted and blind female aggression.</p>
         </div>
+      </div>
+
+      <div id="transitionHighlights" class="three-col grid mb-20"></div>
+
+      <div class="card mb-20">
+        <div class="toolbar">
+          <label class="field-lbl" for="groupSelect">Behavioral Group:</label>
+          <select id="groupSelect" onchange="renderTransitionGroup()"></select>
+          <span id="groupMeta" class="muted"></span>
+        </div>
+        <div id="groupDetailArea"></div>
+      </div>
+
+      <h3 class="section-title">Summary Figures (Click to Zoom)</h3>
+      <div id="transitionFigures" class="three-col grid mb-20"></div>
+
+      <h3 class="section-title">Visual QC Clips: Real Multi-Behavior Sequences &amp; Bout Merging</h3>
+      <div id="transitionClips" class="two-col grid"></div>
+    </section>
+
+    <!-- 4. REAL VS. MODEL ROLLOUTS -->
+    <section id="tab-real_vs_model" class="tab">
+      <div class="section-header">
         <div>
-          <span class="badge ${p.reachable==='yes'?'ok':p.reachable==='no'?'bad':'warn'}">reachable: ${esc(p.reachable)}</span>
-          <span class="badge blue">status: ${esc(p.status)}</span>
-          ${agreeBadge(p.agreement)}
+          <h2>Real Fly Continuations vs. FlyLLM Closed-Loop Rollouts</h2>
+          <p class="muted">Direct paired comparisons scoring real ground-truth continuations and closed-loop model simulations through the identical kinematic and bout-detection pipeline.</p>
         </div>
       </div>
-      <p style="margin:8px 0 4px;"><b>Fly finding:</b> ${esc(p.fly_finding)}</p>
-      <p class="muted" style="margin:4px 0;"><b>Reachability:</b> ${esc(p.reachable_reason)}</p>
-      <p style="margin:4px 0;"><b>Input edit:</b> ${esc(p.input_edit)}</p>
-      ${p.model_result ? `<div class="quote"><b>Model result:</b> ${esc(p.model_result)}</div>` : ''}
-      ${mediaHtml}
-      <div class="muted mono" style="margin-top:10px;">
-        ${p.experiment_module ? `Module: ${esc(p.experiment_module)} · ` : ''}
-        Claims: ${p.claims.map(c=>`<button class="link-btn" onclick="openPaper('${esc(c.split(':')[0])}')">${esc(c)}</button>`).join(', ')}
+
+      <div class="two-col grid mb-20">
+        <div class="card">
+          <h3>Per-Event Calibration (Real vs. All-Fly Model)</h3>
+          <p class="muted mb-12">Shows both strong calibration (Social UWE r = 0.82, Orienting r = 0.71, Retreat r = 0.71) and clear model gaps (Social Abdomen Bending 0% vs 23.8%).</p>
+          <div class="table-wrap"><table id="rvmCorrTable"></table></div>
+        </div>
+        <div class="card">
+          <h3>Post-Onset Kinematic Quantiles (25th / 50th / 75th)</h3>
+          <p class="muted mb-12">Continuous physical distributions comparing real fly continuations against baseline model rollouts.</p>
+          <div class="table-wrap"><table id="rvmKinTable"></table></div>
+        </div>
       </div>
-    </div>`;
-  }).join('');
-}
 
-function tokenize(str) {
-  return [...new Set((str.toLowerCase().match(/[a-z0-9_]+/g) || []).filter(t => t.length > 1 && !STOP.has(t)))];
-}
-function scoreText(tokens, text) {
-  const hay = (text || '').toLowerCase();
-  let s = 0;
-  for (const t of tokens) { if (hay.includes(t)) s += (t.length >= 4 ? 2 : 1); }
-  return s;
-}
+      <h3 class="section-title">Synchronized Side-by-Side Animations: Real Fly vs. Model Rollout</h3>
+      <p class="muted mb-12">Use the speed controls (0.25x / 0.5x / 1x) to inspect fine posture, wing abduction, and head-strike timing, or toggle to the synchronized kinematic trace panel.</p>
+      <div id="sbsClipsList" class="stack mb-24"></div>
 
-function askPreset(q) { document.getElementById('askInput').value = q; runAsk(); }
-
-function runAsk() {
-  const q = document.getElementById('askInput').value.trim();
-  if (!q || !KB) return;
-  const ql = q.toLowerCase();
-  const tokens = tokenize(q);
-  const intents = [];
-  if (/(defin|measur|threshold|classifier|jaaba|cadabra|dance|ctrax)/.test(ql)) intents.push('definitions');
-  if (/(differ|compare|courtship|aggress|female)/.test(ql)) intents.push('contexts');
-  if (/(gene|neuron|circuit|mechanism|pheromon|lc10|p1|pc1|aipg|fru|dsx|aotu)/.test(ql)) intents.push('mechanisms');
-  if (/(contradict|conflict|disagree|different effect|inconsistent)/.test(ql)) intents.push('contradictions');
-  if (/(gap|unresolv|unknown|missing|future|open question)/.test(ql)) intents.push('gaps');
-  if (/(model|apf|flyllm|prediction|open24|single_event|steering|bearing)/.test(ql)) intents.push('predictions');
-  if (!intents.length) intents.push('general');
-
-  const matchedEntities = KB.entities.filter(e => {
-    const names = [e.name, ...(e.synonyms||[])].filter(x => x && x.length >= 2);
-    return names.some(n => new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(q));
-  });
-
-  const scoredClaims = KB.claims.map(c => ({
-    c,
-    s: scoreText(tokens, [c.statement, c.context, c.causal_status, (c.entities||[]).join(' '), (c.conditions||[]).join(' ')].join(' '))
-  })).filter(x => x.s > 0).sort((a,b) => b.s - a.s).slice(0, 12).map(x => x.c);
-
-  const scoredDefs = KB.definitions.map(d => ({
-    d,
-    s: scoreText(tokens, [d.original_term, d.classification, d.context, d.tool, d.operational_definition, d.spatial_summary, d.temporal_summary].join(' '))
-  })).filter(x => x.s > 0).sort((a,b) => b.s - a.s).slice(0, 8).map(x => x.d);
-
-  const scoredPreds = KB.predictions.map(p => ({
-    p,
-    s: scoreText(tokens, [p.id, p.fly_finding, p.reachable_reason, p.input_edit, p.model_result].join(' '))
-  })).filter(x => x.s > 0).sort((a,b) => b.s - a.s).slice(0, 5).map(x => x.p);
-
-  const citedPubs = [...new Set([...scoredClaims.map(c => c.publication), ...scoredDefs.map(d => d.publication)])].sort();
-  const reported = scoredClaims.filter(c => c.origin === 'reported_result');
-  const interps = scoredClaims.filter(c => c.origin !== 'reported_result');
-
-  let html = `<div class="card" style="margin-bottom:12px;"><div class="muted">
-    Intents: ${intents.map(i=>`<span class="badge blue">${esc(i)}</span>`).join('')}
-    ${matchedEntities.length ? ' · Matched entities: ' + matchedEntities.map(e=>`<span class="badge ok">${esc(e.name)}</span>`).join('') : ''}
-    · Cited papers (${citedPubs.length}): ${citedPubs.map(p=>`<button class="link-btn mono" onclick="openPaper('${esc(p)}')">${esc(p)}</button>`).join(', ')}
-  </div></div>`;
-
-  if (reported.length) {
-    html += `<div class="card" style="margin-bottom:12px;"><h3>Primary Experimental Findings (Reported Results)</h3>` +
-      reported.map(c => {
-        const qids = [...new Set((c.supported_by||[]).flatMap(rid => RES_EV_MAP[rid] || []))].slice(0, 2);
-        return `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
-          <span class="badge ok">reported_result</span> <span class="badge blue">${esc(c.context)}</span>
-          <button class="link-btn mono" onclick="openPaper('${esc(c.publication)}')">${esc(c.id)}</button>
-          <p style="margin:4px 0;">${esc(c.statement)}</p>
-          ${qids.map(quoteHtml).join('')}
-        </div>`;
-      }).join('') + `</div>`;
-  }
-  if (interps.length) {
-    html += `<div class="card" style="margin-bottom:12px;"><h3>Authors' Interpretations &amp; Review Syntheses</h3>` +
-      interps.map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
-        <span class="badge warn">${esc(c.origin)}</span> <span class="badge blue">${esc(c.context)}</span>
-        <button class="link-btn mono" onclick="openPaper('${esc(c.publication)}')">${esc(c.id)}</button>
-        <p style="margin:4px 0;">${esc(c.statement)}</p>
-      </div>`).join('') + `</div>`;
-  }
-  if (scoredDefs.length && (intents.includes('definitions') || intents.includes('general') || intents.includes('contexts'))) {
-    html += `<div class="card" style="margin-bottom:12px;"><h3>Relevant Operational Definitions</h3>` +
-      scoredDefs.map(df => `<div style="padding:6px 0;border-bottom:1px solid var(--border);">
-        <b>${esc(df.original_term)}</b> <span class="badge blue">${esc(df.classification)}</span> (<button class="link-btn mono" onclick="openPaper('${esc(df.publication)}')">${esc(df.publication)}</button>): ${esc(df.operational_definition||'Not reported')}
-      </div>`).join('') + `</div>`;
-  }
-  if (intents.includes('contradictions')) {
-    html += `<div class="card" style="margin-bottom:12px;"><h3>Divergent / Context-Dependent Effects</h3>` +
-      KB.contradictions.slice(0, 6).map(c => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b>${esc(c.entity_name)}</b> (${esc(c.directions_observed.join(', '))}): ${esc(c.note)}</div>`).join('') + `</div>`;
-  }
-  if (scoredPreds.length && (intents.includes('predictions') || intents.includes('general'))) {
-    html += `<div class="card" style="margin-bottom:12px;"><h3>Related APF Model-Testable Predictions</h3>` +
-      scoredPreds.map(p => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><b class="mono">${esc(p.id)}</b> ${agreeBadge(p.agreement)} — ${esc(p.fly_finding)}</div>`).join('') + `</div>`;
-  }
-  if (intents.includes('gaps') || intents.includes('general')) {
-    html += `<div class="card" style="margin-bottom:12px;"><h3>Open Research Gaps (Generated Opportunities)</h3>` +
-      KB.gaps.gaps.map(g => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><span class="badge warn">${esc(g.status)}</span> <b>${esc(g.title)}</b> — ${esc(g.detail)}</div>`).join('') + `</div>`;
-  }
-  document.getElementById('askOutput').innerHTML = html;
-}
-
-function renderReviewQueue() {
-  const kind = document.getElementById('revKind').value;
-  const st = document.getElementById('revState').value;
-  document.getElementById('revSavedCount').textContent = Object.keys(localReviews).length;
-  let rows = [];
-  if (kind === 'claim') {
-    rows = KB.claims.map(c => ({
-      kind, id: c.id, publication: c.publication, context: c.context, summary: c.statement,
-      baseReview: c.review, qids: [...new Set((c.supported_by||[]).flatMap(rid => RES_EV_MAP[rid] || []))].slice(0, 3)
-    }));
-  } else if (kind === 'definition') {
-    rows = KB.definitions.map(d => ({
-      kind, id: d.id, publication: d.publication, context: d.context,
-      summary: `${d.original_term} (${d.classification}): ${d.operational_definition || '—'}`,
-      baseReview: d.review, qids: (d.evidence || []).slice(0, 3)
-    }));
-  } else if (kind === 'experiment') {
-    rows = KB.experiments.map(ex => ({
-      kind, id: ex.id, publication: ex.publication, context: ex.context,
-      summary: `${ex.question || ex.id} [${ex.intervention.kind}: ${ex.intervention.description || '—'}]`,
-      baseReview: ex.review, qids: [...new Set(ex.results.flatMap(r => r.evidence || []))].slice(0, 3)
-    }));
-  } else {
-    rows = KB.predictions.map(p => ({
-      kind, id: p.id, publication: null, context: p.status,
-      summary: `${p.fly_finding} (${p.status} / ${p.agreement})`,
-      baseReview: p.review, qids: (p.expected_evidence || []).slice(0, 3)
-    }));
-  }
-  const filtered = rows.filter(it => {
-    const r = getReview(kind, it.id, it.baseReview).review;
-    return !st || r === st;
-  }).slice(0, 40);
-
-  document.getElementById('reviewList').innerHTML = filtered.map(it => {
-    const rv = getReview(kind, it.id, it.baseReview);
-    return `<div class="card">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <div><b class="mono">${esc(it.id)}</b> ${it.publication ? `· <button class="link-btn mono" onclick="openPaper('${esc(it.publication)}')">${esc(it.publication)}</button>` : ''} ${it.context?`<span class="badge blue">${esc(it.context)}</span>`:''}</div>
-        <div>${revBadge(rv.review)} ${rv.reviewer ? `<span class="muted">by ${esc(rv.reviewer)} (${esc(rv.reviewed_on||'')})</span>` : ''}</div>
+      <div class="card mb-20">
+        <h3>Interactive Paired Effect Explorer (95% Event Bootstrap CIs)</h3>
+        <p class="muted mb-12">Compare Model minus Real baseline calibration or paired Counterfactual minus Baseline causal shifts across cohorts, models, and strata.</p>
+        <div class="toolbar">
+          <select id="rvmExpSelect" onchange="onRvmExpChange()"></select>
+          <select id="rvmModelSelect" onchange="onRvmModelChange()"></select>
+          <select id="rvmStratumSelect" onchange="renderRvmEffects()"></select>
+          <select id="rvmModeSelect" onchange="renderRvmEffects()"></select>
+        </div>
+        <div id="rvmEffectsTable"></div>
       </div>
-      <p style="margin:8px 0;">${esc(it.summary)}</p>
-      ${it.qids.map(quoteHtml).join('')}
-      <div class="toolbar" style="margin:10px 0 0;">
-        <input id="note-${esc(it.id)}" type="text" placeholder="Optional review note..." value="${esc(rv.review_note||'')}" style="flex:1;" />
-        <button class="btn ok" onclick="markReview('${esc(kind)}','${esc(it.id)}','approved')">Approve</button>
-        <button class="btn bad" onclick="markReview('${esc(kind)}','${esc(it.id)}','rejected')">Reject</button>
-        <button class="btn" onclick="markReview('${esc(kind)}','${esc(it.id)}','machine')">Reset</button>
+
+      <h3 class="section-title">Quantitative Summary Figures</h3>
+      <div id="rvmFigures" class="two-col grid mb-20"></div>
+
+      <h3 class="section-title">Paired-Seed Counterfactual Rollout Clips</h3>
+      <div id="rvmInterventionClips" class="two-col grid"></div>
+    </section>
+
+    <!-- 5. 20 HYPOTHESES & MECHANISMS -->
+    <section id="tab-hypotheses" class="tab">
+      <div class="section-header">
+        <div>
+          <h2>20 Literature-Anchored Social Hypotheses &amp; Mechanistic Results</h2>
+          <p class="muted">Systematic evaluation of between-behavior transitions, competition, internal representations, causal patching, policy adaptation, and sensory/temporal channel boundaries.</p>
+        </div>
       </div>
-    </div>`;
-  }).join('') || '<div class="card muted">No records match this filter.</div>';
-}
 
-function markReview(kind, id, decision) {
-  const key = kind + ':' + id;
-  if (decision === 'machine') {
-    delete localReviews[key];
-  } else {
-    localReviews[key] = {
-      kind, record_id: id, decision, review: decision,
-      reviewer: document.getElementById('revUser').value.trim() || 'researcher',
-      reviewed_on: new Date().toISOString().slice(0, 10),
-      review_note: document.getElementById('note-' + id)?.value.trim() || null,
-    };
-  }
-  localStorage.setItem(REV_STORAGE_KEY, JSON.stringify(localReviews));
-  renderReviewQueue();
-}
+      <div class="card mb-16">
+        <div id="hypScorecardChips" class="chips mb-12"></div>
+        <div class="toolbar">
+          <input id="hypSearch" type="text" placeholder="Search hypotheses, behaviors, neurons, or outcomes..." oninput="renderHypotheses()" />
+          <select id="hypCategory" onchange="renderHypotheses()">
+            <option value="">All categories</option>
+          </select>
+          <select id="hypVerdict" onchange="renderHypotheses()">
+            <option value="">All verdicts</option>
+            <option value="agrees">Agrees</option>
+            <option value="partial">Partial</option>
+            <option value="disagrees">Disagrees</option>
+          </select>
+          <select id="hypReach" onchange="renderHypotheses()">
+            <option value="">All reachability</option>
+            <option value="yes">Reachable: Yes</option>
+            <option value="partial">Reachable: Partial</option>
+            <option value="no">Reachable: No (Channel Gap)</option>
+          </select>
+        </div>
+        <div id="hypJumpBar" class="jump-bar"></div>
+      </div>
 
-function downloadReviews() {
-  const blob = new Blob([JSON.stringify(Object.values(localReviews), null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'review_patch.json';
-  a.click();
-}
+      <div id="hypothesesList" class="stack mb-24"></div>
 
-async function init() {
-  try {
-    const r = await fetch('./data/kb.json');
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    KB = await r.json();
-    try {
-      const pr = await fetch('./data/pred_results.json');
-      if (pr.ok) PRED_RESULTS = await pr.json();
-    } catch (_) {}
-    EV_MAP = Object.fromEntries(KB.evidence.map(e => [e.id, e]));
-    EXP_MAP = Object.fromEntries(KB.experiments.map(ex => [ex.id, ex]));
-    for (const ex of KB.experiments) {
-      for (const res of ex.results) RES_EV_MAP[res.id] = res.evidence || [];
-    }
-    document.getElementById('loadingBanner').style.display = 'none';
-    const c = KB.overview?.counts || {};
-    document.getElementById('footerNote').textContent = `Static bundle generated ${KB.generated_at} · ${c.publications || 33} publications · ${c.evidence_quotes || 1091} verified verbatim quotes · ${c.predictions || 18} APF predictions · zero licensed PDFs or raw full-text passages included.`;
-    renderOverview();
-    const h = (location.hash || '').replace(/^#/, '');
-    if (h === 'predictions' || h.startsWith('pred_') || h.startsWith('card-pred_')) {
-      showTab('predictions');
-      if (h !== 'predictions') {
-        const targetId = h.startsWith('card-') ? h : (KB.predictions.find(p => p.id === h || p.id.startsWith(h))?.id ? 'card-' + KB.predictions.find(p => p.id === h || p.id.startsWith(h)).id : '');
-        if (targetId) setTimeout(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' }), 60);
-      }
-    }
-  } catch (err) {
-    document.getElementById('loadingBanner').innerHTML = `<b>Failed to load data/kb.json:</b> ${esc(err.message)}. Serve via HTTP (e.g. GitHub Pages or <code>python -m http.server</code>).`;
-  }
-}
-init();
-</script>
+      <div class="card mb-24">
+        <h3>How Multi-Behavior Experiments Refine Prior Chasing Benchmarks</h3>
+        <p class="muted mb-12">Seven mechanistic resolutions that explain earlier single-behavior chasing discrepancies.</p>
+        <div class="table-wrap"><table id="refinedTable"></table></div>
+      </div>
+
+      <h3 class="section-title">Full Mechanistic Figure Gallery (Figures 1–10)</h3>
+      <div id="studyFiguresGrid" class="two-col grid mb-24"></div>
+
+      <h3 class="section-title">Cohort Visual Quality-Control Sheets &amp; Transparent Audit Caveats</h3>
+      <p class="muted mb-12">Representative examples across every experimental stratum with explicit caveats discovered during visual QC.</p>
+      <div id="cohortQcGrid" class="two-col grid"></div>
+    </section>
+
+    <!-- 6. LITERATURE & CIRCUIT KB -->
+    <section id="tab-literature" class="tab">
+      <div class="section-header">
+        <div>
+          <h2>Drosophila Social Behavior Literature &amp; Circuit Knowledge Base</h2>
+          <p class="muted">Evidence-centered synthesis of 24 curated publications, 112 directional between-behavior interactions, shared neural/genetic hubs, 113 operational definitions, and 406 short verbatim quotes.</p>
+        </div>
+      </div>
+
+      <div id="kbKpis" class="kpi-grid"></div>
+
+      <div class="subnav mb-16" id="kbSubnav">
+        <button class="active" data-sub="interactions" onclick="showKbSub('interactions')">Between-Behavior Interactions</button>
+        <button data-sub="hubs" onclick="showKbSub('hubs')">Shared Neural &amp; Genetic Hubs</button>
+        <button data-sub="definitions" onclick="showKbSub('definitions')">Operational Definitions</button>
+        <button data-sub="publications" onclick="showKbSub('publications')">Publications &amp; Claims</button>
+        <button data-sub="qa" onclick="showKbSub('qa')">Evidence-Grounded Q&amp;A</button>
+      </div>
+
+      <div id="kb-sub-interactions" class="kb-sub active">
+        <div class="card mb-16">
+          <div class="toolbar">
+            <input id="intSearch" type="text" placeholder="Search interactions, neurons, or behaviors..." oninput="renderKbInteractions()" />
+            <select id="intType" onchange="renderKbInteractions()"><option value="">All interaction types</option></select>
+            <select id="intFamily" onchange="renderKbInteractions()"><option value="">All behavior families</option></select>
+          </div>
+          <div id="intCountNote" class="muted"></div>
+        </div>
+        <div id="kbInteractionsList" class="stack"></div>
+      </div>
+
+      <div id="kb-sub-hubs" class="kb-sub">
+        <div class="card mb-16">
+          <div class="toolbar">
+            <input id="hubSearch" type="text" placeholder="Filter neural/genetic hubs (e.g., P1, aIPg, LC10a, fru)..." oninput="renderKbHubs()" />
+          </div>
+          <div class="table-wrap"><table id="kbHubsTable"></table></div>
+        </div>
+      </div>
+
+      <div id="kb-sub-definitions" class="kb-sub">
+        <div class="card mb-16">
+          <div class="toolbar">
+            <input id="defSearch" type="text" placeholder="Search published operational definitions or tools..." oninput="renderKbDefinitions()" />
+            <select id="defFamily" onchange="renderKbDefinitions()"><option value="">All behavior families</option></select>
+          </div>
+          <div id="defCountNote" class="muted"></div>
+        </div>
+        <div id="kbDefinitionsList" class="stack"></div>
+      </div>
+
+      <div id="kb-sub-publications" class="kb-sub">
+        <div class="card mb-16">
+          <div class="toolbar">
+            <input id="pubSearch" type="text" placeholder="Search papers by title, author, venue, or behavior..." oninput="renderKbPublications()" />
+          </div>
+          <div class="table-wrap"><table id="kbPubsTable"></table></div>
+        </div>
+      </div>
+
+      <div id="kb-sub-qa" class="kb-sub">
+        <div class="card mb-16">
+          <h3>Evidence-Grounded Literature Search &amp; Synthesis</h3>
+          <p class="muted mb-12">Deterministic retrieval over curated claims, between-behavior interactions, operational definitions, and short verbatim quotes (zero hallucination).</p>
+          <div class="toolbar">
+            <input id="kbAskInput" type="text" style="flex:1;min-width:260px;" placeholder="Ask a question (e.g. How do P1 and aIPg coordinate courtship and aggression?)..." onkeydown="if(event.key==='Enter') runKbAsk()" />
+            <button class="btn primary" onclick="runKbAsk()">Search Evidence</button>
+          </div>
+          <div class="chips mt-8">
+            <button class="chip-btn" onclick="askPreset('How do P1 and aIPg coordinate courtship and aggression?')">P1 &amp; aIPg coordination</button>
+            <button class="chip-btn" onclick="askPreset('How does female deceleration trigger wing waggling and song?')">Deceleration &rarr; wing waggling</button>
+            <button class="chip-btn" onclick="askPreset('How does courtship arousal suppress looming defensive freezing?')">Courtship gating of looming</button>
+            <button class="chip-btn" onclick="askPreset('How is female headbutting or lunging operationally defined?')">Aggression definitions</button>
+          </div>
+        </div>
+        <div id="kbAskOutput"></div>
+      </div>
+    </section>
+
+    <!-- 7. SCIENTIST FEEDBACK HUB -->
+    <section id="tab-feedback" class="tab">
+      <div class="section-header">
+        <div>
+          <h2>Scientist Feedback Hub</h2>
+          <p class="muted">Review all items you approved, flagged, or annotated across the dashboard, add study-level suggestions, and share directly via GitHub Issue, Markdown, JSON, or email.</p>
+        </div>
+      </div>
+
+      <div class="two-col grid mb-20">
+        <div class="card">
+          <h3>Reviewer Information (Optional, Saved Locally)</h3>
+          <p class="muted mb-12">Included automatically in exported reports and pre-filled GitHub Issues.</p>
+          <div class="form-grid">
+            <label>Name <input id="profName" type="text" placeholder="e.g. Dr. Jane Doe" oninput="saveProfile()" /></label>
+            <label>Lab / Affiliation <input id="profAffiliation" type="text" placeholder="e.g. Janelia / Branson Lab" oninput="saveProfile()" /></label>
+            <label>Contact Email (optional) <input id="profEmail" type="text" placeholder="name@institution.org" oninput="saveProfile()" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Export &amp; Submit Feedback</h3>
+          <p id="fbSummaryLine" class="muted mb-12">No items reviewed yet.</p>
+          <div class="export-actions">
+            <button class="btn primary" onclick="openBundledGithubIssue()">Open Bundled GitHub Issue</button>
+            <button class="btn" onclick="copyFeedbackMarkdown()">Copy Markdown Report</button>
+            <button class="btn" onclick="downloadFeedbackMarkdown()">Download .md</button>
+            <button class="btn" onclick="downloadFeedbackJson()">Download .json</button>
+            <button class="btn" onclick="openFeedbackEmail()">Open Email Draft</button>
+            <button class="btn bad-outline" onclick="clearAllFeedback()">Clear Local Session</button>
+          </div>
+          <div id="exportToast" class="toast" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <h3>Add General Study Feedback or Suggest a Follow-Up Experiment</h3>
+        <div class="toolbar mt-8">
+          <select id="genFbCategory">
+            <option value="Follow-up Experiment">Follow-up Experiment</option>
+            <option value="Biological Interpretation">Biological Interpretation</option>
+            <option value="Behavior Definition / Threshold">Behavior Definition / Threshold</option>
+            <option value="Model Architecture / Evaluation">Model Architecture / Evaluation</option>
+            <option value="Missing Literature">Missing Literature</option>
+          </select>
+          <input id="genFbTitle" type="text" style="flex:1;min-width:240px;" placeholder="Short title for your suggestion or question..." />
+        </div>
+        <textarea id="genFbText" rows="3" placeholder="Describe your feedback, hypothesis, control, or edge case..."></textarea>
+        <div class="toolbar mt-8">
+          <button class="btn primary" onclick="addGeneralFeedback()">Add to Feedback Queue</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head-row mb-12">
+          <h3>Your Reviewed Items (<span id="fbQueueCount">0</span>)</h3>
+          <select id="fbFilterDecision" onchange="renderFeedbackHub()">
+            <option value="">All decisions</option>
+            <option value="flag">Flagged Issues</option>
+            <option value="revise">Suggested Revisions</option>
+            <option value="approve">Approved</option>
+            <option value="general">General Suggestions</option>
+          </select>
+        </div>
+        <div id="fbQueueList" class="stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div id="footerMeta">Drosophila Social Behavior Evaluation Dashboard</div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal for High-Resolution Figures -->
+  <div id="lightboxModal" class="modal-bg" onclick="if(event.target===this) closeLightbox()">
+    <div class="modal wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="lightboxTitle">Figure</h3>
+          <p id="lightboxCaption" class="muted"></p>
+        </div>
+        <button class="btn" onclick="closeLightbox()">Close (Esc)</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Paper Inspector Modal -->
+  <div id="paperModal" class="modal-bg" onclick="if(event.target===this) closePaperModal()">
+    <div class="modal wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="paperModalTitle">Publication</h3>
+          <div id="paperModalMeta" class="muted"></div>
+        </div>
+        <button class="btn" onclick="closePaperModal()">Close (Esc)</button>
+      </div>
+      <div id="paperModalBody"></div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
 </body>
 </html>
