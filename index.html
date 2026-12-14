@@ -10,9 +10,9 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-kicker">Interactive Scientific Review Portal</div>
-        <h1 id="siteTitle">Drosophila Social Behavior Evaluation Dashboard</h1>
-        <p id="siteSubtitle" class="brand-sub">Behavioral definitions, real-fly dynamics, FlyLLM simulations, causal mechanisms &amp; literature evidence</p>
+        <div class="brand-kicker">Drosophila Social Behaviors</div>
+        <h1 id="siteTitle">Fruit Fly Social Behaviors &amp; FlyLLM Evaluation</h1>
+        <p id="siteSubtitle" class="brand-sub">Behavior definitions, real-fly ethograms, real vs. model comparisons, sensory experiments, and supporting literature</p>
       </div>
       <div class="header-actions">
         <button id="openFeedbackBtn" class="feedback-pill" onclick="showTab('feedback')" title="Review and export your scientist feedback">
@@ -42,7 +42,7 @@
     <!-- 0. START HERE (README ENTRY PAGE) -->
     <section id="tab-overview" class="tab active">
       <article class="card readme-hero mb-24">
-        <div class="readme-badge">README · Start Here</div>
+        <div class="readme-badge">Overview</div>
         <h2 id="readmeLead" class="readme-lead"></h2>
         <div id="readmeBody" class="readme-prose"></div>
         <div class="readme-actions mt-12">
@@ -52,23 +52,23 @@
         </div>
       </article>
 
-      <h2 class="section-title">What You Will See (Live Preview Clips)</h2>
-      <p class="section-lead mb-16">Every major concept and experiment in this dashboard is backed by at least three real-fly or paired-simulation animations so you can judge behavioral quality directly.</p>
+      <h2 class="section-title">Quick Preview</h2>
+      <p class="section-lead mb-16">Every behavior and experiment on this site comes with at least three real-fly or side-by-side simulation videos so you can inspect the flies directly.</p>
       <div id="heroTeasers" class="three-col grid mb-24"></div>
 
-      <h2 class="section-title">Guided Roadmap: 5 Parts of This Study</h2>
-      <p class="section-lead mb-16">Read in order from 1 to 5, or jump directly to the part closest to your expertise. Each part lists the exact question we would love your feedback on.</p>
+      <h2 class="section-title">What's on This Site (5 Parts)</h2>
+      <p class="section-lead mb-16">Read straight through from 1 to 5, or jump directly to the part you want to check. Each part notes what we'd especially like feedback on.</p>
       <div id="readmeRoadmap" class="stack mb-24"></div>
 
       <div class="two-col grid mb-24">
         <div class="card">
-          <h3>Key Findings at a Glance</h3>
+          <h3>Main Findings</h3>
           <ul id="readmeTakeaways" class="takeaway-list"></ul>
         </div>
         <div class="card fig-card">
-          <h3>Scorecard Across 20 Literature-Anchored Hypotheses</h3>
-          <img id="overviewScorecardImg" class="zoom-img" src="" alt="Summary scorecard of 20 hypotheses" loading="lazy" />
-          <p class="muted">Click to zoom. Detailed chapter syntheses and paired animations live in Part 4.</p>
+          <h3>Results Across 20 Biology-Based Tests</h3>
+          <img id="overviewScorecardImg" class="zoom-img" src="" alt="Summary of 20 biology-based tests" loading="lazy" />
+          <p class="muted">Click to enlarge. Full chapter summaries and paired videos are in Part 4.</p>
         </div>
       </div>
 
@@ -98,9 +98,9 @@
     <section id="tab-concepts" class="tab">
       <div class="section-intro card mb-20">
         <div class="intro-kicker">Part 1 of 5 · What Are We Measuring?</div>
-        <h2>Behavior Definitions, Bout Tuning &amp; Visual Quality Control</h2>
-        <p class="prose">Before interpreting any model results, we want scientists to verify our 15 behavioral definitions (12 transparent kinematic rules + 3 supervised JAABA benchmarks) and 7 partner-attribution rules. Each card shows a plain-English meaning, a readable formula, and <strong>at least 3 slow-motion fly clips</strong> (canonical, alternate context, and borderline/confounder cases).</p>
-        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Do these thresholds and bout filters match what you would label in real FlyBubble recordings, and are any confounders slipping through?</div>
+        <h2>Behavior Definitions &amp; Visual Examples</h2>
+        <p class="prose">Before interpreting any model results, we want to make sure our 15 behavior definitions (12 simple kinematic rules and 3 JAABA classifiers) and 7 partner-assignment rules make biological sense. Each card shows a plain description, the exact rule, and <strong>at least 3 slow-motion clips from real videos</strong>—including typical bouts, other contexts, and edge cases or confounders.</p>
+        <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Do these thresholds and bout filters match what you would label in real FlyBubble videos, and are any confounders slipping through?</div>
       </div>
 
       <div class="card mb-20">
@@ -130,10 +130,10 @@
     <!-- 2. REAL-FLY ETHOGRAMS & TRANSITIONS -->
     <section id="tab-transitions" class="tab">
       <div class="section-intro card mb-20">
-        <div class="intro-kicker">Part 2 of 5 · Real-Fly Ground Truth</div>
-        <h2>Real-Fly Ethograms, Transitions &amp; Actor-Partner Coupling</h2>
-        <p class="prose">Across 69 FlyBubble recordings (32.67 million fly-frames, 127,780 bouts), we measure how often each behavior occurs and how flies chain actions within 1.0 s—contrasting male courtship against sighted and blind female aggression.</p>
-        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Do these real-data transition motifs and sighted-vs-blind shifts match your biological expectations?</div>
+        <div class="intro-kicker">Part 2 of 5 · Real Flies</div>
+        <h2>Real-Fly Ethograms &amp; Behavior Transitions</h2>
+        <p class="prose">Across 69 FlyBubble recordings (32.7 million fly-frames, 127,780 bouts), we measure how often each behavior happens and which behaviors follow one another within 1 second—comparing courting males against sighted and blind aggressive females.</p>
+        <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Do these transition patterns and sighted-vs-blind differences match what you expect from FlyBubble recordings?</div>
       </div>
 
       <h3 class="section-title">Three Key Ground-Truth Findings (Focused Graphs)</h3>
@@ -166,17 +166,17 @@
     <!-- 3. REAL VS. MODEL EVALUATION -->
     <section id="tab-real_vs_model" class="tab">
       <div class="section-intro card mb-20">
-        <div class="intro-kicker">Part 3 of 5 · Closed-Loop Model Fidelity</div>
-        <h2>Real Fly Continuations vs. FlyLLM Closed-Loop Rollouts</h2>
-        <p class="prose">Starting from identical real pre-onset contexts, we compare ground-truth fly continuations side-by-side against closed-loop FlyLLM simulations scored through the exact same behavior detectors. Below, results are split transparently into <strong>Strong Matches</strong> and <strong>Calibration Gaps</strong>—each with a focused graph and 3 synchronized side-by-side videos.</p>
-        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Are the model's successes biologically convincing, and which calibration gaps matter most to fix next?</div>
+        <div class="intro-kicker">Part 3 of 5 · Real vs. Model</div>
+        <h2>Real Flies vs. Simulated Flies (FlyLLM)</h2>
+        <p class="prose">Starting from the exact same moments in real recordings, we compare what real flies did next against FlyLLM simulations, scored with the exact same behavior rules. Results are split into <strong>Where the model matches real flies</strong> and <strong>Where the model falls short</strong>—each with a focused plot and 3 side-by-side videos.</p>
+        <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Do the simulated behaviors look convincing, and which model errors matter most to fix?</div>
       </div>
 
       <div id="rvmVerdictActs" class="stack mb-24"></div>
 
       <div class="card mb-20">
-        <h3>Interactive Paired Calibration &amp; Counterfactual Explorer (95% Bootstrap CIs)</h3>
-        <p class="muted mb-12">Inspect exact paired differences between Model and Real continuations, or between Counterfactual sensory edits and Baseline rollouts.</p>
+        <h3>Interactive Effect Explorer (95% Bootstrap CIs)</h3>
+        <p class="muted mb-12">Compare simulated flies against real flies, or compare edited sensory inputs against baseline simulations.</p>
         <div class="toolbar">
           <select id="rvmExpSelect" onchange="onRvmExpChange()"></select>
           <select id="rvmModelSelect" onchange="onRvmModelChange()"></select>
@@ -187,10 +187,10 @@
       </div>
 
       <details class="fold mb-16">
-        <summary>Detailed Calibration Numbers: Per-Event Correlations &amp; Kinematic Quartiles</summary>
+        <summary>Detailed Numbers: Per-Event Correlations &amp; Kinematic Quartiles</summary>
         <div class="two-col grid mt-12">
           <div>
-            <h4 class="mb-8">Per-Event Calibration (Real vs. All-Fly Model)</h4>
+            <h4 class="mb-8">Per-Event Agreement (Real vs. All-Fly Model)</h4>
             <div class="table-wrap"><table id="rvmCorrTable"></table></div>
           </div>
           <div>
@@ -215,9 +215,9 @@
     <section id="tab-hypotheses" class="tab">
       <div class="section-intro card mb-20">
         <div class="intro-kicker">Part 4 of 5 · Why Does the Model Behave This Way?</div>
-        <h2>20 Literature-Anchored Hypotheses &amp; Causal Experiments</h2>
-        <p class="prose">To test mechanism rather than correlation, we organize 20 literature-grounded hypotheses into <strong>5 thematic chapters</strong>. Each chapter begins with a plain-English synthesis, a focused summary graph, and <strong>3 paired Baseline vs. Counterfactual videos</strong> on the exact same physical event and random seed.</p>
-        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Which agreements or model-vs-fly discrepancies surprise you, and what follow-up intervention should we run next?</div>
+        <h2>20 Biology-Based Experiments &amp; Circuit Tests</h2>
+        <p class="prose">To test what actually drives or blocks each behavior in FlyLLM, we grouped 20 experiments based on published fly biology into <strong>5 short chapters</strong>. Each chapter starts with a plain summary, a focused figure, and <strong>3 paired baseline-vs-edited videos</strong> run on the exact same event and random seed.</p>
+        <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Which agreements or mismatches with real flies surprise you, and what follow-up test should we run next?</div>
       </div>
 
       <div class="subnav mb-20" id="expSubnav">
@@ -271,10 +271,10 @@
     <!-- 5. LITERATURE & CIRCUIT KB -->
     <section id="tab-literature" class="tab">
       <div class="section-intro card mb-20">
-        <div class="intro-kicker">Part 5 of 5 · Published Biological Reference</div>
-        <h2>Drosophila Social Behavior Literature &amp; Circuit Knowledge Base</h2>
-        <p class="prose">An auditable synthesis of 24 curated publications, 112 directional between-behavior interactions, shared neural/genetic hubs, 113 published operational definitions, and 406 short verbatim evidence quotes anchoring the hypotheses above.</p>
-        <div class="ask-banner"><strong>Feedback we are asking for:</strong> Are any key papers, circuit links, or behavioral definitions missing or mischaracterized?</div>
+        <div class="intro-kicker">Part 5 of 5 · Literature Reference</div>
+        <h2>Supporting Drosophila Social Behavior Papers</h2>
+        <p class="prose">The 24 papers behind our experiments, organized into 112 behavior-to-behavior interactions, shared neural and genetic hubs, 113 published behavior definitions, and 406 direct quotes.</p>
+        <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Are we missing any important papers, circuit links, or behavior definitions?</div>
       </div>
 
       <div id="kbKpis" class="kpi-grid"></div>
@@ -331,7 +331,7 @@
       <div id="kb-sub-qa" class="kb-sub">
         <div class="card mb-16">
           <h3>Evidence-Grounded Literature Search</h3>
-          <p class="muted mb-12">Deterministic retrieval over curated claims, between-behavior interactions, operational definitions, and short verbatim quotes.</p>
+          <p class="muted mb-12">Keyword search over extracted claims, behavior interactions, published definitions, and direct quotes from the 24 papers.</p>
           <div class="toolbar">
             <input id="kbAskInput" type="text" style="flex:1;min-width:260px;" placeholder="Ask a question (e.g. How do P1 and aIPg coordinate courtship and aggression?)..." onkeydown="if(event.key==='Enter') runKbAsk()" />
             <button class="btn primary" onclick="runKbAsk()">Search Evidence</button>

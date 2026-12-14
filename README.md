@@ -1,15 +1,15 @@
-# Drosophila Social Behavior Evaluation Dashboard
+# Fruit Fly Social Behaviors & FlyLLM Evaluation
 
-Live interactive scientific portal: **https://daiyijia02.github.io/fruit-fly-behaviors/**
+Live website: **https://daiyijia02.github.io/fruit-fly-behaviors/**
 
-Designed as a guided scientific review experience—every concept, real-fly regime, model comparison, and causal experiment includes **focused single-purpose graphs** and **at least 3 slow-motion fly animations**:
+This site shares our work evaluating FlyLLM across 15 social behaviors in 69 FlyBubble recordings, with at least 3 slow-motion video examples for every behavior, real-fly social context, model comparison, and experiment chapter.
 
-1. **Behavior Definitions & QC** — 15 behavioral definitions (12 kinematic + 3 JAABA benchmarks) and 7 partner-attribution rules, each backed by >= 3 slow-motion fly clips (canonical, alternate context, and borderline/confounder cases).
-2. **Real-Fly Ethograms & Transitions** — 69-video ground truth across courtship and sighted vs. blind female aggression, with 3 dedicated single-purpose graphs and 9 real-fly sequence clips (3 per regime).
-3. **Real vs. Model Evaluation** — Transparent comparison split into Strong Matches (3 side-by-side clips + focused graph) and Calibration Gaps (3 side-by-side clips + focused graph), plus interactive paired bootstrap CIs.
-4. **Causal Experiments & Mechanisms** — 20 literature-anchored hypotheses organized into 5 readable thematic chapters, each featuring a plain-English synthesis, a focused summary graph, and 3 paired Baseline vs. Counterfactual animations on the exact same physical event and seed.
-5. **Literature & Circuit KB** — 24 curated publications, 112 directional between-behavior interactions, shared neural/genetic hubs, 113 published definitions, and 406 short verbatim quotes.
+1. **Behavior Definitions & Examples** — 15 behavior rules + 7 partner-assignment rules, each with 3+ real-fly clips.
+2. **Real-Fly Ethograms & Transitions** — Bout rates, behavior sequences, and partner interactions across courting males and sighted vs. blind aggressive females.
+3. **Real vs. Simulated Flies** — Side-by-side videos split into what FlyLLM gets right and where it falls short.
+4. **Sensory & Circuit Experiments** — 20 experiments based on published fly biology across 5 chapters, each with a focused figure and 3 paired baseline-vs-edited videos.
+5. **Literature Reference** — The 24 papers, 112 behavior interactions, shared circuit hubs, and 406 direct quotes behind these tests.
 
-## Sharing Feedback
+## Giving Feedback
 
-Click **Approve**, **Suggest Revision**, or **Flag Issue** directly on any item to submit a pre-filled [GitHub Issue](https://github.com/daiyijia02/fruit-fly-behaviors/issues), or export your entire session as Markdown, JSON, or email from the **Feedback Hub**.
+Click **Approve**, **Suggest Revision**, or **Flag Issue** on any item to open a pre-filled [GitHub Issue](https://github.com/daiyijia02/fruit-fly-behaviors/issues), or export all your notes from the **Feedback Hub**.

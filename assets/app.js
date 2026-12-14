@@ -590,7 +590,7 @@ function renderRealVsModel() {
         </div>
         ${act.figure ? `<div class="focused-fig-box"><img class="zoom-img" src="${esc(act.figure)}" alt="${esc(act.title)}" onclick="openLightbox('${esc(act.figure)}','${esc(act.title)}','${esc(act.summary)}')" loading="lazy" /></div>` : ''}
       </div>
-      <h4 class="mb-8">Synchronized Side-by-Side Animations (Left: Real Fly · Right: Model Rollout)</h4>
+      <h4 class="mb-8">Side-by-Side Videos (Left: Real Fly · Right: Simulated Fly)</h4>
       <div class="clip-grid-3">
         ${act.clips.map((ex, cIdx) => videoPlayerHtml(`sbs_${aIdx}_${cIdx}`, ex.mp4, ex.panel, ex.title, `${ex.stratum} · ${ex.takeaway}`)).join('')}
       </div>
@@ -712,11 +712,11 @@ function verdictBadge(agree) {
 function initHypotheses() {
   const s = DATA.hypotheses.summary;
   document.getElementById('hypScorecardChips').innerHTML = `
-    <span class="badge dark">All ${s.total} Hypotheses Tested</span>
+    <span class="badge dark">All ${s.total} Tests Completed</span>
     <span class="badge ok">${s.verdicts.agrees} Agrees</span>
     <span class="badge warn">${s.verdicts.partial} Partial</span>
     <span class="badge bad">${s.verdicts.disagrees} Disagrees</span>
-    <span class="badge blue">5 Thematic Chapters · 15 Paired Counterfactual Videos</span>`;
+    <span class="badge blue">5 Chapters · 15 Paired Videos</span>`;
 
   document.getElementById('chapterJumpBar').innerHTML = DATA.hypotheses.chapters.map(ch =>
     `<a class="jump-pill" href="#chapter-${esc(ch.key)}">Ch ${ch.number}: ${esc(ch.title.replace(/^Chapter \d+ — /, ''))} (${ch.verdicts.agrees}/${ch.hypothesis_codes.length} agree)</a>`
@@ -786,7 +786,7 @@ function renderChapters() {
 
         ${(ch.clips || []).length ? `
           <div class="mt-20">
-            <h4 class="mb-8">Paired Baseline vs. Counterfactual Animations (${ch.clips.length} Examples · Exact Same Physical Event &amp; Seed)</h4>
+            <h4 class="mb-8">Paired Videos: Baseline vs. Edited Input (${ch.clips.length} Examples · Same Event &amp; Random Seed)</h4>
             <div class="clip-grid-3">
               ${ch.clips.map((cl, i) => videoPlayerHtml(`exp_${chIdx}_${i}`, cl.mp4, cl.panel, cl.title, cl.takeaway)).join('')}
             </div>
@@ -846,7 +846,7 @@ function ensureKbRendered() {
   kbInitialized = true;
   const c = KB.counts;
   document.getElementById('kbKpis').innerHTML = [
-    { v: c.publications, l: 'Curated Papers', d: `${c.anchor_papers} anchor studies` },
+    { v: c.publications, l: 'Papers Included', d: `${c.anchor_papers} main anchor papers` },
     { v: c.behavior_interactions, l: 'Between-Behavior Links', d: 'Transitions, competition, shared hubs' },
     { v: c.shared_hubs, l: 'Shared Circuit Hubs', d: 'Neurons & genes spanning behaviors' },
     { v: c.definitions, l: 'Published Definitions', d: `${c.evidence_quotes} verbatim quotes` },
