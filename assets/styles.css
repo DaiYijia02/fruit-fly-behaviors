@@ -101,17 +101,45 @@ body {
 .nav-inner {
   max-width: 1360px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 6px 20px 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  overflow-x: auto;
+}
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-group-lbl {
+  font-size: 0.65rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.nav-group-lbl.eval { color: var(--accent); }
+.nav-group-lbl.disc { color: #0f766e; }
+.nav-group-btns {
   display: flex;
   gap: 2px;
-  overflow-x: auto;
+}
+.nav-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--border);
+  margin: 0 4px 8px;
+  flex-shrink: 0;
 }
 .main-nav button {
   border: none;
   background: transparent;
-  padding: 13px 15px;
+  padding: 7px 13px 11px;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   font-weight: 550;
   color: var(--muted);
   cursor: pointer;
@@ -120,6 +148,18 @@ body {
 }
 .main-nav button:hover { color: var(--ink); }
 .main-nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 650; }
+.disc-kicker { color: #0f766e !important; }
+.btn.disc-btn { background: #0f766e; border-color: #0f766e; color: #fff; }
+.btn.disc-btn:hover { background: #115e59; }
+.track-section {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+.track-section.eval { border-top: 4px solid var(--accent); }
+.track-section.disc { border-top: 4px solid #0f766e; }
+.roadmap-num.disc { background: #0f766e; }
 .mini-badge {
   display: inline-block;
   margin-left: 5px;

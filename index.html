@@ -26,13 +26,36 @@
 
   <nav id="mainNav" class="main-nav" aria-label="Dashboard sections">
     <div class="nav-inner">
-      <button class="active" data-tab="overview">Start Here (Guide)</button>
-      <button data-tab="concepts">1. Definitions &amp; QC</button>
-      <button data-tab="transitions">2. Real Ethograms</button>
-      <button data-tab="real_vs_model">3. Real vs. Model</button>
-      <button data-tab="hypotheses">4. Causal Experiments</button>
-      <button data-tab="literature">5. Literature KB</button>
-      <button data-tab="feedback">Feedback Hub <span id="navFeedbackBadge" class="mini-badge">0</span></button>
+      <div class="nav-group">
+        <span class="nav-group-lbl">Start</span>
+        <div class="nav-group-btns">
+          <button class="active" data-tab="overview">Overview</button>
+        </div>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-group">
+        <span class="nav-group-lbl eval">Evaluating the Model</span>
+        <div class="nav-group-btns">
+          <button data-tab="concepts">Definitions</button>
+          <button data-tab="transitions">Real Ethograms</button>
+          <button data-tab="real_vs_model">Real vs. Model</button>
+          <button data-tab="literature">Literature</button>
+        </div>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-group">
+        <span class="nav-group-lbl disc">Discovery with the Model</span>
+        <div class="nav-group-btns">
+          <button data-tab="hypotheses">Sensory &amp; Circuit Experiments</button>
+        </div>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-group">
+        <span class="nav-group-lbl">Review</span>
+        <div class="nav-group-btns">
+          <button data-tab="feedback">Feedback Hub <span id="navFeedbackBadge" class="mini-badge">0</span></button>
+        </div>
+      </div>
     </div>
   </nav>
 
@@ -46,9 +69,9 @@
         <h2 id="readmeLead" class="readme-lead"></h2>
         <div id="readmeBody" class="readme-prose"></div>
         <div class="readme-actions mt-12">
-          <button class="btn primary" onclick="showTab('concepts')">Start at Part 1: Behavior Definitions &rarr;</button>
+          <button class="btn primary" onclick="showTab('concepts')">Track 1: Evaluating the Model &rarr;</button>
           <button class="btn" onclick="showTab('real_vs_model')">Jump to Real vs. Model &rarr;</button>
-          <button class="btn" onclick="showTab('hypotheses')">Jump to Causal Experiments &rarr;</button>
+          <button class="btn disc-btn" onclick="showTab('hypotheses')">Track 2: Discovery with the Model &rarr;</button>
         </div>
       </article>
 
@@ -56,8 +79,8 @@
       <p class="section-lead mb-16">Every behavior and experiment on this site comes with at least three real-fly or side-by-side simulation videos so you can inspect the flies directly.</p>
       <div id="heroTeasers" class="three-col grid mb-24"></div>
 
-      <h2 class="section-title">What's on This Site (5 Parts)</h2>
-      <p class="section-lead mb-16">Read straight through from 1 to 5, or jump directly to the part you want to check. Each part notes what we'd especially like feedback on.</p>
+      <h2 class="section-title">Site Map: Two Main Tracks</h2>
+      <p class="section-lead mb-16">The site separates <strong>Evaluating the Model</strong> (definitions, real-fly ground truth, real vs. simulated comparisons, and literature) from <strong>Discovery with the Model</strong> (sensory and circuit experiments).</p>
       <div id="readmeRoadmap" class="stack mb-24"></div>
 
       <div class="two-col grid mb-24">
@@ -97,7 +120,7 @@
     <!-- 1. BEHAVIOR DEFINITIONS & QC -->
     <section id="tab-concepts" class="tab">
       <div class="section-intro card mb-20">
-        <div class="intro-kicker">Part 1 of 5 · What Are We Measuring?</div>
+        <div class="intro-kicker">Evaluating the Model · Behavior Definitions</div>
         <h2>Behavior Definitions &amp; Visual Examples</h2>
         <p class="prose">Before interpreting any model results, we want to make sure our 15 behavior definitions (12 simple kinematic rules and 3 JAABA classifiers) and 7 partner-assignment rules make biological sense. Each card shows a plain description, the exact rule, and <strong>at least 3 slow-motion clips from real videos</strong>—including typical bouts, other contexts, and edge cases or confounders.</p>
         <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Do these thresholds and bout filters match what you would label in real FlyBubble videos, and are any confounders slipping through?</div>
@@ -130,7 +153,7 @@
     <!-- 2. REAL-FLY ETHOGRAMS & TRANSITIONS -->
     <section id="tab-transitions" class="tab">
       <div class="section-intro card mb-20">
-        <div class="intro-kicker">Part 2 of 5 · Real Flies</div>
+        <div class="intro-kicker">Evaluating the Model · Real Flies</div>
         <h2>Real-Fly Ethograms &amp; Behavior Transitions</h2>
         <p class="prose">Across 69 FlyBubble recordings (32.7 million fly-frames, 127,780 bouts), we measure how often each behavior happens and which behaviors follow one another within 1 second—comparing courting males against sighted and blind aggressive females.</p>
         <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Do these transition patterns and sighted-vs-blind differences match what you expect from FlyBubble recordings?</div>
@@ -166,7 +189,7 @@
     <!-- 3. REAL VS. MODEL EVALUATION -->
     <section id="tab-real_vs_model" class="tab">
       <div class="section-intro card mb-20">
-        <div class="intro-kicker">Part 3 of 5 · Real vs. Model</div>
+        <div class="intro-kicker">Evaluating the Model · Real vs. Model</div>
         <h2>Real Flies vs. Simulated Flies (FlyLLM)</h2>
         <p class="prose">Starting from the exact same moments in real recordings, we compare what real flies did next against FlyLLM simulations, scored with the exact same behavior rules. Results are split into <strong>Where the model matches real flies</strong> and <strong>Where the model falls short</strong>—each with a focused plot and 3 side-by-side videos.</p>
         <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Do the simulated behaviors look convincing, and which model errors matter most to fix?</div>
@@ -222,7 +245,7 @@
     <!-- 4. CAUSAL EXPERIMENTS & MECHANISMS -->
     <section id="tab-hypotheses" class="tab">
       <div class="section-intro card mb-20">
-        <div class="intro-kicker">Part 4 of 5 · Why Does the Model Behave This Way?</div>
+        <div class="intro-kicker disc-kicker">Discovery with the Model · Sensory &amp; Circuit Experiments</div>
         <h2>20 Biology-Based Experiments &amp; Circuit Tests</h2>
         <p class="prose">To test what actually drives or blocks each behavior in FlyLLM, we grouped 20 experiments based on published fly biology into <strong>5 short chapters</strong>. Each chapter starts with a plain summary, a focused figure, and <strong>3 paired baseline-vs-edited videos</strong> run on the exact same event and random seed.</p>
         <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Which agreements or mismatches with real flies surprise you, and what follow-up test should we run next?</div>
@@ -279,7 +302,7 @@
     <!-- 5. LITERATURE & CIRCUIT KB -->
     <section id="tab-literature" class="tab">
       <div class="section-intro card mb-20">
-        <div class="intro-kicker">Part 5 of 5 · Literature Reference</div>
+        <div class="intro-kicker">Evaluating the Model · Literature Reference</div>
         <h2>Supporting Drosophila Social Behavior Papers</h2>
         <p class="prose">The 24 papers behind our experiments, organized into 112 behavior-to-behavior interactions, shared neural and genetic hubs, 113 published behavior definitions, and 406 direct quotes.</p>
         <div class="ask-banner"><strong>What we'd like your feedback on:</strong> Are we missing any important papers, circuit links, or behavior definitions?</div>

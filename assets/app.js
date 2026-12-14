@@ -350,17 +350,30 @@ function renderOverview() {
       <div><button class="btn sm primary" onclick="showTab('${esc(t.tab)}')">Explore &rarr;</button></div>
     </div>`).join('');
 
-  document.getElementById('readmeRoadmap').innerHTML = ov.roadmap.map(r => `
-    <div class="card roadmap-card">
-      <div class="roadmap-num">${esc(r.num)}</div>
-      <div>
-        <div class="roadmap-q">${esc(r.question)}</div>
-        <h3>${esc(r.title)}</h3>
-        <p class="prose" style="margin-bottom:4px;">${esc(r.summary)}</p>
-        <div class="roadmap-ask">Feedback focus: ${esc(r.ask)}</div>
-      </div>
-      <div><button class="btn primary" onclick="showTab('${esc(r.tab)}')">Open Part ${esc(r.num)} &rarr;</button></div>
-    </div>`).join('');
+  document.getElementById('readmeRoadmap').innerHTML = (ov.roadmap_groups || []).map(grp => {
+    const isDisc = grp.id === 'discovery';
+    return `
+      <div class="track-section ${isDisc ? 'disc' : 'eval'}">
+        <div class="mb-12">
+          <span class="badge ${isDisc ? 'ok' : 'blue'}">${esc(grp.badge)}</span>
+          <h3 class="mt-8" style="font-size:1.15rem;">${esc(grp.title)}</h3>
+          <p class="muted" style="margin:0;">${esc(grp.subtitle)}</p>
+        </div>
+        <div class="stack" style="gap:12px;">
+          ${grp.items.map(r => `
+            <div class="card roadmap-card">
+              <div class="roadmap-num ${isDisc ? 'disc' : ''}">${esc(r.num)}</div>
+              <div>
+                <div class="roadmap-q">${esc(r.question)}</div>
+                <h3>${esc(r.title)}</h3>
+                <p class="prose" style="margin-bottom:4px;">${esc(r.summary)}</p>
+                <div class="roadmap-ask">Feedback focus: ${esc(r.ask)}</div>
+              </div>
+              <div><button class="btn ${isDisc ? 'disc-btn' : 'primary'}" onclick="showTab('${esc(r.tab)}')">Open &rarr;</button></div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }).join('');
 
   document.getElementById('readmeTakeaways').innerHTML = ov.takeaways.map(t => `<li>${esc(t)}</li>`).join('');
 
