@@ -626,6 +626,40 @@ function renderRealVsModel() {
   document.getElementById('rvmInterventionClips').innerHTML = rvm.intervention_clips.map((cl, i) =>
     videoPlayerHtml('intclip_' + i, cl.mp4, cl.panel, cl.title, cl.takeaway)
   ).join('');
+
+  initRvmAllBehaviors();
+}
+
+let activeRvmBehSlug = null;
+
+function initRvmAllBehaviors() {
+  const list = DATA.real_vs_model.all_behaviors_gallery || [];
+  if (!list.length) return;
+  if (!activeRvmBehSlug) activeRvmBehSlug = list[0].slug;
+  document.getElementById('rvmAllBehPills').innerHTML = list.map(b =>
+    `<button class="chip-btn ${b.slug === activeRvmBehSlug ? 'selected' : ''}" onclick="selectRvmBehavior('${esc(b.slug)}')">${esc(b.short_label)}</button>`
+  ).join('');
+  renderRvmAllBehaviorClips();
+}
+
+function selectRvmBehavior(slug) {
+  activeRvmBehSlug = slug;
+  initRvmAllBehaviors();
+}
+
+function renderRvmAllBehaviorClips() {
+  const list = DATA.real_vs_model.all_behaviors_gallery || [];
+  const beh = list.find(b => b.slug === activeRvmBehSlug) || list[0];
+  if (!beh) return;
+  document.getElementById('rvmAllBehClips').innerHTML = `
+    <div class="mb-12">
+      <h4 style="font-size:1rem;margin-bottom:4px;">${esc(beh.label)} — 3 Real vs. Simulated Examples</h4>
+      <p class="muted" style="margin:0;">Left panel shows what the real fly did next; right panel shows the All-Fly model simulation from the same moment.</p>
+    </div>
+    <div class="clip-grid-3">
+      ${beh.clips.map((cl, idx) => videoPlayerHtml(`rvm_all_${beh.slug}_${idx}`, cl.mp4, cl.panel, cl.subtitle || cl.title, cl.takeaway)).join('')}
+    </div>
+    ${feedbackWidgetHtml(beh.id, 'Part 3: All-Behavior Real vs. Model Gallery', `${beh.label} (Real vs. Simulated)`, `3 paired side-by-side examples for ${beh.label}`, 'real_vs_model')}`;
 }
 
 function onRvmExpChange() {
