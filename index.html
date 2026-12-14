@@ -26,35 +26,19 @@
 
   <nav id="mainNav" class="main-nav" aria-label="Dashboard sections">
     <div class="nav-inner">
-      <div class="nav-group">
-        <span class="nav-group-lbl">Start</span>
-        <div class="nav-group-btns">
-          <button class="active" data-tab="overview">Overview</button>
-        </div>
+      <button class="nav-home active" data-tab="overview">Overview</button>
+
+      <div class="nav-rail eval" role="group" aria-label="Evaluating the Model">
+        <span class="rail-tag eval">Evaluate</span>
+        <button data-tab="concepts">Definitions</button>
+        <button data-tab="transitions">Ethograms</button>
+        <button data-tab="real_vs_model">Real vs. Model</button>
+        <button data-tab="literature">Literature</button>
       </div>
-      <div class="nav-divider"></div>
-      <div class="nav-group">
-        <span class="nav-group-lbl eval">Evaluating the Model</span>
-        <div class="nav-group-btns">
-          <button data-tab="concepts">Definitions</button>
-          <button data-tab="transitions">Real Ethograms</button>
-          <button data-tab="real_vs_model">Real vs. Model</button>
-          <button data-tab="literature">Literature</button>
-        </div>
-      </div>
-      <div class="nav-divider"></div>
-      <div class="nav-group">
-        <span class="nav-group-lbl disc">Discovery with the Model</span>
-        <div class="nav-group-btns">
-          <button data-tab="hypotheses">Sensory &amp; Circuit Experiments</button>
-        </div>
-      </div>
-      <div class="nav-divider"></div>
-      <div class="nav-group">
-        <span class="nav-group-lbl">Review</span>
-        <div class="nav-group-btns">
-          <button data-tab="feedback">Feedback Hub <span id="navFeedbackBadge" class="mini-badge">0</span></button>
-        </div>
+
+      <div class="nav-rail disc" role="group" aria-label="Discovery with the Model">
+        <span class="rail-tag disc">Discover</span>
+        <button data-tab="hypotheses">Sensory &amp; Circuit Experiments</button>
       </div>
     </div>
   </nav>
@@ -79,9 +63,9 @@
       <p class="section-lead mb-16">Every behavior and experiment on this site comes with at least three real-fly or side-by-side simulation videos so you can inspect the flies directly.</p>
       <div id="heroTeasers" class="three-col grid mb-24"></div>
 
-      <h2 class="section-title">Site Map: Two Main Tracks</h2>
-      <p class="section-lead mb-16">The site separates <strong>Evaluating the Model</strong> (definitions, real-fly ground truth, real vs. simulated comparisons, and literature) from <strong>Discovery with the Model</strong> (sensory and circuit experiments).</p>
-      <div id="readmeRoadmap" class="stack mb-24"></div>
+      <h2 class="section-title">Explore the Study: Two Tracks</h2>
+      <p class="section-lead mb-16">Click any section below to jump straight in—<strong>Evaluating the Model</strong> checks how well FlyLLM matches real flies, and <strong>Discovery with the Model</strong> uses FlyLLM to probe sensory and circuit rules.</p>
+      <div id="readmeRoadmap" class="tracks-grid mb-24"></div>
 
       <div class="two-col grid mb-24">
         <div class="card">

@@ -329,6 +329,14 @@ function openLightbox(src, title, caption) {
 }
 function closeLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
 
+function jumpToChapter(chapterKey) {
+  showTab('hypotheses');
+  showExpSub('chapters');
+  setTimeout(() => {
+    document.getElementById('chapter-' + chapterKey)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
+}
+
 /* ---------- 0. README OVERVIEW ---------- */
 
 function renderOverview() {
@@ -342,38 +350,62 @@ function renderOverview() {
   document.getElementById('heroTeasers').innerHTML = (ov.hero_teasers || []).map((t, i) => `
     <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
       <div>
-        <span class="badge blue">${esc(t.badge)}</span>
+        <span class="badge ${t.tab === 'hypotheses' ? 'ok' : 'blue'}">${esc(t.badge)}</span>
         <h3 class="mt-8" style="font-size:0.96rem;">${esc(t.title)}</h3>
         ${t.mp4 ? `<video class="fly-video mt-8" src="${esc(t.mp4)}" autoplay loop muted playsinline preload="metadata" onloadedmetadata="this.playbackRate=0.5"></video>` : ''}
         <p class="muted mt-8" style="font-size:0.84rem;">${esc(t.caption)}</p>
       </div>
-      <div><button class="btn sm primary" onclick="showTab('${esc(t.tab)}')">Explore &rarr;</button></div>
+      <div><button class="btn sm ${t.tab === 'hypotheses' ? 'disc-btn' : 'primary'}" onclick="showTab('${esc(t.tab)}')">Explore &rarr;</button></div>
     </div>`).join('');
 
-  document.getElementById('readmeRoadmap').innerHTML = (ov.roadmap_groups || []).map(grp => {
-    const isDisc = grp.id === 'discovery';
-    return `
-      <div class="track-section ${isDisc ? 'disc' : 'eval'}">
-        <div class="mb-12">
-          <span class="badge ${isDisc ? 'ok' : 'blue'}">${esc(grp.badge)}</span>
-          <h3 class="mt-8" style="font-size:1.15rem;">${esc(grp.title)}</h3>
-          <p class="muted" style="margin:0;">${esc(grp.subtitle)}</p>
-        </div>
-        <div class="stack" style="gap:12px;">
-          ${grp.items.map(r => `
-            <div class="card roadmap-card">
-              <div class="roadmap-num ${isDisc ? 'disc' : ''}">${esc(r.num)}</div>
-              <div>
-                <div class="roadmap-q">${esc(r.question)}</div>
-                <h3>${esc(r.title)}</h3>
-                <p class="prose" style="margin-bottom:4px;">${esc(r.summary)}</p>
-                <div class="roadmap-ask">Feedback focus: ${esc(r.ask)}</div>
-              </div>
-              <div><button class="btn ${isDisc ? 'disc-btn' : 'primary'}" onclick="showTab('${esc(r.tab)}')">Open &rarr;</button></div>
-            </div>`).join('')}
-        </div>
-      </div>`;
-  }).join('');
+  const evalGrp = (ov.roadmap_groups || []).find(g => g.id === 'evaluating');
+  const discGrp = (ov.roadmap_groups || []).find(g => g.id === 'discovery');
+  const chapters = DATA.hypotheses.chapters || [];
+
+  const evalHtml = evalGrp ? `
+    <div class="track-panel eval">
+      <div class="track-panel-head">
+        <span class="rail-tag eval">Track 1 · Evaluate</span>
+        <h3>${esc(evalGrp.title)}</h3>
+        <p class="muted" style="margin:0;">${esc(evalGrp.subtitle)}</p>
+      </div>
+      <div class="track-panel-body">
+        ${evalGrp.items.map(r => `
+          <div class="track-row" onclick="showTab('${esc(r.tab)}')" role="button" tabindex="0">
+            <div class="track-step">${esc(r.num)}</div>
+            <div>
+              <div class="track-row-title">${esc(r.title)}</div>
+              <div class="track-row-desc">${esc(r.summary)}</div>
+              <div class="track-row-ask"><strong>Feedback:</strong> ${esc(r.ask)}</div>
+            </div>
+            <div class="track-arrow">&rarr;</div>
+          </div>`).join('')}
+      </div>
+    </div>` : '';
+
+  const discHtml = discGrp ? `
+    <div class="track-panel disc">
+      <div class="track-panel-head">
+        <span class="rail-tag disc">Track 2 · Discover</span>
+        <h3>${esc(discGrp.title)}</h3>
+        <p class="muted" style="margin:0;">${esc(discGrp.subtitle)}</p>
+      </div>
+      <div class="track-panel-body">
+        ${chapters.map(ch => `
+          <div class="track-row" onclick="jumpToChapter('${esc(ch.key)}')" role="button" tabindex="0">
+            <div class="track-step">C${ch.number}</div>
+            <div>
+              <div class="track-row-title">${esc(ch.title.replace(/^Chapter \d+ — /, ''))}</div>
+              <div class="track-row-desc">${esc(ch.question)}</div>
+              <div class="track-row-ask">${ch.verdicts.agrees}/${ch.hypothesis_codes.length} agree with flies &middot; ${ch.clips.length} paired videos</div>
+            </div>
+            <div class="track-arrow">&rarr;</div>
+          </div>`).join('')}
+        <div class="track-future-note">Sensory &amp; Circuit Experiments is the first Discovery module &mdash; additional discovery studies will slot directly into this track.</div>
+      </div>
+    </div>` : '';
+
+  document.getElementById('readmeRoadmap').innerHTML = evalHtml + discHtml;
 
   document.getElementById('readmeTakeaways').innerHTML = ov.takeaways.map(t => `<li>${esc(t)}</li>`).join('');
 
